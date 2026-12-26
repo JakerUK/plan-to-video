@@ -1,0 +1,124 @@
+{
+  "title": "Introducing widgets on iOS",
+  "creator": "Claude",
+  "url": "https://www.youtube.com/watch?v=Vyf_xvsn4Os",
+  "category": "product-demo",
+  "tags": {
+    "length": [
+      "short-form"
+    ],
+    "orientation": [
+      "horizontal"
+    ],
+    "pace": [
+      "steady"
+    ],
+    "purpose": [
+      "announcing"
+    ],
+    "topic": [
+      "mobile-app",
+      "ai"
+    ],
+    "feel": [
+      "clean",
+      "calm",
+      "warm"
+    ],
+    "colour": [
+      "light",
+      "warm-tones",
+      "colourful"
+    ],
+    "camera": [
+      "push-in",
+      "static"
+    ],
+    "graphics": [
+      "device-mockup",
+      "cards"
+    ],
+    "transitions": [
+      "morph",
+      "fade"
+    ],
+    "sound": [
+      "not-studied"
+    ],
+    "hook": [
+      "reveal"
+    ],
+    "structure": [
+      "step-by-step"
+    ]
+  },
+  "measured": {
+    "seconds": 44.2,
+    "width": 1920,
+    "height": 1080,
+    "changes_per_min": null,
+    "words_per_min": null,
+    "loudness_lufs": null,
+    "palette": []
+  },
+  "reach": {
+    "views": 2174806,
+    "usual": 296000,
+    "checked": "2026-12-26"
+  },
+  "shape": [
+    [
+      0,
+      "hook",
+      "the feature name, two seconds"
+    ],
+    [
+      5,
+      "step",
+      "a real request is typed"
+    ],
+    [
+      17,
+      "step",
+      "the result appears on the phone"
+    ],
+    [
+      25,
+      "step",
+      "how to put it on the home screen"
+    ],
+    [
+      56,
+      "proof",
+      "five more requests, five more widgets"
+    ],
+    [
+      79,
+      "payoff",
+      "the page fills with dozens of them"
+    ],
+    [
+      93,
+      "close",
+      "logo"
+    ]
+  ],
+  "notes": {
+    "summary": "AI feature update for phones: one request followed in full, then many more, faster and faster.",
+    "hook": "Feature name on cream, then a prompt box types at once.",
+    "pacing": "Slow for the first example, about 25 seconds. The next five take two seconds each, then dozens land at once.",
+    "visuals": "Cream stage and one phone. The bright widgets are the only strong colour, so the eye goes to the results.",
+    "text": "One serif instruction beside the phone. Later the requests themselves are the text.",
+    "sound": "Not studied by ear. Automatic captions mark music and one stray word, so probably no narration.",
+    "script": "Teach once, repeat quickly, then show abundance."
+  },
+  "borrow": [
+    "One example in full, five in brief, then a wall of them",
+    "Keep the stage plain so the result is the only colour",
+    "Put the request beside its result"
+  ],
+  "avoid": [
+    "Repeating the whole process for the second example",
+    "Requests that change before they can be read"
+  ]
+}

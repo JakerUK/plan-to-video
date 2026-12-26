@@ -1,0 +1,123 @@
+{
+  "title": "Raycast Focus: Enter Flow State",
+  "creator": "Raycast",
+  "url": "https://www.youtube.com/watch?v=ykaj0pS4A1A",
+  "category": "product-demo",
+  "tags": {
+    "length": [
+      "short-form"
+    ],
+    "orientation": [
+      "horizontal"
+    ],
+    "pace": [
+      "steady"
+    ],
+    "purpose": [
+      "announcing",
+      "selling"
+    ],
+    "topic": [
+      "productivity",
+      "saas"
+    ],
+    "feel": [
+      "cinematic",
+      "premium"
+    ],
+    "colour": [
+      "dark",
+      "warm-tones",
+      "one-accent"
+    ],
+    "camera": [
+      "static",
+      "push-in"
+    ],
+    "graphics": [
+      "b-roll"
+    ],
+    "transitions": [
+      "hard-cut",
+      "fade"
+    ],
+    "sound": [
+      "not-studied"
+    ],
+    "hook": [
+      "problem"
+    ],
+    "structure": [
+      "story"
+    ]
+  },
+  "measured": {
+    "seconds": 50.8,
+    "width": 1920,
+    "height": 1440,
+    "changes_per_min": null,
+    "words_per_min": null,
+    "loudness_lufs": null,
+    "palette": []
+  },
+  "reach": {
+    "views": 144711,
+    "usual": 17000,
+    "checked": "2026-12-26"
+  },
+  "shape": [
+    [
+      0,
+      "hook",
+      "a writer, a desk, a blank page"
+    ],
+    [
+      16,
+      "step",
+      "clock, cursor, a message arrives"
+    ],
+    [
+      48,
+      "step",
+      "everything interrupts, faster and closer"
+    ],
+    [
+      63,
+      "turn",
+      "papers swept off; a deep breath"
+    ],
+    [
+      71,
+      "step",
+      "a few letters typed, focus starts"
+    ],
+    [
+      75,
+      "payoff",
+      "total black, one face in a beam of light"
+    ],
+    [
+      92,
+      "close",
+      "a typewriter, the address, the logo"
+    ]
+  ],
+  "notes": {
+    "summary": "Feature update as a tiny thriller: the problem fills 70 percent and the product is on screen for two seconds.",
+    "hook": "A wide, dark room held for four seconds. Tension comes from nothing happening.",
+    "pacing": "Shots start at two to four seconds and fall below one by the 25th. Then six seconds of near-black.",
+    "visuals": "Extreme close-ups: an eye, a clock hand, a blinking cursor, screen dots. The boxy frame presses in.",
+    "text": "None until the address. The notifications are the script.",
+    "sound": "Not studied: no credits or captions. The cut suggests sound matters, but this was not heard.",
+    "script": "Problem, pressure, one action, relief. It never lists what the feature does."
+  },
+  "borrow": [
+    "Shorten shots step by step, then stop completely",
+    "Show relief by removing everything from the frame",
+    "Make the product one small action at the turning point",
+    "Repeat the same few objects, closer each time"
+  ],
+  "avoid": [
+    "Hiding how it works when there is no tutorial to link to"
+  ]
+}

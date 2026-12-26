@@ -1,0 +1,129 @@
+{
+  "title": "Arc Search for iPhone",
+  "creator": "The Browser Company",
+  "url": "https://www.youtube.com/watch?v=4uE9UgeGEVw",
+  "category": "product-demo",
+  "tags": {
+    "length": [
+      "short-form"
+    ],
+    "orientation": [
+      "vertical"
+    ],
+    "pace": [
+      "fast"
+    ],
+    "purpose": [
+      "announcing",
+      "entertaining"
+    ],
+    "topic": [
+      "mobile-app",
+      "ai"
+    ],
+    "feel": [
+      "playful",
+      "bold"
+    ],
+    "colour": [
+      "colourful",
+      "neon"
+    ],
+    "camera": [
+      "screen-follow",
+      "push-in"
+    ],
+    "graphics": [
+      "screen-recording",
+      "kinetic-type",
+      "b-roll"
+    ],
+    "transitions": [
+      "hard-cut",
+      "zoom-through"
+    ],
+    "sound": [
+      "not-studied"
+    ],
+    "hook": [
+      "story-open"
+    ],
+    "structure": [
+      "story"
+    ]
+  },
+  "measured": {
+    "seconds": 57.4,
+    "width": 886,
+    "height": 1920,
+    "changes_per_min": null,
+    "words_per_min": null,
+    "loudness_lufs": null,
+    "palette": []
+  },
+  "reach": {
+    "views": 14388,
+    "usual": 11600,
+    "checked": "2026-12-26"
+  },
+  "shape": [
+    [
+      0,
+      "hook",
+      "a friend asks about dinner; let's make pizza"
+    ],
+    [
+      7,
+      "promise",
+      "find it, faster"
+    ],
+    [
+      9,
+      "step",
+      "search, and it reads six pages for you"
+    ],
+    [
+      35,
+      "step",
+      "in the shop: make it a little healthy"
+    ],
+    [
+      58,
+      "step",
+      "clear the clutter: adverts off"
+    ],
+    [
+      72,
+      "turn",
+      "the pizza burns; takeout?"
+    ],
+    [
+      85,
+      "payoff",
+      "fastest way to search, lightest to browse"
+    ],
+    [
+      93,
+      "close",
+      "icon and name"
+    ]
+  ],
+  "notes": {
+    "summary": "Vertical app launch where the viewer's phone is the frame and an evening goes wrong in messages.",
+    "hook": "A real chat with a question to answer, by 1.5 seconds. It feels like your own phone.",
+    "pacing": "Fast: a new picture about every one to two seconds, with gradient title cards as breaths between tasks.",
+    "visuals": "Full-screen recordings, no device drawn. Messages, camera and browser are mixed, so the story never leaves the phone.",
+    "text": "Two to four huge words, the key word in italics. Zooms make a search box or button fill the width.",
+    "sound": "Not studied by ear. Automatic captions pick up a funk song with vocals and no narration.",
+    "script": "A dinner plan drives every search. The joke ending needs one more search, so the product stays useful."
+  },
+  "borrow": [
+    "Use the phone's own screen as the frame",
+    "Let messages carry the story",
+    "Crop to one button when it matters",
+    "End the story on a small failure and a last search"
+  ],
+  "avoid": [
+    "Scrolling long pages faster than they can be read"
+  ]
+}

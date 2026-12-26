@@ -1,0 +1,134 @@
+{
+  "title": "Zed is 1.0",
+  "creator": "Zed",
+  "url": "https://www.youtube.com/watch?v=c6Bns1T77HM",
+  "category": "product-demo",
+  "tags": {
+    "length": [
+      "mid-form"
+    ],
+    "orientation": [
+      "horizontal"
+    ],
+    "pace": [
+      "steady"
+    ],
+    "purpose": [
+      "announcing"
+    ],
+    "topic": [
+      "developer-tools"
+    ],
+    "feel": [
+      "techy",
+      "clean",
+      "raw"
+    ],
+    "colour": [
+      "dark",
+      "monochrome",
+      "cool-tones"
+    ],
+    "camera": [
+      "screen-follow",
+      "3d-move"
+    ],
+    "graphics": [
+      "screen-recording",
+      "b-roll"
+    ],
+    "transitions": [
+      "hard-cut",
+      "zoom-through"
+    ],
+    "sound": [
+      "not-studied"
+    ],
+    "hook": [
+      "claim"
+    ],
+    "structure": [
+      "feature-tour"
+    ]
+  },
+  "measured": {
+    "seconds": 132.2,
+    "width": 1920,
+    "height": 1080,
+    "changes_per_min": null,
+    "words_per_min": 145,
+    "loudness_lufs": null,
+    "palette": []
+  },
+  "reach": {
+    "views": 317930,
+    "usual": 7000,
+    "checked": "2026-12-26"
+  },
+  "shape": [
+    [
+      0,
+      "hook",
+      "most editors are a web browser; this is not"
+    ],
+    [
+      7,
+      "context",
+      "built from nothing, took years"
+    ],
+    [
+      19,
+      "promise",
+      "this is the one you were waiting for"
+    ],
+    [
+      27,
+      "step",
+      "speed, and why it is possible"
+    ],
+    [
+      41,
+      "proof",
+      "a user, in a small frame on the site"
+    ],
+    [
+      51,
+      "step",
+      "working beside several agents"
+    ],
+    [
+      72,
+      "proof",
+      "a second user"
+    ],
+    [
+      82,
+      "proof",
+      "the community, in a real room"
+    ],
+    [
+      88,
+      "close",
+      "what comes next, then the logo"
+    ]
+  ],
+  "notes": {
+    "summary": "Open-source 1.0 told by a voice: one bold technical difference, then what it lets you do.",
+    "hook": "Says what everyone else does and that this does not. A web browser's icon is on screen by 2 seconds.",
+    "pacing": "Steady at about 145 words a minute, with a new picture every two to three seconds.",
+    "visuals": "The real editor fills the frame. It pulls apart into layers once, to show how it is drawn.",
+    "text": "Almost none added. The voice explains and the screen proves.",
+    "sound": "Not studied by ear. Captions show a narrator, two users and music.",
+    "script": "Difference, effort, benefit, features, people, future. Users talk about how it feels; the narrator gives the facts."
+  },
+  "borrow": [
+    "Open with what the others do, then 'this one does not'",
+    "Put real users between feature blocks",
+    "Pull the interface into layers once to explain the engine",
+    "Give the community a real photo or shot"
+  ],
+  "avoid": [
+    "Whole editor windows with tiny code",
+    "A long list of features in one breath"
+  ]
+}

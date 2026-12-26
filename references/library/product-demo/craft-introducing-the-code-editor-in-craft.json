@@ -1,0 +1,122 @@
+{
+  "title": "Introducing the Code Editor in Craft",
+  "creator": "Craft",
+  "url": "https://www.youtube.com/watch?v=LOZ0QrdkesU",
+  "category": "product-demo",
+  "tags": {
+    "length": [
+      "short-form"
+    ],
+    "orientation": [
+      "horizontal"
+    ],
+    "pace": [
+      "fast"
+    ],
+    "purpose": [
+      "announcing"
+    ],
+    "topic": [
+      "productivity",
+      "developer-tools"
+    ],
+    "feel": [
+      "clean",
+      "playful"
+    ],
+    "colour": [
+      "light",
+      "one-accent",
+      "cool-tones"
+    ],
+    "camera": [
+      "static",
+      "push-in"
+    ],
+    "graphics": [
+      "kinetic-type",
+      "device-mockup"
+    ],
+    "transitions": [
+      "hard-cut",
+      "morph"
+    ],
+    "sound": [
+      "not-studied"
+    ],
+    "hook": [
+      "reveal"
+    ],
+    "structure": [
+      "feature-tour"
+    ]
+  },
+  "measured": {
+    "seconds": 19.2,
+    "width": 1920,
+    "height": 1080,
+    "changes_per_min": null,
+    "words_per_min": null,
+    "loudness_lufs": null,
+    "palette": []
+  },
+  "reach": {
+    "views": 6748,
+    "usual": 5500,
+    "checked": "2026-12-26"
+  },
+  "shape": [
+    [
+      0,
+      "hook",
+      "meet, and the name of the feature"
+    ],
+    [
+      11,
+      "step",
+      "the empty box"
+    ],
+    [
+      17,
+      "step",
+      "colours: plain text turns into code"
+    ],
+    [
+      33,
+      "step",
+      "on the phone too"
+    ],
+    [
+      52,
+      "step",
+      "in a finished document"
+    ],
+    [
+      70,
+      "proof",
+      "language names, half a second each"
+    ],
+    [
+      90,
+      "close",
+      "logo"
+    ]
+  ],
+  "notes": {
+    "summary": "Nineteen-second feature update: say it, show it, four times over, then stop.",
+    "hook": "Feature name within half a second, words sliding in one after another.",
+    "pacing": "Words for about 1.5 seconds, then the thing for about 1.5. The language names speed up to half a second.",
+    "visuals": "White page, nothing but the text or the feature. The code is large enough to read on a phone.",
+    "text": "Two to four words, one of them in a blue gradient.",
+    "sound": "Not studied: no captions or credits to go by.",
+    "script": "Name, look, colours, phone, use, range, logo."
+  },
+  "borrow": [
+    "Alternate words and proof in equal beats",
+    "Eight short lines of large code, with a joke in them",
+    "Speed up a list at the end to suggest there is more"
+  ],
+  "avoid": [
+    "The same white cut ten times if the film is longer than 20 seconds"
+  ]
+}

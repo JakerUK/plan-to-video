@@ -1,0 +1,130 @@
+{
+  "title": "Announcing Tailwind CSS v2.0",
+  "creator": "Tailwind Labs",
+  "url": "https://www.youtube.com/watch?v=3u_vIdnJYLc",
+  "category": "product-demo",
+  "tags": {
+    "length": [
+      "short-form"
+    ],
+    "orientation": [
+      "horizontal"
+    ],
+    "pace": [
+      "fast"
+    ],
+    "purpose": [
+      "announcing"
+    ],
+    "topic": [
+      "developer-tools",
+      "design"
+    ],
+    "feel": [
+      "bold",
+      "clean",
+      "playful"
+    ],
+    "colour": [
+      "colourful",
+      "light"
+    ],
+    "camera": [
+      "3d-move",
+      "push-in"
+    ],
+    "graphics": [
+      "kinetic-type",
+      "cards",
+      "charts"
+    ],
+    "transitions": [
+      "hard-cut",
+      "slide",
+      "morph"
+    ],
+    "sound": [
+      "not-studied"
+    ],
+    "hook": [
+      "reveal"
+    ],
+    "structure": [
+      "feature-tour"
+    ]
+  },
+  "measured": {
+    "seconds": 69.5,
+    "width": 1920,
+    "height": 1080,
+    "changes_per_min": null,
+    "words_per_min": null,
+    "loudness_lufs": null,
+    "palette": []
+  },
+  "reach": {
+    "views": 105209,
+    "usual": 13000,
+    "checked": "2026-12-26"
+  },
+  "shape": [
+    [
+      0,
+      "hook",
+      "eight colourful pages, one every 1.5 seconds"
+    ],
+    [
+      20,
+      "step",
+      "new colours grow into a wall"
+    ],
+    [
+      31,
+      "step",
+      "greys, type and spacing build themselves"
+    ],
+    [
+      50,
+      "step",
+      "three lines of code, one part retyped"
+    ],
+    [
+      68,
+      "step",
+      "a wider layout unfolds"
+    ],
+    [
+      75,
+      "turn",
+      "and finally... dark mode"
+    ],
+    [
+      79,
+      "payoff",
+      "the page flips from white to black"
+    ],
+    [
+      89,
+      "close",
+      "logo lights up, version, available now"
+    ]
+  ],
+  "notes": {
+    "summary": "Open-source release film: every feature is a bright card, then a picture that builds itself.",
+    "hook": "No words. Eight versions of the site flash past, same layout, new colour each time.",
+    "pacing": "Fast: a card for about 1.5 seconds, then its demonstration for two to five. The rhythm never changes until the last feature.",
+    "visuals": "Tilted cards, colour ramps and bars on white. Each feature owns one colour. Code gets a dark, angled close-up.",
+    "text": "Feature names of one to three words, centred. Type scale is shown by stacking the words at every size.",
+    "sound": "Not studied by ear. Automatic captions find no speech.",
+    "script": "Card, proof, card, proof. The most wanted feature is kept for last and announced with 'And finally'."
+  },
+  "borrow": [
+    "Name it on a card, then let it build itself",
+    "Show a design feature as itself: colour as colour, type as type",
+    "Keep the most wanted feature for last and slow down for it",
+    "Only three lines of code on screen, one part changing"
+  ],
+  "avoid": [
+    "The same card treatment more than about six times"
+  ]
+}

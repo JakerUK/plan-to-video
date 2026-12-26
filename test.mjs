@@ -180,4 +180,5 @@ assert.match(top("educational talking head about AI, dark"), /jeff-su/);
 assert.match(top("warm fast paced business lesson"), /ali-abdaal/);
 assert.equal(top("zzzz"), "");
 assert.match(node("refs.mjs", "brief", "sleek app launch on black"), /BORROW\n- Push in/);
+assert(node("refs.mjs", "brief", "energetic saas product demo").split(/\s+/).length < 900, "the brief must stay about one page");
 console.log("all good");

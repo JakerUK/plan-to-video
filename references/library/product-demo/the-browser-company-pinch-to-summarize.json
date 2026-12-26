@@ -1,0 +1,124 @@
+{
+  "title": "Pinch to Summarize",
+  "creator": "The Browser Company",
+  "url": "https://www.youtube.com/watch?v=4doIOracZmI",
+  "category": "product-demo",
+  "tags": {
+    "length": [
+      "short-form"
+    ],
+    "orientation": [
+      "vertical"
+    ],
+    "pace": [
+      "fast"
+    ],
+    "purpose": [
+      "announcing",
+      "entertaining"
+    ],
+    "topic": [
+      "mobile-app",
+      "ai"
+    ],
+    "feel": [
+      "playful",
+      "bold"
+    ],
+    "colour": [
+      "colourful",
+      "neon"
+    ],
+    "camera": [
+      "push-in"
+    ],
+    "graphics": [
+      "screen-recording",
+      "b-roll",
+      "kinetic-type",
+      "app-icons"
+    ],
+    "transitions": [
+      "zoom-through",
+      "morph"
+    ],
+    "sound": [
+      "not-studied"
+    ],
+    "hook": [
+      "problem"
+    ],
+    "structure": [
+      "single-idea"
+    ]
+  },
+  "measured": {
+    "seconds": 32.9,
+    "width": 886,
+    "height": 1920,
+    "changes_per_min": null,
+    "words_per_min": null,
+    "loudness_lufs": null,
+    "palette": []
+  },
+  "shape": [
+    [
+      0,
+      "hook",
+      "a flat tyre, by one second"
+    ],
+    [
+      9,
+      "step",
+      "an endless page about it"
+    ],
+    [
+      15,
+      "payoff",
+      "pinch to fix: the page folds into a summary"
+    ],
+    [
+      28,
+      "step",
+      "pinch to clean, pinch to catch up"
+    ],
+    [
+      56,
+      "step",
+      "cook, plant, party, plan: under a second each"
+    ],
+    [
+      67,
+      "proof",
+      "one last page, folded"
+    ],
+    [
+      79,
+      "promise",
+      "get the gist, in a pinch"
+    ],
+    [
+      89,
+      "close",
+      "name, store badge, icon"
+    ]
+  ],
+  "notes": {
+    "summary": "Vertical feature update built on one gesture: every scene is squeezed into the next.",
+    "hook": "A real problem filmed on a phone in the first second, then the long page nobody wants to read.",
+    "pacing": "Loops of about 4.5 seconds, three times, then four in three seconds, then one full loop to land.",
+    "visuals": "Phone clips and full-screen recordings. The pinch folds the picture itself, so the feature is the transition.",
+    "text": "'Pinch to' stays; the last word changes, in italics, over the clip.",
+    "sound": "Not studied by ear. Automatic captions pick up a song with vocals and no narration.",
+    "script": "Problem, too much text, pinch, answer. Repeated with new problems until the gesture is learnt."
+  },
+  "borrow": [
+    "Make the feature the transition",
+    "Same two words, new last word, each time",
+    "Repeat a loop three times, then speed it up",
+    "Ordinary problems filmed on a phone"
+  ],
+  "avoid": [
+    "Clips of other people's sport or social posts without rights"
+  ]
+}

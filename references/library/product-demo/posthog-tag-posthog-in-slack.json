@@ -1,0 +1,120 @@
+{
+  "title": "Tag @PostHog in Slack",
+  "creator": "PostHog",
+  "url": "https://www.youtube.com/watch?v=SaVTePqaPeM",
+  "category": "product-demo",
+  "tags": {
+    "length": [
+      "short-form"
+    ],
+    "orientation": [
+      "horizontal"
+    ],
+    "pace": [
+      "steady"
+    ],
+    "purpose": [
+      "announcing",
+      "selling"
+    ],
+    "topic": [
+      "saas",
+      "developer-tools",
+      "ai"
+    ],
+    "feel": [
+      "playful",
+      "warm",
+      "clean"
+    ],
+    "colour": [
+      "light",
+      "colourful"
+    ],
+    "camera": [
+      "screen-follow",
+      "push-in"
+    ],
+    "graphics": [
+      "device-mockup",
+      "3d-objects"
+    ],
+    "transitions": [
+      "zoom-through",
+      "slide"
+    ],
+    "sound": [
+      "not-studied"
+    ],
+    "hook": [
+      "problem"
+    ],
+    "structure": [
+      "story"
+    ]
+  },
+  "measured": {
+    "seconds": 58.5,
+    "width": 3840,
+    "height": 2160,
+    "changes_per_min": null,
+    "words_per_min": null,
+    "loudness_lufs": null,
+    "palette": []
+  },
+  "shape": [
+    [
+      0,
+      "hook",
+      "someone tags the app: this list is ugly"
+    ],
+    [
+      10,
+      "context",
+      "pull back to the whole chat"
+    ],
+    [
+      15,
+      "step",
+      "colleagues pile in with requests"
+    ],
+    [
+      32,
+      "turn",
+      "shall I make the change? Yep"
+    ],
+    [
+      48,
+      "payoff",
+      "the work is done, with a link"
+    ],
+    [
+      68,
+      "proof",
+      "three other people, three other jobs"
+    ],
+    [
+      87,
+      "close",
+      "the message box again, words swapping"
+    ]
+  ],
+  "notes": {
+    "summary": "A whole SaaS demo told as one believable group chat, from complaint to finished fix.",
+    "hook": "A message box over a toy-like landscape, and a blunt complaint typed in under four seconds.",
+    "pacing": "Steady: one new message every one to three seconds, and the frame slides down with the thread.",
+    "visuals": "The chat window is cropped tight, with the painted world at the edges. It pulls back to the full window only twice.",
+    "text": "Messages do the talking. Small pill labels under a message say what the product is doing, so no title cards are needed.",
+    "sound": "Not studied by ear. YouTube's automatic captions mark music with a repeated sung phrase, and no narration.",
+    "script": "Problem, request, disagreement, yes, result. Real staff names and small jokes make it feel overheard."
+  },
+  "borrow": [
+    "Tell the demo as a conversation the viewer could have",
+    "Pill labels that explain an action in place",
+    "End on the opening shot, with one word changing to show range",
+    "Follow the newest message down the screen"
+  ],
+  "avoid": [
+    "More text per message than can be read in two seconds"
+  ]
+}

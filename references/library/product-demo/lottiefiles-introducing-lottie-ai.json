@@ -1,0 +1,134 @@
+{
+  "title": "Introducing Lottie AI",
+  "creator": "LottieFiles",
+  "url": "https://www.youtube.com/watch?v=jUEUaCFINro",
+  "category": "product-demo",
+  "tags": {
+    "length": [
+      "short-form"
+    ],
+    "orientation": [
+      "horizontal"
+    ],
+    "pace": [
+      "fast"
+    ],
+    "purpose": [
+      "announcing"
+    ],
+    "topic": [
+      "ai",
+      "design",
+      "developer-tools"
+    ],
+    "feel": [
+      "techy",
+      "clean",
+      "premium"
+    ],
+    "colour": [
+      "dark",
+      "light",
+      "neon",
+      "one-accent"
+    ],
+    "camera": [
+      "push-in",
+      "screen-follow"
+    ],
+    "graphics": [
+      "kinetic-type",
+      "cards",
+      "screen-recording"
+    ],
+    "transitions": [
+      "morph",
+      "zoom-through",
+      "fade"
+    ],
+    "sound": [
+      "not-studied"
+    ],
+    "hook": [
+      "result-first"
+    ],
+    "structure": [
+      "feature-tour"
+    ]
+  },
+  "measured": {
+    "seconds": 73.6,
+    "width": 1920,
+    "height": 1080,
+    "changes_per_min": null,
+    "words_per_min": null,
+    "loudness_lufs": null,
+    "palette": []
+  },
+  "reach": {
+    "views": 71738,
+    "usual": 410,
+    "checked": "2026-12-26"
+  },
+  "shape": [
+    [
+      0,
+      "hook",
+      "one tiny animation, then a globe of them"
+    ],
+    [
+      6,
+      "promise",
+      "builders, meet motion that stays sharp"
+    ],
+    [
+      12,
+      "context",
+      "it all starts with a prompt"
+    ],
+    [
+      33,
+      "step",
+      "a prompt box, a click, a result"
+    ],
+    [
+      49,
+      "proof",
+      "it is a vector: zoom all you like"
+    ],
+    [
+      56,
+      "proof",
+      "it is code, and you can edit it"
+    ],
+    [
+      80,
+      "step",
+      "two modes for two kinds of work"
+    ],
+    [
+      89,
+      "close",
+      "globe again, name, address typed"
+    ]
+  ],
+  "notes": {
+    "summary": "AI launch that shows the output first, then proves three plain facts about it, one test each.",
+    "hook": "One small looping picture at 0.6 seconds, a new one every half second, then dozens form a globe.",
+    "pacing": "Something changes about every one to two seconds. Dark screens with two or three words act as rests between bright demos.",
+    "visuals": "Selection handles and thin guide lines frame everything, borrowed from a design tool. Dark and white scenes alternate.",
+    "text": "Statements of two to four words: 'It's a vector.' The next shot proves it.",
+    "sound": "Not studied by ear. YouTube's automatic captions mark music and find no speech.",
+    "script": "Output, prompt, result, then claim and proof three times. The opening globe comes back for the name."
+  },
+  "borrow": [
+    "Say a three-word fact, then prove it in the next shot",
+    "Prove sharpness by zooming in, editability by changing it",
+    "Use the product's own handles and guides as decoration",
+    "Bring the first image back at the end"
+  ],
+  "avoid": [
+    "Small grey text on white",
+    "Two modes explained in the last ten seconds"
+  ]
+}
