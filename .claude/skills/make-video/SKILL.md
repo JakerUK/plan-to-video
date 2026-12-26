@@ -1,6 +1,6 @@
 ---
 name: make-video
-description: Make a finished 16:9 video with this project - an edited talking-head recording, a faceless video from a script or voiceover, or a product demo from screenshots and screen recordings. Use when the user wants a video made or edited, or wants changes to one made here.
+description: Make a finished video, wide (16:9) or tall (9:16, for Shorts, Reels and TikTok), with this project - an edited talking-head recording, a faceless video from a script or voiceover, or a product demo from screenshots and screen recordings. Use when the user wants a video made or edited, or wants changes to one made here.
 ---
 
 # Make a video
@@ -37,6 +37,7 @@ Words marked `(?0.xx)` are uncertain: check them against the context, and ask if
 **Demo:** view every screenshot, and frames from every recording. Note where each button and result is, as `[x, y]` from 0 to 1. Check for private data in the screens and tell the user before using them.
 
 **Talking head:** extract about six frames across the clip with ffmpeg and view them. Note, in 1920x1080 pixels:
+- (Upright recording in a tall video: use 1080x1920 pixels instead.)
 - `face`: `[x of the face, y that zooms hold still]`. Use 1080 for y if the chin is near the bottom edge.
 - `pip_crop`: pixels to trim from each side for the small webcam box, so head and shoulders fill it.
 - Which side has free space for text.
@@ -49,7 +50,9 @@ Write `plan.json`. For a talking head, choose a mode for each idea:
 
 For a demo, follow one person through one task: name, problem or first screen, the action, the payoff, name again. Push in before each action and hold after it.
 
-Ask once whether they want live captions, unless they have said: `off`, `webcam` (only while they fill the screen) or `always`. If on, fix misheard words in `transcript.json` first, and keep the bottom 110 pixels free of graphics.
+Ask once whether they want live captions, unless they have said: `off`, `webcam` (only while they fill the screen) or `always`. If on, fix misheard words in `transcript.json` first, and keep the bottom 110 pixels free of graphics (tall layouts already leave room).
+
+**Tall:** set `"shape": "tall"` and read "Tall videos" in `docs/PLAN.md`.
 
 **Story first.** Read `docs/STORY.md`. Map the recording or script to beats in the plan's `story`: role, energy, what is shown, and what the music should do. Scenes then serve beats. If the script itself is weak, say so and offer the `write-script` skill before editing around it. No script yet? Start there.
 

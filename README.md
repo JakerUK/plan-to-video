@@ -133,7 +133,7 @@ Every plan field is in [docs/PLAN.md](docs/PLAN.md), and editing and recording a
 - Transcription and rendering run on your computer. Your AI agent sends its provider what it reads, including transcripts and the frames it looks at.
 - HyperFrames collects usage telemetry. Turn it off with `npx hyperframes telemetry disable`.
 - The first build of a talking-head clip is slow, because the speaker is cut out frame by frame.
-- Videos are 1920x1080. Vertical videos are not supported yet, though the library accepts them as references.
+- Videos are 1920x1080, or 1080x1920 with `"shape": "tall"` for Shorts, Reels and TikTok. Ask for a "short" or "vertical" video. Close webcam shots crop tightly in tall: [how to record for it](docs/PLAN.md#tall-videos).
 - Rendering has only been tried on Windows so far.
 
 ## Licence

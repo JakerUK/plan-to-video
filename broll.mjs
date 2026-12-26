@@ -7,28 +7,30 @@ import assert from "node:assert";
 import { execSync, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
+import { SHAPES } from "./templates.mjs";
 
 export const WAYS = { make: "MAKE", record: "RECORD", ask: "ASK THE USER" };
 
 // Every picture the plan names and does not have yet: b-roll, and screens in a device.
 export function missing(plan) {
+  const { w, h, split } = SHAPES[plan.shape ?? "wide"], onCamera = (plan.format ?? "talking-head") === "talking-head"; // tall: the speaker covers the rest
   return plan.scenes.flatMap((s) => [
-    ...(s.broll && !(s.broll.file && existsSync(s.broll.file)) ? [{ name: s.id, ...s.broll, at: s.broll.start, seconds: s.broll.end - s.broll.start, how: s.broll.how ?? (s.broll.block ? "make" : "ask") }] : []),
+    ...(s.broll && !(s.broll.file && existsSync(s.broll.file)) ? [{ name: s.id, w, h: split && onCamera && s.mode !== "full" ? split + 40 : h, ...s.broll, at: s.broll.start, seconds: s.broll.end - s.broll.start, how: s.broll.how ?? (s.broll.block ? "make" : "ask") }] : []),
     ...(s.items ?? []).filter((i) => i.need && !i.file).map((i, n) => ({ name: `${s.id}-${n + 1}`, need: i.need, at: i.at, seconds: (i.out ?? s.end) - i.at, how: i.how ?? "ask" })),
   ]);
 }
 
-// A page that shows one ready-made block, in the plan's own values, colours and font.
+// A page the size of the space the shot fills, showing one ready-made block in the plan's own values, colours and font.
 const attr = (v) => JSON.stringify(v).replaceAll("&", "&amp;").replaceAll("'", "&#39;").replaceAll("<", "&lt;");
-export const page = ({ block, vars = {}, seconds }, { colors: c, font }, file) => `<!doctype html>
+export const page = ({ block, vars = {}, seconds, w = 1920, h = 1080 }, { colors: c, font }, file) => `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
-<style>:root{--bg:${c.ground};--surface:${c.card};--fg:${c.ink};--muted:${c.muted};--border:${c.line};--accent:${c.anchor};--accent-2:${c.anchor};--brand:${c.anchor};--font-display:"${font}";--font-body:"${font}"}*{margin:0;box-sizing:border-box}html,body{width:1920px;height:1080px;overflow:hidden;background:${c.ground}}#root,#shot{position:absolute;inset:0;width:1920px;height:1080px}</style>
+<style>:root{--bg:${c.ground};--surface:${c.card};--fg:${c.ink};--muted:${c.muted};--border:${c.line};--accent:${c.anchor};--accent-2:${c.anchor};--brand:${c.anchor};--font-display:"${font}";--font-body:"${font}"}*{margin:0;box-sizing:border-box}html,body{width:${w}px;height:${h}px;overflow:hidden;background:${c.ground}}#root,#shot{position:absolute;inset:0;width:${w}px;height:${h}px}</style>
 </head>
 <body>
-<div id="root" data-composition-id="main" data-start="0" data-duration="${seconds}" data-width="1920" data-height="1080">
+<div id="root" data-composition-id="main" data-start="0" data-duration="${seconds}" data-width="${w}" data-height="${h}">
 <div id="shot" data-composition-id="${block}" data-composition-src="${file}" data-start="0" data-duration="${seconds}" data-track-index="0" data-variable-values='${attr(vars)}'></div>
 </div>
 <script>window.__timelines = window.__timelines || {}; window.__timelines["main"] = gsap.timeline({ paused: true });</script>

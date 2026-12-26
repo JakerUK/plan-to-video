@@ -15,7 +15,7 @@ Add it to `references/sound.json`. Read the licence at its source, not on a list
 - Add references. The library is small, and everything else depends on it.
 - Report a weak video: open an issue with a frame and say why it feels cheap.
 - Turn a repeated complaint into a rule in `review.mjs`.
-- Vertical video, Mac and Linux testing, and richer faceless visuals.
+- Mac and Linux testing, and richer faceless visuals.
 
 The most useful thing you can add is a **reference**: tagged notes on a video worth learning from. More good references mean better styles for everyone.
 

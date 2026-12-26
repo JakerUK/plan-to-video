@@ -7,11 +7,11 @@ import { join } from "node:path";
 import { keeps, propose, remap, render, silence } from "./cut.mjs";
 import { review, RULES } from "./review.mjs";
 import { check as checkSound, effects, find, music } from "./sound.mjs";
-import { missing, screen } from "./broll.mjs";
+import { missing, page, screen } from "./broll.mjs";
 import { draft, recipes } from "./recipes.mjs";
 import { outliers } from "./outliers.mjs";
 import { cues, effectVolume, musicGain, reviewStory, RULES as STORY, timeline } from "./story.mjs";
-import { captionLines, layouts, useStyle } from "./templates.mjs";
+import { captionLines, captions, fit, layouts, scene, SHAPES, useShape, useStyle } from "./templates.mjs";
 
 const node = (...a) => execFileSync(process.execPath, a, { encoding: "utf8" });
 const json = (f) => JSON.parse(readFileSync(f, "utf8"));
@@ -27,6 +27,23 @@ for (const f of readdirSync("examples").filter((f) => f.endsWith(".json"))) {
   node("build.mjs", `examples/${f}`, "--check");
   assert.deepEqual(review(json(`examples/${f}`)), [], `${f} must pass the quality gate`);
 }
+
+// tall: the same scenes fit a tall frame, and changing back leaves nothing behind
+const { safe } = SHAPES.tall;
+const wideScene = scene(json("examples/faceless.json").scenes[4], "light");
+useShape("tall");
+for (const f of readdirSync("examples").filter((f) => f.endsWith(".json"))) for (const s of json(`examples/${f}`).scenes.filter((s) => s.layout)) {
+  const html = scene({ mode: "full", ...s, items: s.items.map((i) => ({ ...i, src: i.file })) }, "light"); // the build fills in src
+  assert(html.includes('data-width="1080" data-height="1920"') && !/NaN|undefined/.test(html), `${f} ${s.id} in tall`);
+}
+for (const words of ["Tally", "You are not too busy", "Internationalisation"]) {
+  const { size, lines } = fit(words, safe.w, 210);
+  assert(lines.join(" ") === words && lines.every((l) => l.length * size * 0.58 <= safe.w), words);
+}
+assert.deepEqual(fit("You are not too busy", safe.w, 210).lines, ["You are", "not too", "busy"]);
+assert(captions([], 1).includes(`bottom:${1920 - safe.y - safe.h}px`));
+useShape("wide");
+assert.equal(scene(json("examples/faceless.json").scenes[4], "light"), wideScene);
 
 // story: a sound one passes, a bad one trips every rule
 const good = json("examples/script/story.json");
@@ -50,7 +67,8 @@ const slop = {
     { id: "e", start: 30, end: 40, layout: null, items: Array.from({ length: 9 }, () => ({ at: 30, sound: "click" })) },
   ],
 };
-const tripped = new Set([...review(slop, [{ word: "banana", start: 0.1 }]), ...review({ ...slop, references: [], story: undefined })].map((f) => f.rule));
+const crammed = { id: "f", start: 40, end: 44, layout: "bullets", items: Array.from({ length: 7 }, () => word(40, "x")) };
+const tripped = new Set([...review({ ...slop, shape: "tall", scenes: [...slop.scenes, crammed] }), ...review(slop, [{ word: "banana", start: 0.1 }]), ...review({ ...slop, references: [], story: undefined })].map((f) => f.rule));
 assert.deepEqual(Object.keys(RULES).filter((rule) => !tripped.has(rule)), []);
 
 // effects: every style has the same sounds, so a plan can switch style without changing anything else
@@ -80,6 +98,11 @@ assert.deepEqual([asked.recipe.id, asked.want.energy, asked.want.sfx, asked.want
 assert.equal(draft("30 second trailer for my open source cli").recipe.id, "developer-tool");
 assert.equal(draft("lively demo of my free open source voice app for Windows").recipe.id, "saas-launch"); // open source alone is not a coding tool
 assert.equal(draft("something nice"), null);
+for (const w of ["short", "reel", "TikTok", "vertical", "9:16"]) for (const r of recipes) {
+  const { shape, duration } = draft(`${w} ${r.match[0]}`).plan;
+  assert(shape === "tall" && duration < 60, `${w} ${r.id}`);
+}
+assert.equal(draft("saas demo").plan.shape, "wide");
 
 // music: 24 dB under a voice, off at a turn, and effects are set against it when nobody speaks
 const song = [{ start: 0, music: "low" }, { start: 5, music: "silence" }, { start: 8, music: "full" }];
@@ -93,6 +116,9 @@ assert.deepEqual([inDb(soft), inDb(sharp)], [-13, -20]); // 3 dB under the music
 // b-roll: the shot list has what is missing and how to get it
 const shots = missing({ scenes: [{ id: "a", end: 4, broll: { need: "the app opening", how: "record", start: 1, end: 3, file: null } }, { id: "b", end: 8, items: [{ at: 5, need: "a map" }, { at: 6, file: "x.png" }] }] });
 assert.deepEqual(shots.map((s) => [s.name, s.how, s.seconds]), [["a", "record", 2], ["b-1", "ask", 3]]);
+const shot = (plan) => missing({ shape: "tall", scenes: [{ id: "a", end: 4, broll: { need: "x", block: "b", start: 1, end: 3 } }], ...plan })[0];
+assert.deepEqual([shot({}).h, shot({ format: "faceless" }).h, shot({ shape: "wide" }).h], [920, 1920, 1080]);
+assert(page(shot({}), styles[0], "b.html").includes('data-width="1080" data-height="920"'));
 assert(["win32", "darwin", "linux"].every((os) => screen(os).includes("-i")));
 
 // blocks: every entry is complete, uses known tags and is listed once, and the genre guide names only listed blocks
