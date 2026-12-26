@@ -1,7 +1,10 @@
 // npm test: styles are valid, examples build a valid plan, and the library is complete and findable.
 import assert from "node:assert";
-import { execFileSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { execFileSync, spawnSync } from "node:child_process";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { keeps, propose, remap, render, silence } from "./cut.mjs";
 import { review, RULES } from "./review.mjs";
 import { check as checkSound, effects, find, music } from "./sound.mjs";
 import { outliers } from "./outliers.mjs";
@@ -72,6 +75,35 @@ const text = (l) => l.words.map((w) => w.word).join(" ");
 assert.deepEqual(captionLines(say("One two. Three four"), () => "full").map(text), ["One two.", "Three four"]);
 assert.deepEqual(captionLines(say("a b c d"), (t) => (t < 0.5 ? "webcam" : null)).map(text), ["a b"]);
 assert(captionLines(say("many words that go on and on until the line has to break somewhere"), () => "full").every((l) => text(l).length <= 40));
+
+// rough cut: a restarted sentence loses its first take, a pause shrinks, parallel phrases and corrections are only suggested
+const spoken = (text, from) => text.split(" ").map((word, n) => ({ word, start: from + n * 0.3, end: from + n * 0.3 + 0.3 }));
+const talk = [...spoken("today we will look", 0), ...spoken("today we will look at pauses.", 2), ...spoken("I want to eat apples", 6), ...spoken("I want to eat pears", 7.5), ...spoken("it ships Monday morning scratch that Friday morning", 9)];
+const found = propose({ words: talk, silences: [[1.2, 2], [3.8, 6]], duration: 11.4 });
+assert.deepEqual(found.cuts.map((c) => [c.reason, c.start, c.end]), [["retake", 0, 1.92], ["silence", 4.15, 5.65]]);
+assert.deepEqual(found.maybe.map((c) => c.words), ["I want to eat apples", "Monday morning scratch that"]);
+const kept = keeps(found.cuts, 11.4, 30);
+const left = remap(talk, found.cuts, kept);
+assert.deepEqual(left.slice(0, 2).map((w) => w.word), ["today", "we"]);
+assert.equal(left.length, talk.length - 4);
+assert(Math.abs(left[0].start - 0.08) < 0.05 && left.every((w, n) => w.end > w.start && (!n || w.start >= left[n - 1].start)));
+
+// with ffmpeg: a flash and a beep that start together must still start together after cutting
+if (!spawnSync("ffmpeg", ["-version"]).error) {
+  const dir = mkdtempSync(join(tmpdir(), "cut-test-"));
+  try {
+    const src = join(dir, "in.mp4"), out = join(dir, "out.mp4");
+    const on = "between(t,1,1.2)+between(t,5,5.2)";
+    execFileSync("ffmpeg", ["-v", "error", "-f", "lavfi", "-i", "color=black:s=64x36:r=30:d=7", "-f", "lavfi", "-i", "sine=sample_rate=48000:d=7",
+      "-vf", `drawbox=color=white:t=fill:enable='${on}'`, "-af", `volume='${on}':eval=frame`, "-c:v", "libx264", "-c:a", "aac", src]);
+    render(src, out, keeps([{ start: 2.01, end: 4.02 }], 7, 30), 30);
+    const flashes = [...spawnSync("ffmpeg", ["-i", out, "-vf", "blackdetect=d=0.05:pix_th=0.5", "-an", "-f", "null", "-"], { encoding: "utf8" }).stderr.matchAll(/black_end:([\d.]+)/g)].map((m) => +m[1]);
+    const beeps = silence(out, -30).silences.map(([, end]) => end);
+    for (const [n, at] of [1, 3].entries()) assert(Math.abs(flashes[n] - at) < 0.05 && Math.abs(beeps[n] - at) < 0.05, `out of sync: flash ${flashes[n]}, beep ${beeps[n]}, expected ${at}`);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
 
 node("refs.mjs", "check");
 const top = (q) => JSON.parse(node("refs.mjs", "search", q, "--json"))[0]?.id ?? "";
