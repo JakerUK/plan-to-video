@@ -78,6 +78,7 @@ for (const r of recipes) {
 const asked = draft("create a simple product demo for a saas product with a lot of energy and animations with organic sounds");
 assert.deepEqual([asked.recipe.id, asked.want.energy, asked.want.sfx, asked.want.said], ["saas-launch", "high", "organic", ["energy", "sfx"]]);
 assert.equal(draft("30 second trailer for my open source cli").recipe.id, "developer-tool");
+assert.equal(draft("lively demo of my free open source voice app for Windows").recipe.id, "saas-launch"); // open source alone is not a coding tool
 assert.equal(draft("something nice"), null);
 
 // music: 24 dB under a voice, off at a turn, and effects follow it down when nobody speaks

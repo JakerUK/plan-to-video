@@ -235,7 +235,7 @@ const css = (id) => `
 .${id} .lines{display:flex;flex-direction:column;align-items:center;text-align:center;gap:18px}
 .${id} .lines p{font-weight:${S.weight};letter-spacing:-.04em;line-height:1.15;white-space:nowrap}
 .${id} .lines p.small{font-weight:400;letter-spacing:-.01em;color:${C.muted}}
-.${id} .logo{max-width:520px;max-height:320px}
+.${id} .logo{max-width:820px;max-height:360px;width:100%;margin-bottom:28px}
 .${id} .reel{display:inline-block;height:1.15em;vertical-align:top;clip-path:inset(0 -.06em)}
 .${id} .strip{display:block;position:relative}
 .${id} .strip b{font-weight:inherit;display:block}

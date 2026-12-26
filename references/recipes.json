@@ -10,7 +10,10 @@
    "platform",
    "dashboard",
    "startup",
-   "b2b"
+   "b2b",
+   "desktop app",
+   "app for windows",
+   "app for mac"
   ],
   "seconds": [
    20,
@@ -99,8 +102,7 @@
    "ios app",
    "iphone",
    "android",
-   "app store",
-   "app"
+   "app store"
   ],
   "seconds": [
    15,
@@ -262,7 +264,6 @@
    "cli",
    "library",
    "framework",
-   "open source",
    "github",
    "sdk",
    "code"
