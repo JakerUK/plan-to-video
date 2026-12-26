@@ -1,7 +1,7 @@
 // npm test: styles are valid, examples build a valid plan, and the library is complete and findable.
 import assert from "node:assert";
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { keeps, propose, remap, render, silence } from "./cut.mjs";
@@ -103,6 +103,27 @@ if (!spawnSync("ffmpeg", ["-version"]).error) {
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+
+// measure: a made clip with cuts at 2s and 4s, and a tone that is loud under each "word" and 20 dB down between
+const tmp = mkdtempSync(join(tmpdir(), "measure-"));
+try {
+  const clip = join(tmp, "clip.mkv"), said = join(tmp, "t.json"), ref = join(tmp, "ref.json");
+  const colour = (c) => ["-f", "lavfi", "-i", `color=${c}:s=320x180:r=25:d=2`];
+  const tone = "aevalsrc='sin(2*PI*1000*t)*if(lt(mod(t,1),0.5),0.1,0.01)':d=6";
+  execFileSync("ffmpeg", ["-v", "error", ...colour("black"), ...colour("white"), ...colour("gray"), "-f", "lavfi", "-i", tone, "-filter_complex", "[0][1][2]concat=n=3", "-c:v", "mpeg4", "-c:a", "pcm_s16le", clip]);
+  writeFileSync(said, JSON.stringify({ words: Array.from({ length: 6 }, (_, n) => ({ word: "go", start: n, end: n + 0.5 })) }));
+  const m = JSON.parse(node("measure.mjs", clip, "--transcript", said, "--json"));
+  assert.deepEqual(m.cuts.at, [2, 4]);
+  assert.equal(m.cuts.median_shot, 2);
+  assert(Math.abs(m.sound.true_peak_db + 20) < 0.5, `peak ${m.sound.true_peak_db}`);
+  assert(Math.abs(m.sound.background_below_voice_db - 20) < 1, `gap ${m.sound.background_below_voice_db}`);
+  assert.deepEqual([m.tags.length, m.tags.orientation], ["short-form", "horizontal"]);
+  writeFileSync(ref, JSON.stringify({ tags: { orientation: ["vertical"] }, measured: { seconds: 6, changes_per_min: 10, words_per_min: null, loudness_lufs: null } }));
+  const { like } = JSON.parse(node("measure.mjs", clip, "--like", ref, "--json"));
+  assert(like.differences.some((d) => d.startsWith("cuts 2 times as often")), like.differences.join());
+  assert(like.differences.some((d) => d.includes("vertical")));
+} finally {
+  rmSync(tmp, { recursive: true, force: true });
 }
 
 node("refs.mjs", "check");
