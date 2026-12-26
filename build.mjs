@@ -5,6 +5,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { basename, extname } from "node:path";
 import { captionLines, captions, COLORS, icons, layouts, LEVELS, mix, scene, SLOTS, useStyle } from "./templates.mjs";
+import { musicGain, quieter, timeline, UNDER_MUSIC } from "./story.mjs";
 
 const args = process.argv.slice(2).filter((a) => a !== "--check");
 const plan = {
@@ -116,14 +117,18 @@ const make = (out, fn) => {
   fn(tmp);
   renameSync(tmp, out);
 };
+const loudness = (file, ...cut) => {
+  const log = spawnSync("ffmpeg", ["-hide_banner", "-nostats", ...cut, "-i", file, "-vn", "-af", "ebur128", "-f", "null", "-"], { encoding: "utf8" }).stderr;
+  const lufs = parseFloat(log.slice(log.lastIndexOf("Summary")).match(/I:\s+(-?[\d.]+)/)?.[1]);
+  assert(Number.isFinite(lufs) && lufs > -69, `no usable audio in ${file}`);
+  return lufs;
+};
 const x264 = ["-c:v", "libx264", "-g", String(plan.fps), "-pix_fmt", "yuv420p"];
 const steady = `fps=${plan.fps}:start_time=0`; // phones and OBS often record a variable frame rate
 if (camera) make("video/assets/clip.mp4", (out) => ff("-i", plan.source, "-an", "-vf", `${steady},scale='min(iw,2880)':-2`, ...x264, "-crf", "14", out));
 if (plan.source) make("video/assets/voice.wav", (out) => {
   // Bring any recording to the same starting level, compress gently, then set the final loudness.
-  const log = spawnSync("ffmpeg", ["-hide_banner", "-nostats", "-i", plan.source, "-vn", "-af", "ebur128", "-f", "null", "-"], { encoding: "utf8" }).stderr;
-  const lufs = parseFloat(log.slice(log.lastIndexOf("Summary")).match(/I:\s+(-?[\d.]+)/)?.[1]);
-  assert(Number.isFinite(lufs) && lufs > -69, `no usable audio in ${plan.source}`);
+  const lufs = loudness(plan.source);
   const pre = `aresample=48000:async=1:first_pts=0,highpass=f=70,volume=${(-20 - lufs).toFixed(1)}dB,acompressor=threshold=-22dB:ratio=3:attack=8:release=150:makeup=2`;
   ff("-i", plan.source, "-vn", "-af", `${pre},loudnorm=I=${plan.voice_lufs}:TP=-1.5:LRA=7`, "-ar", "48000", out);
 });
@@ -136,9 +141,10 @@ if (camera) make("video/assets/matte.webm", (out) => {
 // Pull the matte in by two pixels and soften it, which removes the light fringe around the speaker.
 if (camera) make("video/assets/cutout.webm", (out) => ff("-c:v", "libvpx-vp9", "-i", "video/assets/matte.webm", "-filter_complex", "[0:v]split[c][m];[m]alphaextract,erosion,erosion,gblur=sigma=1.2[a];[c][a]alphamerge", "-c:v", "libvpx-vp9", "-pix_fmt", "yuva420p", "-auto-alt-ref", "0", "-crf", "14", "-b:v", "0", "-g", String(plan.fps), "-row-mt", "1", "-cpu-used", "4", out));
 // Average level of each effect in dB. The voice averages about -15, so these are felt more than heard.
-const LEVEL = { click: -41, key: -42, pop: -42, land: -44, swoosh: -43, "swoosh-out": -45, ...style.sfx_levels, ...plan.sfx_levels };
+const alone = plan.music && !plan.source; // effects sit just under the music, not far under a voice
+const LEVEL = { ...(alone ? UNDER_MUSIC : { click: -41, key: -42, pop: -42, land: -44, swoosh: -43, "swoosh-out": -45, ...style.sfx_levels }), ...plan.sfx_levels };
 // No spike may go higher than this. An average hides spikes, and spikes are what sound too loud.
-const PEAK = -20;
+const PEAK = alone ? -9 : -20;
 const takes = {};
 for (const [kind, list] of Object.entries(plan.sounds)) {
   assert(kind in LEVEL, `no level set for sound "${kind}"`);
@@ -156,6 +162,18 @@ for (const [kind, list] of Object.entries(plan.sounds)) {
   });
 }
 
+// --- music: follows the story, below the voice, or carrying the film when nobody speaks ---
+if (plan.music) {
+  const m = plan.music, beats = plan.story ? timeline(plan) : [];
+  assert(m.file && existsSync(m.file) && m.title && m.license && m.source, "music needs a file, title, license and source: docs/SOUND.md");
+  assert(beats.length, "music follows the story: add one to the plan");
+  const start = m.start ?? 0, long = +execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", m.file], { encoding: "utf8" });
+  assert(long - start >= plan.duration, `music is ${(long - start).toFixed(1)}s and the video ${plan.duration}s: choose a longer track or an earlier "start"`);
+  const lufs = loudness(m.file, "-ss", String(start), "-t", String(plan.duration));
+  ff("-ss", String(start), "-t", String(plan.duration), "-i", m.file, "-af", `aresample=48000,volume=${(-lufs).toFixed(2)}dB:precision=double,asetnsamples=n=256,volume='${musicGain(beats, plan.source ? plan.voice_lufs : null, m.trim ?? 0)}':eval=frame:precision=double,afade=t=out:st=${Math.max(0, plan.duration - 1.2)}:d=1.2,alimiter=limit=0.8:level=0`, "-c:a", "pcm_s16le", "video/assets/music.wav");
+  if (m.credit) console.log(`Paste in your description: ${m.credit}`);
+}
+
 // --- sound cues (alternating takes) ---
 const count = {};
 const cues = plan.scenes
@@ -165,7 +183,7 @@ const cues = plan.scenes
     count[c.kind] = (count[c.kind] ?? -1) + 1;
     return { ...c, id: `sfx-${n + 1}`, ...takes[c.kind][count[c.kind] % takes[c.kind].length] };
   });
-const audio = cues.map((c, n) => `<audio id="${c.id}" class="clip" src="${c.src}" data-start="${c.at.toFixed(3)}" data-duration="${Math.min(c.dur, plan.duration - c.at).toFixed(3)}" data-track-index="${5 + (n % 2)}" data-volume="1"></audio>`);
+const audio = cues.map((c, n) => `<audio id="${c.id}" class="clip" src="${c.src}" data-start="${c.at.toFixed(3)}" data-duration="${Math.min(c.dur, plan.duration - c.at).toFixed(3)}" data-track-index="${5 + (n % 2)}" data-volume="${alone ? quieter(timeline(plan), c.at) : 1}"></audio>`);
 
 // --- camera: the footage and the cutout move together ---
 const crop = { l: 330, r: 330, t: 230, b: 0, ...plan.pip_crop }; // source pixels outside the small frame
@@ -293,6 +311,7 @@ ${camera ? `<div id="ring"></div>
 <div id="cam"><video id="clip" class="full" muted playsinline src="assets/clip.mp4" data-start="0" data-duration="${plan.duration}" data-track-index="0"></video><div id="plate-wrap"><video id="plate" class="full" muted playsinline src="assets/plate.mp4" data-start="0" data-duration="${plan.duration}" data-track-index="7"></video></div></div>
 <div id="front"><video id="cutout" class="full" muted playsinline data-layout-allow-occlusion src="assets/cutout.webm" data-start="0" data-duration="${plan.duration}" data-track-index="8"></video></div>` : ""}
 ${plan.source ? `<audio id="voice" class="clip" src="assets/voice.wav" data-start="0" data-duration="${plan.duration}" data-track-index="4" data-volume="1"></audio>` : ""}
+${plan.music ? `<audio id="music" class="clip" src="assets/music.wav" data-start="0" data-duration="${plan.duration}" data-track-index="9" data-volume="1"></audio>` : ""}
 ${audio.join("\n")}
 </div>
 <script>

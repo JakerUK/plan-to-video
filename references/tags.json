@@ -93,7 +93,11 @@
       "fast paced",
       "quick",
       "energetic",
-      "punchy"
+      "punchy",
+      "a lot of energy",
+      "lots of energy",
+      "high energy",
+      "hype"
     ]
   },
   "purpose": {
@@ -171,6 +175,29 @@
       "cinema",
       "movies",
       "filmmaking"
+    ],
+    "saas": [
+      "web app",
+      "b2b"
+    ],
+    "mobile-app": [
+      "phone app",
+      "ios app",
+      "android app"
+    ],
+    "developer-tools": [
+      "developer tool",
+      "api",
+      "cli",
+      "open source"
+    ],
+    "ecommerce": [
+      "shop",
+      "store"
+    ],
+    "hardware": [
+      "physical product",
+      "device"
     ]
   },
   "feel": {

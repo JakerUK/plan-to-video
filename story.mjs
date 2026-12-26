@@ -73,6 +73,20 @@ export function reviewStory(input) {
   return Object.entries(RULES).flatMap(([rule, fn]) => fn(beats, input.story ?? input, total).filter(Boolean).map((what) => ({ rule, what })));
 }
 
+// --- mixing. With a voice, music sits LEVELS below it. With none, music carries the film at these loudnesses (LUFS).
+export const ALONE = { silence: null, low: -21, build: -18, full: -16 };
+// Effects in dB when music carries the film: 3 to 7 below the loudest part. quieter() then follows the music down.
+export const UNDER_MUSIC = { click: -19, key: -19, pop: -20, land: -22, swoosh: -21, "swoosh-out": -23 };
+export const quieter = (beats, t) => +(10 ** (((ALONE[beats.findLast((b) => b.start <= t)?.music] ?? ALONE.low) - ALONE.full) / 20)).toFixed(3);
+// An ffmpeg volume expression for music already brought to 0 LUFS. It fades between beats, and stops dead for silence.
+export function musicGain(beats, voice, trim = 0) {
+  const gain = ({ music }) => (music === "silence" ? 0 : 10 ** ((trim + (voice === null ? ALONE[music] : voice - LEVELS[music])) / 20));
+  return beats.slice(1).reduce((sum, b, n) => {
+    const step = gain(b) - gain(beats[n]), fade = b.music === "silence" ? 0.06 : 0.5;
+    return step ? `${sum}+(${step.toFixed(6)})*clip((t-${(b.start - fade).toFixed(3)})/${fade},0,1)` : sum;
+  }, gain(beats[0]).toFixed(6));
+}
+
 // Where the music should change, for whoever adds it.
 export const cues = (beats) => beats.filter((b, n) => !n || b.music !== beats[n - 1].music).map((b) => ({ at: b.start, music: b.music, why: b.role }));
 

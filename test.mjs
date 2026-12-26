@@ -7,8 +7,10 @@ import { join } from "node:path";
 import { keeps, propose, remap, render, silence } from "./cut.mjs";
 import { review, RULES } from "./review.mjs";
 import { check as checkSound, effects, find, music } from "./sound.mjs";
+import { missing, screen } from "./broll.mjs";
+import { draft, recipes } from "./recipes.mjs";
 import { outliers } from "./outliers.mjs";
-import { cues, reviewStory, RULES as STORY, timeline } from "./story.mjs";
+import { cues, musicGain, quieter, reviewStory, RULES as STORY, timeline } from "./story.mjs";
 import { captionLines, useStyle } from "./templates.mjs";
 
 const node = (...a) => execFileSync(process.execPath, a, { encoding: "utf8" });
@@ -63,6 +65,34 @@ assert.deepEqual(checkSound(), []);
 assert.equal(find("funny vlog", music)[0].use, "credit");
 assert(find("documentary", effects).length > 3);
 
+// recipes: every one gives a story that passes review, at every length and energy
+for (const r of recipes) {
+  assert(json("references/tags.json").category[r.category] && r.do.length && r.avoid.length && r.needs.length, r.id);
+  if (Array.isArray(r.based_on)) for (const id of r.based_on) assert(existsSync(`references/library/${id}.json`), `${r.id}: no reference ${id}`);
+  for (const n of [...r.seconds, 23]) for (const e of ["calm", "", "energetic"]) {
+    const { plan } = draft(`${e} ${r.match[0]} ${n} seconds`);
+    plan.story.promise = "x";
+    assert.deepEqual(reviewStory(plan).filter((f) => f.rule !== "no turn" && f.rule !== "long section"), [], `${r.id} ${n}s`);
+  }
+}
+const asked = draft("create a simple product demo for a saas product with a lot of energy and animations with organic sounds");
+assert.deepEqual([asked.recipe.id, asked.want.energy, asked.want.sfx, asked.want.said], ["saas-launch", "high", "organic", ["energy", "sfx"]]);
+assert.equal(draft("30 second trailer for my open source cli").recipe.id, "developer-tool");
+assert.equal(draft("something nice"), null);
+
+// music: 24 dB under a voice, off at a turn, and effects follow it down when nobody speaks
+const song = [{ start: 0, music: "low" }, { start: 5, music: "silence" }, { start: 8, music: "full" }];
+const gainAt = (t, voice) => new Function("t", "clip", `return ${musicGain(song, voice)}`)(t, (x, a, b) => Math.min(b, Math.max(a, x)));
+const inDb = (g) => Math.round(20 * Math.log10(g));
+assert.deepEqual([inDb(gainAt(2, -14)), inDb(gainAt(9, -14)), inDb(gainAt(9, null))], [-38, -32, -16]);
+assert(gainAt(6, -14) < 1e-5);
+assert(quieter(song, 1) < quieter(song, 9) && quieter(song, 9) === 1);
+
+// b-roll: the shot list has what is missing and how to get it
+const shots = missing({ scenes: [{ id: "a", end: 4, broll: { need: "the app opening", how: "record", start: 1, end: 3, file: null } }, { id: "b", end: 8, items: [{ at: 5, need: "a map" }, { at: 6, file: "x.png" }] }] });
+assert.deepEqual(shots.map((s) => [s.name, s.how, s.seconds]), [["a", "record", 2], ["b-1", "ask", 3]]);
+assert(["win32", "darwin", "linux"].every((os) => screen(os).includes("-i")));
+
 // outliers are judged against their neighbours, so steady growth is not a hit
 const views = Array.from({ length: 40 }, (_, n) => ({ views: 1000 * (40 - n) }));
 assert(outliers(views).every((v) => v.times < 3));
@@ -103,6 +133,7 @@ if (!spawnSync("ffmpeg", ["-version"]).error) {
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+}
 
 // measure: a made clip with cuts at 2s and 4s, and a tone that is loud under each "word" and 20 dB down between
 const tmp = mkdtempSync(join(tmpdir(), "measure-"));
