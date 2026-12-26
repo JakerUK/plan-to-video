@@ -6,7 +6,7 @@ import { review, RULES } from "./review.mjs";
 import { check as checkSound, effects, find, music } from "./sound.mjs";
 import { outliers } from "./outliers.mjs";
 import { cues, reviewStory, RULES as STORY, timeline } from "./story.mjs";
-import { captionLines, useStyle } from "./templates.mjs";
+import { captionLines, layouts, useStyle } from "./templates.mjs";
 
 const node = (...a) => execFileSync(process.execPath, a, { encoding: "utf8" });
 const json = (f) => JSON.parse(readFileSync(f, "utf8"));
@@ -52,6 +52,20 @@ assert.deepEqual(Object.keys(RULES).filter((rule) => !tripped.has(rule)), []);
 assert.deepEqual(checkSound(), []);
 assert.equal(find("funny vlog", music)[0].use, "credit");
 assert(find("documentary", effects).length > 3);
+
+// blocks: every entry is complete, uses known tags and is listed once, and the genre guide names only listed blocks
+const tags = json("references/tags.json");
+const blocks = json("references/blocks.json");
+const known = { genres: { ...tags.category, ...tags.structure, ...tags.length }, feel: tags.feel, orientation: tags.orientation };
+assert.equal(new Set(blocks.map((b) => b.name)).size, blocks.length, "a block is listed twice");
+for (const b of blocks) {
+  for (const k of ["name", "job", "caution"]) assert(b[k], `${b.name}: ${k} is missing`);
+  for (const [k, group] of Object.entries(known)) assert(b[k]?.length && b[k].every((t) => t in group), `${b.name}: ${k} needs known tags`);
+  for (const [layout, how] of Object.entries(b.ours)) assert(layouts[layout] && ["replaces", "complements"].includes(how), `${b.name}: unknown layout in ours`);
+  assert(["block", "component"].includes(b.type) && Array.isArray(b.needs) && ["motion", "frames", "still", "read"].includes(b.judged), `${b.name}: type, needs or judged is wrong`);
+}
+const named = [...readFileSync("docs/GENRES.md", "utf8").matchAll(/`([a-z0-9]+(?:-[a-z0-9]+)+)`/g)].map((m) => m[1]);
+assert.deepEqual(named.filter((n) => !blocks.some((b) => b.name === n)), []);
 
 // outliers are judged against their neighbours, so steady growth is not a hit
 const views = Array.from({ length: 40 }, (_, n) => ({ views: 1000 * (40 - n) }));
