@@ -21,7 +21,8 @@ Complete examples, one per format, are in [`examples/`](../examples). Times are 
 | `voice_lufs` | `-14` | Final voice loudness. |
 | `face` | `[960, 1080]` | Face x, and the y that zooms hold still. |
 | `pip_crop` | `{l:330, r:330, t:230, b:0}` | Pixels trimmed for the webcam box. |
-| `sfx_levels` | from the style, else `{click:-41, swoosh:-43}` | Mean level in dB. |
+| `sfx` | `organic` | How the effects sound: `organic` (real recordings), `8bit` or `cartoon`. See [SOUND.md](SOUND.md). |
+| `sfx_levels` | from the style, else `{click:-41, key:-42, pop:-42, land:-44, swoosh:-43, swoosh-out:-45}` | Mean level in dB. Spikes are held at -20 dB whatever you set. |
 
 ## Scene
 
@@ -32,7 +33,7 @@ Complete examples, one per format, are in [`examples/`](../examples). Times are 
 | `mode` | `webcam`, `pip` (default) or `full`. Faceless and demo videos are always `full`. |
 | `layout` | See below, or `null`. |
 | `title`, `title_at` | For `bullets`, `tiles`, `graph` and `statement`. |
-| `transition` | A sound name from `sounds.json`, such as `swoosh`. |
+| `transition` | A sound name, such as `swoosh`. |
 | `focus` | `[on, off]`: softens the room. Use it when something sits behind the speaker. |
 | `camera` | List of `{at, zoom, side, move}`. `side` is where the speaker goes: `left`, `center` or `right`. `move` is `cut`, `snap` or `slide`. Left out, the camera moves away from side text by itself. |
 | `broll` | `{need, start, end, required, file}`. A video or an image; an image gets a slow push. With `file: null` the build lists it as missing. |
@@ -66,6 +67,6 @@ Mix these in time order. Points are `[x, y]` on the screen, from 0 to 1.
 
 ## Item
 
-`at` (appears), `text`, and optionally `out` (leaves), `strike_at` (gets crossed out), `color` (`good`, `bad`, `anchor`) and `sound` (such as `click`).
+`at` (appears), `text`, and optionally `out` (leaves), `strike_at` (gets crossed out), `color` (`good`, `bad`, `anchor`) and `sound`: `click`, `key`, `pop`, `land`, `swoosh` or `swoosh-out`.
 
 Icons: `record spark monitor text list check play export film terminal wave clock bolt sliders chat x`

@@ -1,30 +1,361 @@
 {
-  "click": [
-    {
-      "file": "assets/sfx/click-1.mp3",
-      "trim": 0,
-      "title": "Soft UI Button Click",
-      "author": "Jummit",
-      "license": "CC0 1.0",
-      "source": "https://freesound.org/people/Jummit/sounds/528561/"
-    },
-    {
-      "file": "assets/sfx/click-2.mp3",
-      "trim": 0.155,
-      "title": "Mouse Click",
-      "author": "Sillyslimeball",
-      "license": "CC0 1.0",
-      "source": "https://freesound.org/people/Sillyslimeball/sounds/333575/"
-    }
-  ],
-  "swoosh": [
-    {
-      "file": "assets/sfx/swoosh-1.mp3",
-      "trim": 0,
-      "title": "FX - Swoosh - Light",
-      "author": "bolkmar",
-      "license": "CC0 1.0",
-      "source": "https://freesound.org/people/bolkmar/sounds/475132/"
-    }
-  ]
+  "organic": {
+    "click": [
+      {
+        "file": "assets/sfx/click-1.mp3",
+        "trim": 0,
+        "title": "Soft UI Button Click",
+        "author": "Jummit",
+        "license": "CC0 1.0",
+        "source": "https://freesound.org/people/Jummit/sounds/528561/"
+      },
+      {
+        "file": "assets/sfx/click-2.mp3",
+        "trim": 0.155,
+        "title": "Mouse Click",
+        "author": "Sillyslimeball",
+        "license": "CC0 1.0",
+        "source": "https://freesound.org/people/Sillyslimeball/sounds/333575/"
+      }
+    ],
+    "swoosh": [
+      {
+        "file": "assets/sfx/swoosh-1.mp3",
+        "trim": 0,
+        "title": "FX - Swoosh - Light",
+        "author": "bolkmar",
+        "license": "CC0 1.0",
+        "source": "https://freesound.org/people/bolkmar/sounds/475132/"
+      },
+      {
+        "file": "assets/sfx/swoosh-2.mp3",
+        "title": "Whoosh #5",
+        "author": "BigSoundBank (Joseph Sardin)",
+        "license": "CC0 1.0",
+        "source": "https://bigsoundbank.com/whoosh-5-s1797.html"
+      }
+    ],
+    "swoosh-out": [
+      {
+        "file": "assets/sfx/swoosh-out-1.mp3",
+        "title": "Whoosh #4",
+        "author": "BigSoundBank (Joseph Sardin)",
+        "license": "CC0 1.0",
+        "source": "https://bigsoundbank.com/whoosh-4-s1796.html"
+      },
+      {
+        "file": "assets/sfx/swoosh-out-2.mp3",
+        "title": "Whoosh #3",
+        "author": "BigSoundBank (Joseph Sardin)",
+        "license": "CC0 1.0",
+        "source": "https://bigsoundbank.com/whoosh-3-s1795.html"
+      }
+    ],
+    "key": [
+      {
+        "file": "assets/sfx/key-1.mp3",
+        "title": "Slow MacBook keyboard #1",
+        "author": "BigSoundBank (Joseph Sardin)",
+        "license": "CC0 1.0",
+        "source": "https://bigsoundbank.com/slow-macbook-keyboard-1-s1726.html",
+        "top": 9000
+      },
+      {
+        "file": "assets/sfx/key-2.mp3",
+        "title": "Slow MacBook keyboard #1",
+        "author": "BigSoundBank (Joseph Sardin)",
+        "license": "CC0 1.0",
+        "source": "https://bigsoundbank.com/slow-macbook-keyboard-1-s1726.html",
+        "top": 9000
+      },
+      {
+        "file": "assets/sfx/key-3.mp3",
+        "title": "Slow MacBook keyboard #1",
+        "author": "BigSoundBank (Joseph Sardin)",
+        "license": "CC0 1.0",
+        "source": "https://bigsoundbank.com/slow-macbook-keyboard-1-s1726.html",
+        "top": 9000
+      },
+      {
+        "file": "assets/sfx/key-4.mp3",
+        "title": "Slow MacBook keyboard #1",
+        "author": "BigSoundBank (Joseph Sardin)",
+        "license": "CC0 1.0",
+        "source": "https://bigsoundbank.com/slow-macbook-keyboard-1-s1726.html",
+        "top": 9000
+      },
+      {
+        "file": "assets/sfx/key-5.mp3",
+        "title": "Slow MacBook keyboard #1",
+        "author": "BigSoundBank (Joseph Sardin)",
+        "license": "CC0 1.0",
+        "source": "https://bigsoundbank.com/slow-macbook-keyboard-1-s1726.html",
+        "top": 9000
+      },
+      {
+        "file": "assets/sfx/key-6.mp3",
+        "title": "Slow MacBook keyboard #1",
+        "author": "BigSoundBank (Joseph Sardin)",
+        "license": "CC0 1.0",
+        "source": "https://bigsoundbank.com/slow-macbook-keyboard-1-s1726.html",
+        "top": 9000
+      }
+    ],
+    "pop": [
+      {
+        "file": "assets/sfx/pop-1.mp3",
+        "title": "A soft mouth pop",
+        "author": "OZØNA",
+        "license": "CC0 1.0",
+        "source": "https://freesound.org/people/OZ%C3%98NA/sounds/721073/",
+        "top": 9000
+      }
+    ],
+    "land": [
+      {
+        "file": "assets/sfx/land-1.mp3",
+        "title": "MacBook Pro trackpad, single click",
+        "author": "BigSoundBank (Joseph Sardin)",
+        "license": "CC0 1.0",
+        "source": "https://bigsoundbank.com/macbook-pro-trackpad-single-click-s1738.html",
+        "top": 9000
+      }
+    ]
+  },
+  "8bit": {
+    "click": [
+      {
+        "file": "assets/sfx/8bit/click-1.mp3",
+        "title": "earshot select/chip",
+        "author": "Made in code with earshot",
+        "license": "CC0 1.0",
+        "source": "https://github.com/Leonxlnx/earshot",
+        "top": 9000
+      },
+      {
+        "file": "assets/sfx/8bit/click-2.mp3",
+        "title": "earshot select/chip",
+        "author": "Made in code with earshot",
+        "license": "CC0 1.0",
+        "source": "https://github.com/Leonxlnx/earshot",
+        "top": 9000
+      }
+    ],
+    "swoosh": [
+      {
+        "file": "assets/sfx/8bit/swoosh-1.mp3",
+        "title": "earshot jump/chip",
+        "author": "Made in code with earshot",
+        "license": "CC0 1.0",
+        "source": "https://github.com/Leonxlnx/earshot",
+        "top": 9000
+      },
+      {
+        "file": "assets/sfx/8bit/swoosh-2.mp3",
+        "title": "earshot jump/chip",
+        "author": "Made in code with earshot",
+        "license": "CC0 1.0",
+        "source": "https://github.com/Leonxlnx/earshot",
+        "top": 9000
+      }
+    ],
+    "swoosh-out": [
+      {
+        "file": "assets/sfx/8bit/swoosh-out-1.mp3",
+        "title": "earshot back/chip",
+        "author": "Made in code with earshot",
+        "license": "CC0 1.0",
+        "source": "https://github.com/Leonxlnx/earshot",
+        "top": 9000
+      },
+      {
+        "file": "assets/sfx/8bit/swoosh-out-2.mp3",
+        "title": "earshot back/chip",
+        "author": "Made in code with earshot",
+        "license": "CC0 1.0",
+        "source": "https://github.com/Leonxlnx/earshot",
+        "top": 9000
+      }
+    ],
+    "key": [
+      {
+        "file": "assets/sfx/8bit/key-1.mp3",
+        "title": "earshot text/chip",
+        "author": "Made in code with earshot",
+        "license": "CC0 1.0",
+        "source": "https://github.com/Leonxlnx/earshot",
+        "top": 9000
+      },
+      {
+        "file": "assets/sfx/8bit/key-2.mp3",
+        "title": "earshot text/chip",
+        "author": "Made in code with earshot",
+        "license": "CC0 1.0",
+        "source": "https://github.com/Leonxlnx/earshot",
+        "top": 9000
+      },
+      {
+        "file": "assets/sfx/8bit/key-3.mp3",
+        "title": "earshot text/chip",
+        "author": "Made in code with earshot",
+        "license": "CC0 1.0",
+        "source": "https://github.com/Leonxlnx/earshot",
+        "top": 9000
+      },
+      {
+        "file": "assets/sfx/8bit/key-4.mp3",
+        "title": "earshot text/chip",
+        "author": "Made in code with earshot",
+        "license": "CC0 1.0",
+        "source": "https://github.com/Leonxlnx/earshot",
+        "top": 9000
+      }
+    ],
+    "pop": [
+      {
+        "file": "assets/sfx/8bit/pop-1.mp3",
+        "title": "earshot pickup/chip",
+        "author": "Made in code with earshot",
+        "license": "CC0 1.0",
+        "source": "https://github.com/Leonxlnx/earshot",
+        "top": 9000
+      }
+    ],
+    "land": [
+      {
+        "file": "assets/sfx/8bit/land-1.mp3",
+        "title": "earshot coin/chip",
+        "author": "Made in code with earshot",
+        "license": "CC0 1.0",
+        "source": "https://github.com/Leonxlnx/earshot",
+        "top": 9000
+      },
+      {
+        "file": "assets/sfx/8bit/land-2.mp3",
+        "title": "earshot coin/chip",
+        "author": "Made in code with earshot",
+        "license": "CC0 1.0",
+        "source": "https://github.com/Leonxlnx/earshot",
+        "top": 9000
+      }
+    ]
+  },
+  "cartoon": {
+    "click": [
+      {
+        "file": "assets/sfx/cartoon/click-1.mp3",
+        "title": "earshot toy/squeak",
+        "author": "Made in code with earshot",
+        "license": "CC0 1.0",
+        "source": "https://github.com/Leonxlnx/earshot",
+        "top": 9000
+      },
+      {
+        "file": "assets/sfx/cartoon/click-2.mp3",
+        "title": "earshot toy/squeak",
+        "author": "Made in code with earshot",
+        "license": "CC0 1.0",
+        "source": "https://github.com/Leonxlnx/earshot",
+        "top": 9000
+      }
+    ],
+    "swoosh": [
+      {
+        "file": "assets/sfx/cartoon/swoosh-1.mp3",
+        "title": "earshot pro_zip/up",
+        "author": "Made in code with earshot",
+        "license": "CC0 1.0",
+        "source": "https://github.com/Leonxlnx/earshot",
+        "top": 9000
+      },
+      {
+        "file": "assets/sfx/cartoon/swoosh-2.mp3",
+        "title": "earshot pro_zip/up",
+        "author": "Made in code with earshot",
+        "license": "CC0 1.0",
+        "source": "https://github.com/Leonxlnx/earshot",
+        "top": 9000
+      }
+    ],
+    "swoosh-out": [
+      {
+        "file": "assets/sfx/cartoon/swoosh-out-1.mp3",
+        "title": "earshot pro_zip/down",
+        "author": "Made in code with earshot",
+        "license": "CC0 1.0",
+        "source": "https://github.com/Leonxlnx/earshot",
+        "top": 9000
+      },
+      {
+        "file": "assets/sfx/cartoon/swoosh-out-2.mp3",
+        "title": "earshot pro_zip/down",
+        "author": "Made in code with earshot",
+        "license": "CC0 1.0",
+        "source": "https://github.com/Leonxlnx/earshot",
+        "top": 9000
+      }
+    ],
+    "key": [
+      {
+        "file": "assets/sfx/cartoon/key-1.mp3",
+        "title": "earshot pop/bubble",
+        "author": "Made in code with earshot",
+        "license": "CC0 1.0",
+        "source": "https://github.com/Leonxlnx/earshot",
+        "top": 9000
+      },
+      {
+        "file": "assets/sfx/cartoon/key-2.mp3",
+        "title": "earshot pop/bubble",
+        "author": "Made in code with earshot",
+        "license": "CC0 1.0",
+        "source": "https://github.com/Leonxlnx/earshot",
+        "top": 9000
+      },
+      {
+        "file": "assets/sfx/cartoon/key-3.mp3",
+        "title": "earshot pop/bubble",
+        "author": "Made in code with earshot",
+        "license": "CC0 1.0",
+        "source": "https://github.com/Leonxlnx/earshot",
+        "top": 9000
+      },
+      {
+        "file": "assets/sfx/cartoon/key-4.mp3",
+        "title": "earshot pop/bubble",
+        "author": "Made in code with earshot",
+        "license": "CC0 1.0",
+        "source": "https://github.com/Leonxlnx/earshot",
+        "top": 9000
+      }
+    ],
+    "pop": [
+      {
+        "file": "assets/sfx/cartoon/pop-1.mp3",
+        "title": "earshot jump/spring",
+        "author": "Made in code with earshot",
+        "license": "CC0 1.0",
+        "source": "https://github.com/Leonxlnx/earshot",
+        "top": 9000
+      }
+    ],
+    "land": [
+      {
+        "file": "assets/sfx/cartoon/land-1.mp3",
+        "title": "earshot pro_pop/bloop",
+        "author": "Made in code with earshot",
+        "license": "CC0 1.0",
+        "source": "https://github.com/Leonxlnx/earshot",
+        "top": 9000
+      },
+      {
+        "file": "assets/sfx/cartoon/land-2.mp3",
+        "title": "earshot pro_pop/bloop",
+        "author": "Made in code with earshot",
+        "license": "CC0 1.0",
+        "source": "https://github.com/Leonxlnx/earshot",
+        "top": 9000
+      }
+    ]
+  }
 }

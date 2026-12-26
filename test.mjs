@@ -1,7 +1,7 @@
 // npm test: styles are valid, examples build a valid plan, and the library is complete and findable.
 import assert from "node:assert";
 import { execFileSync } from "node:child_process";
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { review, RULES } from "./review.mjs";
 import { check as checkSound, effects, find, music } from "./sound.mjs";
 import { outliers } from "./outliers.mjs";
@@ -47,6 +47,13 @@ const slop = {
 };
 const tripped = new Set([...review(slop, [{ word: "banana", start: 0.1 }]), ...review({ ...slop, references: [], story: undefined })].map((f) => f.rule));
 assert.deepEqual(Object.keys(RULES).filter((rule) => !tripped.has(rule)), []);
+
+// effects: every style has the same sounds, so a plan can switch style without changing anything else
+const sfx = json("sounds.json");
+for (const [name, set] of Object.entries(sfx)) {
+  assert.deepEqual(Object.keys(set).sort(), Object.keys(sfx.organic).sort(), `${name} is missing a sound`);
+  for (const s of Object.values(set).flat()) assert(existsSync(s.file) && s.license.startsWith("CC0") && s.source && s.title && s.author, s.file);
+}
 
 // sound: complete, free tracks come before ones that need permission, and nothing is lost to a plain word
 assert.deepEqual(checkSound(), []);

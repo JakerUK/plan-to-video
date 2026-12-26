@@ -8,10 +8,12 @@ import { captionLines, captions, COLORS, icons, layouts, LEVELS, mix, scene, SLO
 
 const args = process.argv.slice(2).filter((a) => a !== "--check");
 const plan = {
-  format: "talking-head", style: "calm-dark", output: "output.mp4", captions: "off", transcript: "transcript.json", fps: 30, voice_lufs: -14,
-  sounds: JSON.parse(readFileSync(new URL("sounds.json", import.meta.url), "utf8")),
+  format: "talking-head", style: "calm-dark", output: "output.mp4", captions: "off", transcript: "transcript.json", fps: 30, voice_lufs: -14, sfx: "organic",
   ...JSON.parse(readFileSync(args[0] ?? "plan.json", "utf8")),
 };
+const sfx = JSON.parse(readFileSync(new URL("sounds.json", import.meta.url), "utf8"));
+assert(plan.sounds || sfx[plan.sfx], `no sound style called "${plan.sfx}": use ${Object.keys(sfx).join(", ")}`);
+plan.sounds ??= sfx[plan.sfx];
 const camera = plan.format === "talking-head"; // the other formats have no speaker on screen
 if (camera) plan.source ??= "clip.mp4";
 const styleFile = /[\\/.]/.test(plan.style) ? plan.style : new URL(`styles/${plan.style}.json`, import.meta.url);
@@ -37,6 +39,7 @@ for (const s of plan.scenes) {
   assert(!s.layout || layouts[s.layout], `${s.id}: unknown layout ${s.layout}`);
   assert(!s.layout || s.items?.length, `${s.id}: layout without items`);
   s.items ??= [];
+  assert(!s.transition || plan.sounds[s.transition], `${s.id}: unknown sound ${s.transition}`);
   for (const i of s.items) {
     const name = `${s.id}: "${i.text ?? i.kind ?? i.file ?? i.need ?? "item"}"`;
     for (const p of [i.tap, i.to]) assert(!p || (p.length === 2 && p.every((v) => v >= 0 && v <= 1)), `${name}: points on a screen go from 0 to 1`);
@@ -133,18 +136,21 @@ if (camera) make("video/assets/matte.webm", (out) => {
 // Pull the matte in by two pixels and soften it, which removes the light fringe around the speaker.
 if (camera) make("video/assets/cutout.webm", (out) => ff("-c:v", "libvpx-vp9", "-i", "video/assets/matte.webm", "-filter_complex", "[0:v]split[c][m];[m]alphaextract,erosion,erosion,gblur=sigma=1.2[a];[c][a]alphamerge", "-c:v", "libvpx-vp9", "-pix_fmt", "yuva420p", "-auto-alt-ref", "0", "-crf", "14", "-b:v", "0", "-g", String(plan.fps), "-row-mt", "1", "-cpu-used", "4", out));
 // Average level of each effect in dB. The voice averages about -15, so these are felt more than heard.
-const LEVEL = { click: -41, swoosh: -43, ...style.sfx_levels, ...plan.sfx_levels };
+const LEVEL = { click: -41, key: -42, pop: -42, land: -44, swoosh: -43, "swoosh-out": -45, ...style.sfx_levels, ...plan.sfx_levels };
+// No spike may go higher than this. An average hides spikes, and spikes are what sound too loud.
+const PEAK = -20;
 const takes = {};
 for (const [kind, list] of Object.entries(plan.sounds)) {
   assert(kind in LEVEL, `no level set for sound "${kind}"`);
   takes[kind] = list.map((s, n) => {
     const out = `video/assets/${kind}-${n + 1}.wav`;
     // soften the top end so nothing sounds sharp
-    const chain = `atrim=start=${s.trim ?? 0},asetpts=PTS-STARTPTS,highpass=f=120,lowpass=f=4500`;
-    const log = spawnSync("ffmpeg", ["-hide_banner", "-i", s.file, "-af", `${chain},atrim=end=${kind === "click" ? 0.1 : 0.6},volumedetect`, "-f", "null", "-"], { encoding: "utf8" }).stderr;
+    const chain = `atrim=start=${s.trim ?? 0},asetpts=PTS-STARTPTS,highpass=f=120,lowpass=f=${s.top ?? 4500}`;
+    const log = spawnSync("ffmpeg", ["-hide_banner", "-i", s.file, "-af", `${chain},atrim=end=${kind.startsWith("swoosh") ? 0.6 : 0.1},volumedetect`, "-f", "null", "-"], { encoding: "utf8" }).stderr;
     const mean = parseFloat(log.match(/mean_volume: (-?[\d.]+)/)?.[1]);
-    assert(Number.isFinite(mean), `could not measure ${s.file}`);
-    ff("-i", s.file, "-af", `${chain},volume=${(LEVEL[kind] - mean).toFixed(2)}dB`, "-ar", "48000", out);
+    const max = parseFloat(log.match(/max_volume: (-?[\d.]+)/)?.[1]);
+    assert(Number.isFinite(mean) && Number.isFinite(max), `could not measure ${s.file}`);
+    ff("-i", s.file, "-af", `${chain},volume=${Math.min(LEVEL[kind] - mean, PEAK - max).toFixed(2)}dB`, "-ar", "48000", out);
     const dur = +execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", out], { encoding: "utf8" });
     return { src: `assets/${basename(out)}`, dur };
   });

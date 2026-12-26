@@ -98,7 +98,9 @@ A tagged catalogue of popular tracks and effects: what they suit, how loud to se
 node sound.mjs "calm tutorial"
 ```
 
-It also lists famous "free" tracks that are not free. See [docs/SOUND.md](docs/SOUND.md).
+Sound effects come in three styles: `organic` (real recordings), `8bit` and `cartoon`. Tell your AI which you want, or set `"sfx"` in the plan.
+
+The catalogue also lists famous "free" tracks that are not free. See [docs/SOUND.md](docs/SOUND.md).
 
 ## Do it by hand
 
