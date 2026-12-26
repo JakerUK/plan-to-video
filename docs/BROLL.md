@@ -15,7 +15,7 @@ Name a ready-made block and its values:
 "broll": { "need": "Hours saved, as bars", "block": "chart-story", "vars": { "data": "4, 9, 22", "labels": "Before, Week 1, Week 4" }, "start": 4, "end": 9, "file": null }
 ```
 
-`node broll.mjs make plan.json` downloads each block, fills it in and renders it. Blocks and their cautions are in `references/blocks.json`; the values a block takes are at the top of its file. Blocks marked `source-edit` need their file in `broll/<scene>/` edited, then `node broll.mjs make <scene>`. Most blocks take the film's colours and font by themselves, so leave out any `accent` value. Replace all sample data: a block's own figures are not true. Look at a frame before using it.
+`node broll.mjs make plan.json` downloads each block, fills it in and renders it. Blocks and their cautions are in `references/blocks.json`; the values a block takes are at the top of its file. Blocks marked `source-edit` need their file in `broll/<scene>/` edited, then `node broll.mjs make <scene>`. Most blocks take the film's colours and font by themselves, so leave out any `accent` value. Replace all sample data: a block's own figures are not true. Look at a frame before using it. In a tall plan the block is rendered at the size of the space it fills; only blocks tagged `vertical` are expected to adapt.
 
 For something no block does, write `broll/<name>/index.html` as a HyperFrames page and run the same command with its name.
 

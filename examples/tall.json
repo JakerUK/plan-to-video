@@ -1,0 +1,110 @@
+{
+  "format": "demo",
+  "shape": "tall",
+  "style": "product-black",
+  "source": null,
+  "duration": 14,
+  "scenes": [
+    {
+      "id": "hook",
+      "start": 0,
+      "end": 2.4,
+      "layout": "title",
+      "items": [
+        {
+          "at": 0,
+          "text": "Habits fail quietly"
+        }
+      ]
+    },
+    {
+      "id": "add",
+      "start": 2.4,
+      "end": 7.6,
+      "layout": "device",
+      "device": "phone",
+      "items": [
+        {
+          "at": 2.4,
+          "file": "examples/demo/home.svg"
+        },
+        {
+          "at": 3.4,
+          "zoom": 1.4,
+          "to": [
+            0.5,
+            0.7
+          ]
+        },
+        {
+          "at": 4.2,
+          "tap": [
+            0.5,
+            0.875
+          ],
+          "sound": "click"
+        },
+        {
+          "at": 4.3,
+          "file": "examples/demo/add.svg",
+          "enter": "sheet"
+        },
+        {
+          "at": 5,
+          "zoom": 1.7,
+          "to": [
+            0.5,
+            0.42
+          ]
+        },
+        {
+          "at": 6.8,
+          "zoom": 1
+        }
+      ]
+    },
+    {
+      "id": "week",
+      "start": 7.6,
+      "end": 11.2,
+      "layout": "device",
+      "device": "phone",
+      "title": "See the week",
+      "items": [
+        {
+          "at": 7.6,
+          "file": "examples/demo/home.svg"
+        },
+        {
+          "at": 8.2,
+          "text": "Every habit in one place"
+        },
+        {
+          "at": 9,
+          "file": "examples/demo/week.svg",
+          "enter": "slide"
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "start": 11.2,
+      "end": 14,
+      "layout": "title",
+      "items": [
+        {
+          "at": 11.3,
+          "text": "Tally"
+        },
+        {
+          "at": 11.7,
+          "text": "Count what counts",
+          "size": "small"
+        }
+      ]
+    }
+  ],
+  "references": [
+    "product-demo/unknown-introducing-x-numbers"
+  ]
+}

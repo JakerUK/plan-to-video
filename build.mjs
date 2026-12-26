@@ -4,12 +4,12 @@ import assert from "node:assert";
 import { execFileSync, spawnSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { basename, extname } from "node:path";
-import { captionLines, captions, COLORS, icons, layouts, LEVELS, mix, scene, SLOTS, useStyle } from "./templates.mjs";
+import { captionLines, captions, COLORS, icons, layouts, LEVELS, mix, scene, SHAPES, SLOTS, useShape, useStyle } from "./templates.mjs";
 import { musicGain, quieter, timeline, UNDER_MUSIC } from "./story.mjs";
 
 const args = process.argv.slice(2).filter((a) => a !== "--check");
 const plan = {
-  format: "talking-head", style: "calm-dark", output: "output.mp4", captions: "off", transcript: "transcript.json", fps: 30, voice_lufs: -14, sfx: "organic",
+  format: "talking-head", shape: "wide", style: "calm-dark", output: "output.mp4", captions: "off", transcript: "transcript.json", fps: 30, voice_lufs: -14, sfx: "organic",
   ...JSON.parse(readFileSync(args[0] ?? "plan.json", "utf8")),
 };
 const sfx = JSON.parse(readFileSync(new URL("sounds.json", import.meta.url), "utf8"));
@@ -22,7 +22,9 @@ assert(existsSync(styleFile), `no style called ${plan.style}`);
 const style = useStyle(JSON.parse(readFileSync(styleFile, "utf8")));
 const colors = style.colors;
 plan.animation ??= style.animation;
-const W = 1920, H = 1080; // the layouts are drawn for this size
+assert(SHAPES[plan.shape], `shape must be one of ${Object.keys(SHAPES)}`);
+const { w: W, h: H, split } = useShape(plan.shape);
+const tall = plan.shape === "tall";
 const ff = (...a) => execFileSync("ffmpeg", ["-v", "error", "-y", ...a], { stdio: "inherit" });
 
 // --- validate ---
@@ -72,6 +74,7 @@ for (const s of plan.scenes) {
     if (s.layout === "device" && i.need && !i.file) console.log(`MISSING SCREEN ${i.at}s: ${i.need}`);
     for (const f of [i.file, i.logo]) if (f) assert(existsSync(f), `file not found: ${f}`);
   }
+  if (tall && s.mode === "webcam" && s.layout === "float") s.mode = "pip"; // no room beside a speaker: the cards go above
   if (prev?.mode === "webcam" && s.mode === "webcam") s.transition = null;
   prev = s;
 }
@@ -132,8 +135,12 @@ if (plan.source) make("video/assets/voice.wav", (out) => {
   const pre = `aresample=48000:async=1:first_pts=0,highpass=f=70,volume=${(-20 - lufs).toFixed(1)}dB,acompressor=threshold=-22dB:ratio=3:attack=8:release=150:makeup=2`;
   ff("-i", plan.source, "-vn", "-af", `${pre},loudnorm=I=${plan.voice_lufs}:TP=-1.5:LRA=7`, "-ar", "48000", out);
 });
+// The recording is placed in its own 1920x1080 space, which "face" and "pip_crop" use. A tall video of an upright recording uses 1080x1920.
+const upright = camera && tall && +execFileSync("ffprobe", ["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0:s=/", "video/assets/clip.mp4"], { encoding: "utf8" }).split("/").reduce((w, h) => w / h) < 1;
+const [CW, CH] = upright ? [1080, 1920] : [1920, 1080];
+const plate = `plate${upright ? "-upright" : ""}.mp4`;
 // Slightly softened, darkened copy of the footage: the far layer when something sits behind the speaker.
-if (camera) make("video/assets/plate.mp4", (out) => ff("-i", "video/assets/clip.mp4", "-an", "-vf", `scale=${W}:${H}:force_original_aspect_ratio=increase,crop=${W}:${H},gblur=sigma=${style.room.blur},eq=brightness=${-style.room.darken}`, ...x264, "-crf", "18", out));
+if (camera) make(`video/assets/${plate}`, (out) => ff("-i", "video/assets/clip.mp4", "-an", "-vf", `scale=${CW}:${CH}:force_original_aspect_ratio=increase,crop=${CW}:${CH},gblur=sigma=${style.room.blur},eq=brightness=${-style.room.darken}`, ...x264, "-crf", "18", out));
 if (camera) make("video/assets/matte.webm", (out) => {
   console.log("Cutting the speaker out locally (slow: a few frames a second)...");
   execFileSync("npx", ["hyperframes", "remove-background", "video/assets/clip.mp4", "-o", out, "--quality", "best"], { stdio: "inherit", shell: true });
@@ -187,21 +194,26 @@ const audio = cues.map((c, n) => `<audio id="${c.id}" class="clip" src="${c.src}
 
 // --- camera: the footage and the cutout move together ---
 const crop = { l: 330, r: 330, t: 230, b: 0, ...plan.pip_crop }; // source pixels outside the small frame
-// Your face's x and the y that zooms hold still. 1080 pins the bottom edge, so a low framing never loses your chin.
-const [faceX, holdY] = plan.face ?? [960, 1080];
-const scale = 0.4, margin = 64;
-const pip = { x: W - margin - (W - crop.r) * scale, y: H - margin - (H - crop.b) * scale, w: (W - crop.l - crop.r) * scale, h: (H - crop.t - crop.b) * scale };
+// Your face's x and the y that zooms hold still. The full height pins the bottom edge, so a low framing never loses your chin.
+const [faceX, holdY] = plan.face ?? [CW / 2, CH];
+// Tall: the speaker fills the frame edge to edge from "split" down, and the crop follows the face.
+const scale = tall ? Math.max(W / CW, (H - split) / (CH - crop.t - crop.b)) : 0.4, margin = 64;
+const follow = (z, to) => Math.min(0, Math.max(W - CW * z, to - faceX * z));
+if (tall) Object.assign(crop, { l: -follow(scale, W / 2) / scale, b: CH - crop.t - (H - split) / scale });
+if (tall) crop.r = CW - crop.l - W / scale;
+const pip = tall ? { x: -crop.l * scale, y: split - crop.t * scale, w: W, h: H - split } : { x: W - margin - (W - crop.r) * scale, y: H - margin - (H - crop.b) * scale, w: (W - crop.l - crop.r) * scale, h: (H - crop.t - crop.b) * scale };
 const OPEN = "inset(0px 0px 0px 0px round 0px 0px 0px 0px)";
 // Where your face lands on screen. Travel is limited by the footage: zoom in, or record wider, to go further.
-const TARGET = { left: 640, center: W / 2, right: 1280 };
+// Tall: always the middle, as there is no room beside you.
+const TARGET = tall ? { left: W / 2, center: W / 2, right: W / 2 } : { left: 640, center: W / 2, right: 1280 };
 const view = ({ mode, zoom = 1, side = "center" }) => {
   if (mode === "webcam") {
-    const x = Math.min(0, Math.max(W * (1 - zoom), TARGET[side] - faceX * zoom));
-    const pos = { x: +x.toFixed(2), y: +((1 - zoom) * holdY).toFixed(2), scale: zoom, opacity: 1 };
+    const fill = Math.max(W / CW, H / CH), z = zoom * fill; // the recording always fills the frame
+    const pos = { x: +follow(z, TARGET[side]).toFixed(2), y: +((1 - zoom) * holdY * fill).toFixed(2), scale: z, opacity: 1 };
     return [{ ...pos, clipPath: OPEN }, { ...pos, clipPath: OPEN }];
   }
   const pos = { x: pip.x, y: pip.y, scale, opacity: mode === "full" ? 0 : 1 };
-  const box = { ...pos, clipPath: `inset(${crop.t}px ${crop.r}px ${crop.b}px ${crop.l}px round 70px 70px 70px 70px)` };
+  const box = { ...pos, clipPath: `inset(${crop.t}px ${crop.r}px ${crop.b}px ${crop.l}px round ${tall ? "36px 36px 0px 0px" : "70px 70px 70px 70px"})` };
   return [box, box];
 };
 // Camera moves inside a webcam scene. Written out in "camera", or worked out from which side the text is on.
@@ -210,6 +222,7 @@ const sideOf = (i) => i.side ?? (i.slot ? (i.slot[0] === "l" ? "left" : "right")
 const cameraOf = (s) => {
   if (s.mode !== "webcam") return [];
   if (s.camera) return s.camera;
+  if (tall) return []; // words go above you, so there is nothing to make room for
   return s.items.filter(sideOf).map((i) => ({ at: Math.max(s.start, +(i.at - 0.45).toFixed(3)), zoom: 1.25, side: sideOf(i) === "left" ? "right" : "left", move: "slide" }));
 };
 const moves = plan.scenes.flatMap((s) => {
@@ -273,14 +286,15 @@ const hosts = plan.scenes.filter((s) => s.layout).map((s) => {
 const broll = plan.scenes.filter((s) => s.broll?.file).map((s) => {
   const f = `${s.id}-${basename(s.broll.file)}`;
   copyFileSync(s.broll.file, `video/assets/${f}`);
-  const at = `data-start="${s.broll.start}" data-duration="${(s.broll.end - s.broll.start).toFixed(3)}" data-track-index="1" style="z-index:2"`;
+  const above = tall && s.mode !== "full" ? `;height:${split + 40}px` : ""; // the speaker covers the rest
+  const at = `data-start="${s.broll.start}" data-duration="${(s.broll.end - s.broll.start).toFixed(3)}" data-track-index="1" style="z-index:2${above}"`;
   if (isVideo(f)) return `<video id="broll-${s.id}" class="clip full" muted playsinline src="assets/${encodeURIComponent(f)}" ${at}></video>`;
   // a still gets a slow push so it does not feel frozen
   cam.push(`tl.fromTo("#broll-${s.id}", { scale: 1 }, { scale: 1.06, duration: ${(s.broll.end - s.broll.start).toFixed(3)}, ease: "none" }, ${s.broll.start});`);
   return `<img id="broll-${s.id}" class="clip full" alt="" src="assets/${encodeURIComponent(f)}" ${at}>`;
 });
 if (lines.length) {
-  writeFileSync("video/compositions/captions.html", captions(lines, plan.duration));
+  writeFileSync("video/compositions/captions.html", captions(lines, plan.duration, plan.caption_y));
   hosts.push(`<div id="captions" class="clip" data-composition-id="captions" data-composition-src="compositions/captions.html" data-start="0" data-duration="${plan.duration}" data-track-index="3" data-track-kind="captions" data-width="${W}" data-height="${H}" style="z-index:8"></div>`);
 }
 const v0 = view(moves[0]);
@@ -299,7 +313,10 @@ html,body{width:${W}px;height:${H}px;overflow:hidden;background:${colors.ground}
 #front{z-index:7}
 #plate-wrap{position:absolute;inset:0;opacity:0}
 #ring{position:absolute;left:${pip.x + crop.l * scale}px;top:${pip.y + crop.t * scale}px;width:${pip.w}px;height:${pip.h}px;border-radius:28px;box-shadow:0 16px 48px rgba(0,0,0,${style.shadow + 0.13});z-index:4;opacity:${moves[0].mode === "pip" ? 1 : 0}}
-.full{position:absolute;left:0;top:0;width:${W}px;height:${H}px;object-fit:cover}
+.full{position:absolute;left:0;top:0;width:${W}px;height:${H}px;object-fit:cover}${tall ? `
+#cam,#front,#cam .full,#front .full{width:${CW}px;height:${CH}px}
+#cam,#front{inset:0 auto auto 0}
+#ring{border-radius:46px 46px 0 0}` : ""}
 </style>
 </head>
 <body>
@@ -308,7 +325,7 @@ html,body{width:${W}px;height:${H}px;overflow:hidden;background:${colors.ground}
 ${broll.join("\n")}
 ${hosts.join("\n")}
 ${camera ? `<div id="ring"></div>
-<div id="cam"><video id="clip" class="full" muted playsinline src="assets/clip.mp4" data-start="0" data-duration="${plan.duration}" data-track-index="0"></video><div id="plate-wrap"><video id="plate" class="full" muted playsinline src="assets/plate.mp4" data-start="0" data-duration="${plan.duration}" data-track-index="7"></video></div></div>
+<div id="cam"><video id="clip" class="full" muted playsinline src="assets/clip.mp4" data-start="0" data-duration="${plan.duration}" data-track-index="0"></video><div id="plate-wrap"><video id="plate" class="full" muted playsinline src="assets/${plate}" data-start="0" data-duration="${plan.duration}" data-track-index="7"></video></div></div>
 <div id="front"><video id="cutout" class="full" muted playsinline data-layout-allow-occlusion src="assets/cutout.webm" data-start="0" data-duration="${plan.duration}" data-track-index="8"></video></div>` : ""}
 ${plan.source ? `<audio id="voice" class="clip" src="assets/voice.wav" data-start="0" data-duration="${plan.duration}" data-track-index="4" data-volume="1"></audio>` : ""}
 ${plan.music ? `<audio id="music" class="clip" src="assets/music.wav" data-start="0" data-duration="${plan.duration}" data-track-index="9" data-volume="1"></audio>` : ""}

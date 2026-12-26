@@ -29,11 +29,12 @@ export function read(sentence, recipe) {
     return hit?.[0] ?? otherwise;
   };
   const energy = choose("energy", { low: ["low energy", "calm", "slow", "relaxed", "gentle"], high: ["energy", "energetic", "fast", "hype", "punchy", "lively", "animations"] }, "medium");
+  const shape = choose("shape", { wide: ["wide", "horizontal", "landscape", "16 9"], tall: ["short", "reel", "tiktok", "vertical", "portrait", "9 16"] }, "wide");
   const sfx = choose("sfx", { "8bit": ["8bit", "8 bit", "retro", "arcade"], cartoon: ["cartoon", "funny", "silly"], organic: ["organic", "real sound", "natural"] }, "organic");
   const long = text.match(/ (\d+(?:\.\d+)?) ?(s|secs?|seconds?|m|mins?|minutes?) /);
   if (long) said.push("length");
-  const seconds = long ? long[1] * (long[2][0] === "m" ? 60 : 1) : recipe.seconds[has(text, ["short", "quick", "teaser"]).length ? 0 : has(text, ["long", "in depth", "deep"]).length ? 2 : 1];
-  return { energy, sfx, seconds, said };
+  const seconds = long ? long[1] * (long[2][0] === "m" ? 60 : 1) : shape === "tall" ? Math.min(45, recipe.seconds[0]) : recipe.seconds[has(text, ["short", "quick", "teaser"]).length ? 0 : has(text, ["long", "in depth", "deep"]).length ? 2 : 1];
+  return { energy, shape, sfx, seconds, said };
 }
 const LIVELY = { low: { animation: "light", bpm: 90, change: 4 }, medium: { animation: "medium", bpm: 108, change: 2.5 }, high: { animation: "heavy", bpm: 124, change: 1.5 } };
 
@@ -46,7 +47,7 @@ export function draft(sentence, { bpm } = {}) {
   // every beat of the story starts on a bar of music, or on half a bar in short films
   const unit = want.seconds < 40 ? 2 : 4, duration = snap(want.seconds, 4);
   const beats = recipe.beats.map(({ at, ...b }) => ({ ...b, start: at ? snap(Math.min((at / 100) * duration, b.role === "promise" ? 40 : Infinity), unit) : 0 }));
-  return { recipe, want, change: lively.change, bpm: bpm ?? lively.bpm, plan: { format: recipe.format, style: recipe.style, animation: lively.animation, sfx: want.sfx, duration, story: { promise: "", beats } } };
+  return { recipe, want, change: lively.change, bpm: bpm ?? lively.bpm, plan: { format: recipe.format, shape: want.shape, style: recipe.style, animation: lively.animation, sfx: want.sfx, duration, story: { promise: "", beats } } };
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
@@ -59,8 +60,8 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   else {
     const { recipe: r, want, plan } = d, list = (name, a) => console.log(`\n${name}\n${a.map((x) => `- ${x}`).join("\n")}`);
     const studied = readdirSync(new URL("references/library/", import.meta.url), { recursive: true }).filter((f) => f.startsWith(r.category) && f.endsWith(".json")).length;
-    console.log(`${r.id}: ${plan.duration.toFixed(1)}s, ${want.energy} energy, ${want.sfx} effects, ${plan.style}, ${plan.animation} animation, music near ${d.bpm} bpm`);
-    console.log(`Assumed, so confirm with the user: ${["energy", "length", "sfx"].filter((k) => !want.said.includes(k)).join(", ") || "nothing"}`);
+    console.log(`${r.id}: ${plan.duration.toFixed(1)}s, ${want.shape}, ${want.energy} energy, ${want.sfx} effects, ${plan.style}, ${plan.animation} animation, music near ${d.bpm} bpm`);
+    console.log(`Assumed, so confirm with the user: ${["energy", "length", "shape", "sfx"].filter((k) => !want.said.includes(k)).join(", ") || "nothing"}`);
     console.log(`Something new on screen about every ${d.change}s, then still long enough to read.`);
     console.log("\nSTORY");
     for (const b of timeline(plan)) console.log(`- ${b.start.toFixed(1)}s ${b.role} (energy ${b.energy}, music ${b.music}): ${b.shows}`);

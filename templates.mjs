@@ -21,6 +21,31 @@ export function useStyle(style) {
     if (contrast(C[text], C[back]) < min) throw new Error(`style: ${text} on ${back} is too hard to read (${contrast(C[text], C[back]).toFixed(1)}:1, needs ${min}:1)`);
   return S;
 }
+// Frame size. In "tall" the content stays in the box that Shorts, Reels and TikTok leave clear (docs/PLAN.md, "Tall videos"),
+// and a speaker shown with graphics fills the frame from "split" down.
+export const SHAPES = { wide: { w: 1920, h: 1080 }, tall: { w: 1080, h: 1920, split: 880, safe: { x: 120, y: 288, w: 768, h: 960 } } };
+let V = SHAPES.wide;
+export const useShape = (name) => (V = SHAPES[name]);
+const tall = () => V === SHAPES.tall;
+// Room for graphics in a tall frame: above the speaker, or the whole clear box less a line for captions.
+const room = (s) => (s.mode === "pip" ? V.split - 32 - V.safe.y : V.safe.h - 88);
+
+// The words split into at most n lines, the longest as short as possible.
+const split = (words, n) => {
+  let best = [words.join(" ")];
+  for (let k = 1; n > 1 && k < words.length; k++) {
+    const lines = [words.slice(0, k).join(" "), ...split(words.slice(k), n - 1)];
+    if (longest(lines) < longest(best)) best = lines;
+  }
+  return best;
+};
+const longest = (lines) => Math.max(...lines.map((l) => l.length));
+// The largest size for these words in a narrow frame. Another line has to earn its place.
+export const fit = (words, width, max, lines = 3) =>
+  Array.from({ length: lines }, (_, n) => split(String(words).split(" "), n + 1))
+    .map((l) => ({ lines: l, size: Math.min(max, Math.floor(width / (0.58 * longest(l)))) }))
+    .reduce((a, b) => (b.size > a.size * 1.4 ? b : a));
+
 export const mix = (a, pct, b) => `color-mix(in srgb, ${a} ${pct}%, ${b})`;
 // An item can set "color": good, bad or anchor. Everything else stays neutral.
 export const COLORS = ["anchor", "good", "bad"];
@@ -49,7 +74,7 @@ const icon = (n, color) => (n ? `<i class="ic"${color ? ` style="background:${C[
 const arrow = () => `<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="${C.anchor}" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M14 6l6 6-6 6"/></svg>`;
 
 const when = (i) => `data-at="${i.at}"${i.out ? ` data-out="${i.out}"` : ""}`;
-const text = (i) => `<span class="t" style="${tint(i).slice(1)}">${esc(i.text)}${i.strike_at ? `<u data-strike="${i.strike_at}"></u>` : ""}</span>`;
+const text = (i, lines = [i.text]) => lines.map((l) => `<span class="t" style="${tint(i).slice(1)}">${esc(l)}${i.strike_at ? `<u data-strike="${i.strike_at}"></u>` : ""}</span>`).join("<br>");
 const title = (s) => (s.title ? `<h2 data-at="${s.title_at ?? s.start}" data-from="left">${esc(s.title)}</h2>` : "");
 
 // Resting spots around a centred speaker (centre point of the card), plus which way it tilts.
@@ -59,6 +84,7 @@ const editor = `<div class="win"><header><b></b><b></b><b></b></header><div clas
 const clutter = (i) => {
   const spots = [[215, 170], [600, 120], [1330, 130], [1690, 215], [190, 430], [1700, 500], [250, 690], [1660, 760], [470, 300], [1450, 340], [210, 930], [1690, 960]];
   return spots
+    .map(([x, y]) => (tall() ? [70 + (x / 1920) * 640, (y / 1080) * 480] : [x, y]))
     .map(([x, y], n) => {
       const at = (i.at + ((i.full_at - i.at) * n) / spots.length).toFixed(2);
       const bars = [88, 70, 94, 55].slice(0, 2 + (n % 3)).map((w) => `<s style="width:${w}%"></s>`).join("");
@@ -76,17 +102,33 @@ const roll = (words) => {
 };
 // Size and resting place of the framed product. It moves right when there are words on the left.
 export const deviceOf = (s) => {
+  if (tall()) {
+    const [w, h] = { phone: [508, 1100], browser: [980, 638], plain: [980, 552] }[s.device ?? "phone"];
+    const words = s.title || s.items.some((i) => i.text), phone = (s.device ?? "phone") === "phone";
+    const k = words && phone ? 0.89 : 1;
+    return { w: w * k, h: h * k, cx: 540, cy: words ? (phone ? 1080 : 930) : 800, words };
+  }
   const [w, h] = { phone: [436, 944], browser: [1320, 860], plain: [1400, 788] }[s.device ?? "phone"];
   const words = s.title || s.items.some((i) => i.text);
   const k = words && s.device && s.device !== "phone" ? 0.76 : 1;
   return { w: w * k, h: h * k, cx: words ? (k < 1 ? 1290 : 1330) : 960, cy: 540 };
 };
 
+// Tall frames stack things as rows. All rows share one height and one text size, set by how many there are and the longest text.
+const rows = (s, gap) => {
+  if (!tall()) return "";
+  const heading = s.title ? 44 + 88 * Math.ceil((s.title.length * 0.54 * (s.mode === "pip" ? 72 : 84)) / V.safe.w) : 0;
+  const h = Math.min(190, Math.floor((room(s) - heading) / s.items.length - gap));
+  const w = V.safe.w - 90 - h * 0.62;
+  const size = (i) => Math.max(Math.min(fit(i.text, w, 72, 1).size, h * 0.56), Math.min(fit(i.text, w, 72, 2).size, h * 0.4));
+  return ` style="--h:${h}px;--f:${Math.floor(Math.min(...s.items.map(size)))}px"`;
+};
+
 export const layouts = {
-  bullets: (s) => `${title(s)}<ul>${s.items.map((i) => `<li class="card" ${when(i)}>${icon(i.icon, i.color)}${text(i)}</li>`).join("")}</ul>`,
+  bullets: (s) => `${title(s)}<ul${rows(s, 26)}>${s.items.map((i) => `<li class="card" ${when(i)}>${icon(i.icon, i.color)}${text(i)}</li>`).join("")}</ul>`,
 
   tiles: (s) =>
-    `${title(s)}<div class="tiles ${s.connector === "vs" ? "vs" : ""} ${s.items.length < 4 ? "few" : ""}">${s.items
+    `${title(s)}<div class="tiles ${s.connector === "vs" ? "vs" : ""} ${s.items.length < 4 ? "few" : ""}"${s.connector === "vs" ? "" : rows(s, s.mode === "pip" ? 44 : 56)}>${s.items
       .map((i, n) => {
         const join = n ? `<div class="join" data-at="${i.at}" data-from="left">${s.connector === "vs" ? "vs" : arrow()}</div>` : "";
         return `${join}<div class="face"><div class="card tile" ${when(i)} data-focus>${icon(i.icon, i.color)}${text({ ...i, color: null })}</div></div>`;
@@ -94,10 +136,10 @@ export const layouts = {
       .join("")}</div>`,
 
   graph: (s) => {
-    const max = Math.max(...s.items.map((i) => i.value));
+    const max = Math.max(...s.items.map((i) => i.value)), top = !tall() ? 390 : s.mode === "pip" ? 170 : 430;
     return `<div class="card board" data-at="${s.start + 0.1}">${title(s)}${s.note ? `<p class="note">${esc(s.note)}</p>` : ""}<div class="graph">${s.items
       .map(
-        (i) => `<div class="col"><div class="plot"><strong data-at="${i.at}">${esc(i.value)}${esc(s.unit ?? "")}</strong><div class="bar" data-grow="${i.at}" style="${i.color ? `background:${C[i.color]};` : ""}height:${Math.round((i.value / max) * 390)}px"></div></div><span data-at="${i.at}">${esc(i.text)}</span></div>`,
+        (i) => `<div class="col"><div class="plot"><strong data-at="${i.at}">${esc(i.value)}${esc(s.unit ?? "")}</strong><div class="bar" data-grow="${i.at}" style="${i.color ? `background:${C[i.color]};` : ""}height:${Math.round((i.value / max) * top)}px"></div></div><span data-at="${i.at}">${esc(i.text)}</span></div>`,
       )
       .join("")}</div></div>`;
   },
@@ -106,7 +148,10 @@ export const layouts = {
   statement: (s) => {
     const swap = s.items.filter((i) => i.swap);
     const rest = s.items.filter((i) => !i.swap);
-    const line = (i) => `<p class="${i.size === "small" ? "small" : ""}" ${when(i)}>${text(i)}</p>`;
+    const line = (i) => {
+      const f = tall() && i.size !== "small" && fit(i.text, 648, s.mode === "pip" ? 150 : 210, 2);
+      return `<p class="${i.size === "small" ? "small" : ""}"${f ? ` style="font-size:${f.size}px"` : ""} ${when(i)}>${text(i, f?.lines)}</p>`;
+    };
     return `<div class="stack"><div class="card under u2" data-at="${s.start + 0.1}"></div><div class="card under u1" data-at="${s.start + 0.16}"></div><div class="card main" data-at="${s.start + 0.22}">${title(s)}${swap.length ? `<div class="swap">${swap.map(line).join("")}</div>` : ""}${rest.map(line).join("")}</div></div>`;
   },
 
@@ -114,6 +159,10 @@ export const layouts = {
   behind: (s) =>
     `<div class="big">${s.items
       .map((i) => {
+        if (tall()) {
+          const f = fit(i.text, V.safe.w, 260, 1); // no room beside a speaker, so the words go above, on the one line the head leaves free
+          return `<p style="font-size:${f.size}px" ${when(i)}>${text(i, f.lines)}</p>`;
+        }
         const words = i.text.split(" ");
         const size = i.side ? Math.min(words.length > 1 ? 165 : 250, Math.floor(620 / (0.56 * Math.max(...words.map((w) => w.length))))) : 400;
         return `<p class="${i.side ?? ""}" style="font-size:${size}px" ${when(i)}>${text(i)}</p>`;
@@ -123,7 +172,8 @@ export const layouts = {
   // A title card or end card: lines stacked in the middle, letters rolling in if the style says so. "logo" shows an image.
   title: (s) =>
     `<div class="lines">${s.items
-      .map((i) => (i.logo ? `<img class="logo" src="${i.src}" alt="" ${when(i)}>` : `<p class="${i.size === "small" ? "small" : ""}" style="font-size:${i.size === "small" ? 52 : Math.min(210, Math.floor(1500 / (0.56 * i.text.length)))}px${tint(i)}" ${S.reveal === "roll" ? `data-roll="${i.at}"${i.out ? ` data-out="${i.out}"` : ""}` : when(i)}>${S.reveal === "roll" ? roll(i.text) : esc(i.text)}</p>`))
+      .map((i) => ({ ...i, ...(tall() && !i.logo ? fit(i.text, 696, i.size === "small" ? 60 : 210) : { lines: [i.text] }), small: i.size === "small" }))
+      .map((i) => (i.logo ? `<img class="logo" src="${i.src}" alt="" ${when(i)}>` : `<p class="${i.small ? "small" : ""}" style="font-size:${tall() ? i.size : i.small ? 52 : Math.min(210, Math.floor(1500 / (0.56 * i.text.length)))}px${tint(i)}" ${S.reveal === "roll" ? `data-roll="${i.at}"${i.out ? ` data-out="${i.out}"` : ""}` : when(i)}>${i.lines.map(S.reveal === "roll" ? roll : esc).join("<br>")}</p>`))
       .join("")}</div>`,
 
   // A product screen in a phone, browser or plain frame, with a camera that pushes in on what matters.
@@ -132,7 +182,7 @@ export const layouts = {
     const pct = ([x, y]) => `left:${x * 100}%;top:${y * 100}%`;
     const words = s.title || s.items.some((i) => i.text);
     return `${words ? `<div class="side">${title(s)}${s.items.filter((i) => i.text).map((i) => `<p ${when(i)}>${text(i)}</p>`).join("")}</div>` : ""}
-<div class="drift"><div class="rig ${s.device ?? "phone"}" style="width:${d.w}px;height:${d.h}px">${s.device === "browser" ? "<header><b></b><b></b><b></b></header>" : ""}<div class="screen">${s.items
+<div class="drift${d.words ? " under-words" : ""}"><div class="rig ${s.device ?? "phone"}" style="width:${d.w}px;height:${d.h}px">${s.device === "browser" ? "<header><b></b><b></b><b></b></header>" : ""}<div class="screen">${s.items
       .filter((i) => i.need || i.file)
       .map((i, n) => {
         const media = !i.src ? `<div class="empty">${esc(i.need)}</div>` : i.video ? `<video id="${s.id}-v${n}" muted playsinline src="${i.src}" data-start="${(i.at - s.start).toFixed(3)}" data-duration="${((i.out ?? s.end) - i.at).toFixed(3)}" data-track-index="${n}"></video>` : `<img src="${i.src}" alt="">`;
@@ -146,9 +196,9 @@ export const layouts = {
     s.items
       .map((i) => {
         if (i.kind === "clutter") return clutter(i);
-        const [x, y, tilt] = SLOTS[i.slot];
+        const [x, y, tilt] = SLOTS[i.slot], place = tall() ? "position:static;width:auto;height:auto" : `left:${x}px;top:${y}px`; // tall: cards flow in the space above the speaker
         const inner = i.kind === "editor" ? `<div class="card editor" ${when(i)}>${editor}</div>` : `<div class="card chip" ${when(i)}>${icon(i.icon, i.color)}${text(i)}</div>`;
-        return `<div class="spot" style="left:${x}px;top:${y}px" data-tilt="${tilt}">${inner}</div>`;
+        return `<div class="spot" style="${place}" data-tilt="${tilt}">${inner}</div>`;
       })
       .join(""),
 };
@@ -261,6 +311,49 @@ const css = (id) => `
 .${id} .view img,.${id} .view video{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
 .${id} .empty{height:100%;display:flex;align-items:center;justify-content:center;text-align:center;padding:12%;font-size:34px;color:${C.muted}}
 .${id} .tap{position:absolute;width:64px;height:64px;margin:-32px;border-radius:50%;background:${C.anchor};opacity:0}
+${tall() ? tallCss(id) : ""}`;
+
+// What a tall frame changes. The repeated class makes these win over the wide rules above.
+const tallCss = (id, at = `.${id}`.repeat(3)) => `
+${at} .world{inset:auto;left:${V.safe.x}px;top:${V.safe.y}px;width:${V.safe.w}px;height:${V.safe.h - 88}px;padding:0}
+${at}.pip .world{height:${V.split - 32 - V.safe.y}px}
+${at} h2{font-size:72px;line-height:1.05;margin-bottom:44px}
+${at}.full h2{font-size:84px}
+${at} ul{gap:26px}
+${at} li,${at} .tile{height:var(--h);font-size:var(--f);line-height:1.05;padding:0 30px;gap:28px}
+${at} li .ic,${at} .tile .ic{width:calc(var(--h)*.62);height:calc(var(--h)*.62)}
+${at} .ic svg{width:58%;height:58%}
+${at} .tiles{flex-direction:column;align-items:stretch;gap:0}
+${at} .tile{flex-direction:row;align-items:center;justify-content:flex-start}
+${at} .face{flex:none}
+${at} .join{height:56px;align-items:center;justify-content:center}
+${at}.pip .join{height:44px}
+${at} .join svg{width:40px;height:40px;transform:rotate(90deg)}
+${at} .vs{--h:150px;gap:28px;margin-top:20px}
+${at} .vs .tile{flex-direction:column;justify-content:center;text-align:center;height:300px;font-size:72px}
+${at}.pip .vs{flex-direction:row;align-items:center}
+${at}.pip .vs .face{flex:1 1 0}
+${at}.pip .vs .tile{font-size:50px;padding:0 20px}
+${at} .board{padding:48px 44px 36px}
+${at} .board h2{font-size:64px;margin-bottom:8px}
+${at} .graph{gap:24px}
+${at} .col{min-width:0}
+${at} .plot strong{font-size:56px}
+${at} .plot{height:540px}
+${at}.pip .plot{height:270px}
+${at} .bar{width:76%}
+${at} .main{padding:52px 60px}
+${at} .main h2{font-size:56px}
+${at} .main p.small{font-size:60px;white-space:normal}
+${at} .big{padding:0;text-align:center}
+${at}.title .world{left:192px;width:696px}
+${at}.float .world{flex-flow:row wrap;align-content:center;justify-content:center;align-items:center;gap:30px}
+${at} .chip{font-size:56px;padding:22px 38px 22px 24px;gap:22px}
+${at} .junk{width:230px}
+${at}.device .world{inset:0;width:auto;height:auto}
+${at} .side{left:${V.safe.x}px;top:${V.safe.y - 48}px;bottom:auto;width:${V.safe.w}px;height:300px;text-align:center}
+${at} .side p{font-size:48px}
+${at} .under-words{mask-image:linear-gradient(transparent 540px,#000 590px)}
 `;
 
 // The camera on a product: each "zoom" item brings a point of the screen to the middle, then holds.
@@ -301,7 +394,7 @@ export function scene(s, level, id = s.id) {
   const stage = s.mode !== "webcam" && s.layout !== "device"; // graphics turn as one object; cards around the speaker stay put
   return `<template>
 <style>${css(cls)}</style>
-<div id="root" data-composition-id="${id}" data-width="1920" data-height="1080">
+<div id="root" data-composition-id="${id}" data-width="${V.w}" data-height="${V.h}">
 <div class="${cls} ${s.mode} ${s.layout}"><div class="world">${layouts[s.layout](s)}</div></div>
 </div>
 <script>
@@ -377,7 +470,7 @@ export function captionLines(words, view) {
     const where = view(w.start);
     const last = line?.words.at(-1);
     const length = line ? line.words.reduce((n, x) => n + x.word.length + 1, w.word.length) : 0;
-    if (!line || where !== line.where || length > 40 || w.start - last.end > 0.5 || /[.?!]$/.test(last.word) || (/[,;:]$/.test(last.word) && length - w.word.length > 12)) lines.push((line = { where, words: [] }));
+    if (!line || where !== line.where || length > (tall() ? 22 : 40) || w.start - last.end > 0.5 || /[.?!]$/.test(last.word) || (/[,;:]$/.test(last.word) && length - w.word.length > 12)) lines.push((line = { where, words: [] }));
     line.words.push(w);
   }
   const shown = lines.filter((l) => l.where);
@@ -385,7 +478,7 @@ export function captionLines(words, view) {
   return shown.map((l, n) => ({ ...l, start: l.words[0].start, end: Math.min(shown[n + 1]?.words[0].start ?? Infinity, l.words.at(-1).end + 0.4) }));
 }
 
-export function captions(lines, duration) {
+export function captions(lines, duration, y) {
   const tidy = (w) => w.replace(/[.,;:]+$/, "");
   return `<template>
 <style>
@@ -393,8 +486,11 @@ export function captions(lines, duration) {
 .captions p{position:absolute;margin:0;bottom:46px;left:0;width:1920px;text-align:center;font-size:48px;font-weight:${S.weight};letter-spacing:-.01em;line-height:1.2;white-space:nowrap;opacity:0;color:${C.ink}}
 .captions p.on-footage{color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.75),0 4px 28px rgba(0,0,0,.6)}
 .captions p.on-pip{width:1300px}
-</style>
-<div id="root" data-composition-id="captions" data-width="1920" data-height="1080">
+${tall() ? `.captions p{width:auto;left:192px;right:192px;bottom:${V.h - V.safe.y - V.safe.h}px;font-size:56px}
+${y ? `.captions p.on-webcam{bottom:${V.h - y}px}
+` : ""}.captions p.on-pip{width:auto;bottom:auto;top:${V.split + 24}px;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.75),0 4px 28px rgba(0,0,0,.6)}
+` : ""}</style>
+<div id="root" data-composition-id="captions" data-width="${V.w}" data-height="${V.h}">
 <div class="captions">${lines.map((l) => `<p class="${l.where.split(" ").map((c) => `on-${c}`).join(" ")}" data-on="${l.start}" data-off="${l.end}">${l.words.map((w, n) => `<span data-word="${w.start}">${esc(n === l.words.length - 1 ? tidy(w.word) : w.word)}</span>`).join(" ")}</p>`).join("\n")}</div>
 </div>
 <script>

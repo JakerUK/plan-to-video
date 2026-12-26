@@ -30,6 +30,11 @@ export const RULES = {
     const n = plan.scenes.flatMap((s) => [s.transition, ...(s.items ?? []).map((i) => i.sound)]).filter(Boolean).length;
     return n > Math.max(2, plan.duration / 4) ? [`${n} effects in ${plan.duration}s. Keep them for key moments.`] : [];
   },
+  "crowded": (plan) =>
+    plan.shape !== "tall" ? [] : plan.scenes.flatMap((s) => {
+      const most = s.layout === "graph" ? 5 : !["bullets", "tiles"].includes(s.layout) ? Infinity : onCamera(plan) && s.mode !== "full" ? 4 : 6;
+      return s.items?.length > most ? [`${s.id}: ${s.items.length} items make the text tiny in a tall video. Use ${most} at most, or split the scene.`] : [];
+    }),
   "colour without meaning": (plan) => plan.scenes.filter((s) => s.layout !== "graph" && (s.items ?? []).length > 2 && s.items.every((i) => i.color)).map((s) => `${s.id}: everything is coloured, so nothing stands out.`),
   "unexplained figures": (plan) => plan.scenes.filter((s) => s.layout === "graph" && !s.note).map((s) => `${s.id}: say where the numbers come from in "note".`),
   "out of sync": (plan, words = []) =>
