@@ -24,3 +24,16 @@ It uses ffmpeg to read length, shape, cuts and the pace curve, still pictures, l
 Cut counts are approximate. Fades and other soft transitions are missed, while animated graphics, zooms on screenshots, scrolling and timelapses can count as cuts. In a hand-checked sample from two edited talking-head videos, about one detected cut in three was animation or movement. Look at frames before writing a claim from the number. The level of background under the voice is an estimate.
 
 To add one, see [CONTRIBUTING.md](../CONTRIBUTING.md). Entries are shared under CC0. The videos belong to their creators, who have not endorsed this project.
+
+## Ready-made visuals
+
+[`blocks.json`](blocks.json) is a shortlist of 58 items from the 452 in the HyperFrames registry (0.10.68). Which suit which video is in [GENRES.md](../docs/GENRES.md). `genres`, `feel` and `orientation` use the tags above.
+
+| Field | Meaning |
+|---|---|
+| `ours` | Our layout it `replaces` or `complements`. Empty if we have nothing like it. |
+| `orientation` | `vertical` means the source sizes itself to its box. Nobody has rendered it that way yet. |
+| `needs` | `data`, `images`, `footage` or a 3D `model` from you. `slots`: your content goes in as HTML. `source-edit`: the content or colours are changed in the file, not with variables. `web-font` and `network`: fetches a font or map data while rendering. `webgl`: draws with the GPU. |
+| `judged` | `motion`: closely spaced frames of the preview, through the move. `frames`: six moments across the preview, so the easing is unchecked. `still`: one picture. `read`: description only. |
+
+The registry is Apache-2.0. Keep its licence notes with any item you copy into a public project. Almost every item also loads GSAP from a CDN, under GSAP's own free licence.

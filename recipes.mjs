@@ -6,6 +6,7 @@ import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { timeline } from "./story.mjs";
 
+const blocks = JSON.parse(readFileSync(new URL("references/blocks.json", import.meta.url), "utf8"));
 export const recipes = JSON.parse(readFileSync(new URL("references/recipes.json", import.meta.url), "utf8"));
 const tidy = (s) => ` ${s.toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9.]+/g, " ").replace(/\btop \d+\b/, "top 10").trim()} `;
 const has = (text, list) => list.filter((w) => text.includes(` ${w} `) || text.includes(` ${w}s `));
@@ -44,7 +45,7 @@ export function draft(sentence, { bpm } = {}) {
   const snap = (t, unit) => +(Math.max(1, Math.round(t / (beat * unit))) * beat * unit).toFixed(3);
   // every beat of the story starts on a bar of music, or on half a bar in short films
   const unit = want.seconds < 40 ? 2 : 4, duration = snap(want.seconds, 4);
-  const beats = recipe.beats.map(({ at, ...b }) => ({ ...b, start: at ? snap((at / 100) * duration, unit) : 0 }));
+  const beats = recipe.beats.map(({ at, ...b }) => ({ ...b, start: at ? snap(Math.min((at / 100) * duration, b.role === "promise" ? 40 : Infinity), unit) : 0 }));
   return { recipe, want, change: lively.change, bpm: bpm ?? lively.bpm, plan: { format: recipe.format, style: recipe.style, animation: lively.animation, sfx: want.sfx, duration, story: { promise: "", beats } } };
 }
 
@@ -66,6 +67,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
     list("DO", r.do);
     list("AVOID", r.avoid);
     list("ASK THE USER FOR, IF MISSING", r.needs);
+    list("READY-MADE VISUALS (npx hyperframes add <name>; cautions in references/blocks.json)", blocks.filter((b) => b.genres.includes(r.category)).slice(0, 8).map((b) => `${b.name}: ${b.job}`));
     console.log(`\nEvidence: ${Array.isArray(r.based_on) ? r.based_on.join(", ") : "editing judgement, not yet checked against studied videos"}. ${studied} ${r.category} videos in the library.`);
     console.log(`Next: node refs.mjs brief "${positionals.join(" ")}" --category ${r.category}`);
   }

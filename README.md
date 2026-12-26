@@ -80,6 +80,18 @@ Then ask for changes in plain words: "calmer camera", "cross out the 8", "use my
 
 Three to start from: `calm-dark`, `product-black` and `warm-paper`. A style is one small file covering colours, type, motion and editing rules. See [docs/STYLES.md](docs/STYLES.md).
 
+## From one sentence
+
+```sh
+node recipes.mjs "energetic SaaS product demo, 30 seconds, organic sounds"
+```
+
+A recipe holds the structure, pace, pitfalls and needed material for one kind of video. This prints a timed story for your length and energy, and says what it assumed. Your AI fills it in, you approve once, and it builds the film.
+
+**B-roll** comes three ways: made as an animation, recorded from your screen, or requested from you with exact lengths. See [docs/BROLL.md](docs/BROLL.md).
+
+**Raw recording?** `cut.mjs` proposes silences and repeated takes to remove. See [docs/CUT.md](docs/CUT.md).
+
 ## The reference library
 
 Tagged notes on videos worth learning from, built by everyone who uses this. When you ask for "fast, educational, dark", your AI searches it and uses what those videos do well.

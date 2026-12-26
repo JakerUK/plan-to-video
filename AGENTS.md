@@ -15,7 +15,8 @@ This project turns a plan into a finished video. It works with any AI agent that
 Read only what the task needs. Those guides point to the rest.
 
 ## Always
-- Start from references: `node refs.mjs brief "..."`. Never design from nothing.
+- Start from the recipe for this kind of video: `node recipes.mjs "the user's sentence"`.
+- Then references: `node refs.mjs brief "..."`. Never design from nothing.
 - Plan script, picture, edit and music as one story: `docs/STORY.md`.
 - Pass `node review.mjs plan.json`, then judge real frames with `docs/QUALITY.md`.
 - Show the user the plan and wait for their OK before a full render.

@@ -18,6 +18,7 @@ Complete examples, one per format, are in [`examples/`](../examples). Times are 
 | `transcript` | `transcript.json` | Word timings for the captions. Correct misheard words here. |
 | `fps` | `30` | |
 | `animation` | from the style | `light`, `medium` or `heavy`. |
+| `music` | none | `{file, title, license, source, credit, start, trim}`. Mixed to follow the story. `start` skips into the track; `trim` is louder or quieter in dB. |
 | `voice_lufs` | `-14` | Final voice loudness. |
 | `face` | `[960, 1080]` | Face x, and the y that zooms hold still. |
 | `pip_crop` | `{l:330, r:330, t:230, b:0}` | Pixels trimmed for the webcam box. |
@@ -36,7 +37,7 @@ Complete examples, one per format, are in [`examples/`](../examples). Times are 
 | `transition` | A sound name, such as `swoosh`. |
 | `focus` | `[on, off]`: softens the room. Use it when something sits behind the speaker. |
 | `camera` | List of `{at, zoom, side, move}`. `side` is where the speaker goes: `left`, `center` or `right`. `move` is `cut`, `snap` or `slide`. Left out, the camera moves away from side text by itself. |
-| `broll` | `{need, start, end, required, file}`. A video or an image; an image gets a slow push. With `file: null` the build lists it as missing. |
+| `broll` | `{need, start, end, required, file, how, block, vars}`. A video or an image; an image gets a slow push. With `file: null` it is missing, and `how` says who gets it: `make`, `record` or `ask`. See [BROLL.md](BROLL.md). |
 | `captions` | `true` or `false`, to turn captions on or off for this scene only. |
 | `fallback_mode` | Mode to use while the b-roll is missing. |
 

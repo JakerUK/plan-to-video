@@ -11,7 +11,7 @@ import { missing, screen } from "./broll.mjs";
 import { draft, recipes } from "./recipes.mjs";
 import { outliers } from "./outliers.mjs";
 import { cues, musicGain, quieter, reviewStory, RULES as STORY, timeline } from "./story.mjs";
-import { captionLines, useStyle } from "./templates.mjs";
+import { captionLines, layouts, useStyle } from "./templates.mjs";
 
 const node = (...a) => execFileSync(process.execPath, a, { encoding: "utf8" });
 const json = (f) => JSON.parse(readFileSync(f, "utf8"));
@@ -92,6 +92,20 @@ assert(quieter(song, 1) < quieter(song, 9) && quieter(song, 9) === 1);
 const shots = missing({ scenes: [{ id: "a", end: 4, broll: { need: "the app opening", how: "record", start: 1, end: 3, file: null } }, { id: "b", end: 8, items: [{ at: 5, need: "a map" }, { at: 6, file: "x.png" }] }] });
 assert.deepEqual(shots.map((s) => [s.name, s.how, s.seconds]), [["a", "record", 2], ["b-1", "ask", 3]]);
 assert(["win32", "darwin", "linux"].every((os) => screen(os).includes("-i")));
+
+// blocks: every entry is complete, uses known tags and is listed once, and the genre guide names only listed blocks
+const tags = json("references/tags.json");
+const blocks = json("references/blocks.json");
+const known = { genres: { ...tags.category, ...tags.structure, ...tags.length }, feel: tags.feel, orientation: tags.orientation };
+assert.equal(new Set(blocks.map((b) => b.name)).size, blocks.length, "a block is listed twice");
+for (const b of blocks) {
+  for (const k of ["name", "job", "caution"]) assert(b[k], `${b.name}: ${k} is missing`);
+  for (const [k, group] of Object.entries(known)) assert(b[k]?.length && b[k].every((t) => t in group), `${b.name}: ${k} needs known tags`);
+  for (const [layout, how] of Object.entries(b.ours)) assert(layouts[layout] && ["replaces", "complements"].includes(how), `${b.name}: unknown layout in ours`);
+  assert(["block", "component"].includes(b.type) && Array.isArray(b.needs) && ["motion", "frames", "still", "read"].includes(b.judged), `${b.name}: type, needs or judged is wrong`);
+}
+const named = [...readFileSync("docs/GENRES.md", "utf8").matchAll(/`([a-z0-9]+(?:-[a-z0-9]+)+)`/g)].map((m) => m[1]);
+assert.deepEqual(named.filter((n) => !blocks.some((b) => b.name === n)), []);
 
 // outliers are judged against their neighbours, so steady growth is not a hit
 const views = Array.from({ length: 40 }, (_, n) => ({ views: 1000 * (40 - n) }));
