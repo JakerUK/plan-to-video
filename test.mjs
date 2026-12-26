@@ -10,7 +10,7 @@ import { check as checkSound, effects, find, music } from "./sound.mjs";
 import { missing, screen } from "./broll.mjs";
 import { draft, recipes } from "./recipes.mjs";
 import { outliers } from "./outliers.mjs";
-import { cues, musicGain, quieter, reviewStory, RULES as STORY, timeline } from "./story.mjs";
+import { cues, effectVolume, musicGain, reviewStory, RULES as STORY, timeline } from "./story.mjs";
 import { captionLines, layouts, useStyle } from "./templates.mjs";
 
 const node = (...a) => execFileSync(process.execPath, a, { encoding: "utf8" });
@@ -81,13 +81,14 @@ assert.equal(draft("30 second trailer for my open source cli").recipe.id, "devel
 assert.equal(draft("lively demo of my free open source voice app for Windows").recipe.id, "saas-launch"); // open source alone is not a coding tool
 assert.equal(draft("something nice"), null);
 
-// music: 24 dB under a voice, off at a turn, and effects follow it down when nobody speaks
+// music: 24 dB under a voice, off at a turn, and effects are set against it when nobody speaks
 const song = [{ start: 0, music: "low" }, { start: 5, music: "silence" }, { start: 8, music: "full" }];
 const gainAt = (t, voice) => new Function("t", "clip", `return ${musicGain(song, voice)}`)(t, (x, a, b) => Math.min(b, Math.max(a, x)));
 const inDb = (g) => Math.round(20 * Math.log10(g));
-assert.deepEqual([inDb(gainAt(2, -14)), inDb(gainAt(9, -14)), inDb(gainAt(9, null))], [-38, -32, -16]);
+assert.deepEqual([inDb(gainAt(2, -14)), inDb(gainAt(9, -14)), inDb(gainAt(9, null))], [-38, -32, -13]);
 assert(gainAt(6, -14) < 1e-5);
-assert(quieter(song, 1) < quieter(song, 9) && quieter(song, 9) === 1);
+const soft = effectVolume("click", { rms: -20, peak: -1 }, { rms: -30, peak: -5 }), sharp = effectVolume("click", { rms: -20, peak: -1 }, { rms: -20, peak: -15 });
+assert.deepEqual([inDb(soft), inDb(sharp)], [-13, -20]); // 3 dB under the music, unless a spike would poke through
 
 // b-roll: the shot list has what is missing and how to get it
 const shots = missing({ scenes: [{ id: "a", end: 4, broll: { need: "the app opening", how: "record", start: 1, end: 3, file: null } }, { id: "b", end: 8, items: [{ at: 5, need: "a map" }, { at: 6, file: "x.png" }] }] });

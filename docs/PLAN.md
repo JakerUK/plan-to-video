@@ -23,7 +23,7 @@ Complete examples, one per format, are in [`examples/`](../examples). Times are 
 | `face` | `[960, 1080]` | Face x, and the y that zooms hold still. |
 | `pip_crop` | `{l:330, r:330, t:230, b:0}` | Pixels trimmed for the webcam box. |
 | `sfx` | `organic` | How the effects sound: `organic` (real recordings), `8bit` or `cartoon`. See [SOUND.md](SOUND.md). |
-| `sfx_levels` | from the style, else `{click:-41, key:-42, pop:-42, land:-44, swoosh:-43, swoosh-out:-45}` | Mean level in dB. Spikes are held at -20 dB whatever you set. |
+| `sfx_levels` | from the style, else `{click:-41, key:-42, pop:-42, land:-44, swoosh:-43, swoosh-out:-45}` | Mean level in dB, when someone speaks or there is no `music`. Spikes are held at -20 dB whatever you set. |
 
 ## Scene
 

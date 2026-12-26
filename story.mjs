@@ -74,10 +74,12 @@ export function reviewStory(input) {
 }
 
 // --- mixing. With a voice, music sits LEVELS below it. With none, music carries the film at these loudnesses (LUFS).
-export const ALONE = { silence: null, low: -21, build: -18, full: -16 };
-// Effects in dB when music carries the film: 3 to 7 below the loudest part. quieter() then follows the music down.
-export const UNDER_MUSIC = { click: -19, key: -19, pop: -20, land: -22, swoosh: -21, "swoosh-out": -23 };
-export const quieter = (beats, t) => +(10 ** (((ALONE[beats.findLast((b) => b.start <= t)?.music] ?? ALONE.low) - ALONE.full) / 20)).toFixed(3);
+export const ALONE = { silence: null, low: -17.5, build: -15, full: -13 };
+// Effects against the music around them, in dB, when nobody speaks. No spike may come within SPIKE of the music's own.
+export const UNDER_MUSIC = { click: -3, key: -3, pop: -4, land: -6, swoosh: -5, "swoosh-out": -7 };
+const SPIKE = -6;
+// "near" is the music around the effect. Both are { rms, peak } in dB. Returns a volume from 0 to 1.
+export const effectVolume = (kind, effect, near) => +Math.min(1, 10 ** (Math.min(near.rms + UNDER_MUSIC[kind] - effect.rms, near.peak + SPIKE - effect.peak) / 20)).toFixed(4);
 // An ffmpeg volume expression for music already brought to 0 LUFS. It fades between beats, and stops dead for silence.
 export function musicGain(beats, voice, trim = 0) {
   const gain = ({ music }) => (music === "silence" ? 0 : 10 ** ((trim + (voice === null ? ALONE[music] : voice - LEVELS[music])) / 20));

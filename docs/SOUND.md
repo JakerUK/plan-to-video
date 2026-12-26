@@ -40,7 +40,7 @@ Effects have their own `below_voice` in the catalogue, from 14 dB for a joke tha
 The catalogue was built from artists' own descriptions, credits and licence pages, not by listening. Play a track before you choose it.
 
 ## The build mixes it for you
-Add `music` to the plan with its file, title, licence and source. The build measures the track and follows the story's `music` cues: the levels above under a voice, or about -21, -18 and -16 LUFS for `low`, `build` and `full` when nobody speaks. It fades between beats and stops dead for `silence`. Effects then sit 3 to 7 dB under the music. Cut on the beat: `node recipes.mjs "..." --bpm 124` places the story on the bars.
+Add `music` to the plan with its file, title, licence and source. The build measures the track and follows the story's `music` cues: the levels above under a voice, or about -17.5, -15 and -13 LUFS for `low`, `build` and `full` when nobody speaks. It fades between beats and stops dead for `silence`. Each effect is then set 3 to 7 dB under the music around it, spikes included. Cut on the beat: `node recipes.mjs "..." --bpm 124` places the story on the bars.
 
 ## Effect styles
 Set `"sfx"` in the plan. Every style has the same six sounds, so switching changes nothing else.

@@ -5,7 +5,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { basename, extname } from "node:path";
 import { captionLines, captions, COLORS, icons, layouts, LEVELS, mix, scene, SLOTS, useStyle } from "./templates.mjs";
-import { musicGain, quieter, timeline, UNDER_MUSIC } from "./story.mjs";
+import { effectVolume, musicGain, timeline } from "./story.mjs";
 
 const args = process.argv.slice(2).filter((a) => a !== "--check");
 const plan = {
@@ -141,10 +141,10 @@ if (camera) make("video/assets/matte.webm", (out) => {
 // Pull the matte in by two pixels and soften it, which removes the light fringe around the speaker.
 if (camera) make("video/assets/cutout.webm", (out) => ff("-c:v", "libvpx-vp9", "-i", "video/assets/matte.webm", "-filter_complex", "[0:v]split[c][m];[m]alphaextract,erosion,erosion,gblur=sigma=1.2[a];[c][a]alphamerge", "-c:v", "libvpx-vp9", "-pix_fmt", "yuva420p", "-auto-alt-ref", "0", "-crf", "14", "-b:v", "0", "-g", String(plan.fps), "-row-mt", "1", "-cpu-used", "4", out));
 // Average level of each effect in dB. The voice averages about -15, so these are felt more than heard.
-const alone = plan.music && !plan.source; // effects sit just under the music, not far under a voice
-const LEVEL = { ...(alone ? UNDER_MUSIC : { click: -41, key: -42, pop: -42, land: -44, swoosh: -43, "swoosh-out": -45, ...style.sfx_levels }), ...plan.sfx_levels };
+const alone = plan.music && !plan.source; // each effect is then set against the music around it, below
+const LEVEL = { click: -41, key: -42, pop: -42, land: -44, swoosh: -43, "swoosh-out": -45, ...style.sfx_levels, ...plan.sfx_levels };
 // No spike may go higher than this. An average hides spikes, and spikes are what sound too loud.
-const PEAK = alone ? -9 : -20;
+const PEAK = alone ? -1 : -20;
 const takes = {};
 for (const [kind, list] of Object.entries(plan.sounds)) {
   assert(kind in LEVEL, `no level set for sound "${kind}"`);
@@ -156,7 +156,7 @@ for (const [kind, list] of Object.entries(plan.sounds)) {
     const mean = parseFloat(log.match(/mean_volume: (-?[\d.]+)/)?.[1]);
     const max = parseFloat(log.match(/max_volume: (-?[\d.]+)/)?.[1]);
     assert(Number.isFinite(mean) && Number.isFinite(max), `could not measure ${s.file}`);
-    ff("-i", s.file, "-af", `${chain},volume=${Math.min(LEVEL[kind] - mean, PEAK - max).toFixed(2)}dB`, "-ar", "48000", out);
+    ff("-i", s.file, "-af", `${chain},volume=${(alone ? PEAK - max : Math.min(LEVEL[kind] - mean, PEAK - max)).toFixed(2)}dB`, "-ar", "48000", "-ac", "2", out);
     const dur = +execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", out], { encoding: "utf8" });
     return { src: `assets/${basename(out)}`, dur };
   });
@@ -183,7 +183,29 @@ const cues = plan.scenes
     count[c.kind] = (count[c.kind] ?? -1) + 1;
     return { ...c, id: `sfx-${n + 1}`, ...takes[c.kind][count[c.kind] % takes[c.kind].length] };
   });
-const audio = cues.map((c, n) => `<audio id="${c.id}" class="clip" src="${c.src}" data-start="${c.at.toFixed(3)}" data-duration="${Math.min(c.dur, plan.duration - c.at).toFixed(3)}" data-track-index="${5 + (n % 2)}" data-volume="${alone ? quieter(timeline(plan), c.at) : 1}"></audio>`);
+// Average, loudest 50 ms and highest spike, weighed as ears and small speakers do: little bass, more of the top.
+const strength = (file, ...cut) => {
+  const weigh = "aresample=48000,aformat=channel_layouts=stereo:sample_fmts=fltp,pan=mono|c0=0.5*c0+0.5*c1,asplit[a][b];[a]highpass=f=200[a];[b]highpass=f=1700,volume=0.5[b];[a][b]amix=normalize=0,aformat=sample_fmts=flt";
+  const { stdout } = spawnSync("ffmpeg", ["-v", "error", ...cut, "-i", file, "-filter_complex", weigh, "-f", "f32le", "-"], { maxBuffer: 1 << 28 });
+  assert(stdout?.length, `could not measure ${file}`);
+  const x = new Float32Array(stdout.buffer.slice(stdout.byteOffset, stdout.byteOffset + (stdout.length & ~3)));
+  const db = (v) => 20 * Math.log10(v + 1e-9), wide = Math.min(2400, x.length);
+  let all = 0, sum = 0, loudest = 0, peak = 0;
+  for (let n = 0; n < x.length; n++) {
+    const p = x[n] ** 2;
+    all += p;
+    sum += p - (n >= wide ? x[n - wide] ** 2 : 0);
+    loudest = Math.max(loudest, sum);
+    peak = Math.max(peak, Math.abs(x[n]));
+  }
+  return { rms: db(Math.sqrt(all / x.length)), loudest: db(Math.sqrt(loudest / wide)), peak: db(peak) };
+};
+const volume = (c) => {
+  if (!alone) return 1;
+  const fx = strength(`video/${c.src}`);
+  return effectVolume(c.kind, { rms: fx.loudest, peak: fx.peak }, strength("video/assets/music.wav", "-ss", String(Math.max(0, c.at - 0.5)), "-t", "1"));
+};
+const audio = cues.map((c, n) => `<audio id="${c.id}" class="clip" src="${c.src}" data-start="${c.at.toFixed(3)}" data-duration="${Math.min(c.dur, plan.duration - c.at).toFixed(3)}" data-track-index="${5 + (n % 2)}" data-volume="${volume(c)}"></audio>`);
 
 // --- camera: the footage and the cutout move together ---
 const crop = { l: 330, r: 330, t: 230, b: 0, ...plan.pip_crop }; // source pixels outside the small frame
