@@ -14,8 +14,8 @@
   ],
   "seconds": [
    20,
-   45,
-   75
+   55,
+   80
   ],
   "style": "product-black",
   "beats": [
@@ -24,59 +24,60 @@
     "role": "hook",
     "energy": 4,
     "music": "build",
-    "shows": "The painful old way in one shot, or the bold result. The product name by 3 seconds",
+    "shows": "A blunt complaint, the gap in a few words, or the product already at work",
     "promises": true
    },
    {
-    "at": 14,
+    "at": 12,
     "role": "context",
     "energy": 2,
     "music": "low",
-    "shows": "The product, whole, for one breath"
+    "shows": "The name, large, for one breath"
    },
    {
     "at": 24,
     "role": "step",
     "energy": 4,
     "music": "build",
-    "shows": "The one action that matters, camera pushed in on it"
+    "shows": "One real request or action, cropped close"
    },
    {
-    "at": 44,
+    "at": 42,
     "role": "step",
     "energy": 3,
     "music": "build",
-    "shows": "What the product does with it, sped up"
+    "shows": "Two or three more actions in the same place, each named in 1 to 4 words"
    },
    {
-    "at": 60,
+    "at": 66,
     "role": "payoff",
     "energy": 5,
     "music": "full",
-    "shows": "The finished result, large, held still"
+    "shows": "The result out in the world: the live site, the finished deck, the fix shipped"
    },
    {
     "at": 80,
     "role": "proof",
     "energy": 3,
     "music": "full",
-    "shows": "One true number, customer or before and after"
+    "shows": "Range, quickly: other people, other results, or one true number"
    },
    {
     "at": 90,
     "role": "close",
     "energy": 2,
     "music": "low",
-    "shows": "Name, one line, where to get it"
+    "shows": "Name and address, held still for 3 to 5 seconds"
    }
   ],
   "do": [
    "Show the real interface, cropped to the part in use",
-   "One user, one task, start to finish",
-   "Words name the benefit; the screen shows the feature"
+   "Give words about 1 second and screens 2 to 4",
+   "Write the claim inside the interface, or in a small label beside the action",
+   "Let one shape become the next scene"
   ],
   "avoid": [
-   "A tour of every feature",
+   "More than three features, or one with no title",
    "Whole dashboards at a size nobody can read",
    "Claims such as \"supercharge your workflow\""
   ],
@@ -86,7 +87,10 @@
    "The product name, one line about it, and the link"
   ],
   "based_on": [
-   "product-demo/unknown-introducing-x-numbers"
+   "product-demo/lovable-lovable-2-0-is-here",
+   "product-demo/pitch-pitch-agent-on-brand-ai-presentations",
+   "product-demo/posthog-tag-posthog-in-slack",
+   "product-demo/linear-introducing-the-new-linear"
   ]
  },
  {
@@ -104,8 +108,8 @@
   ],
   "seconds": [
    15,
-   30,
-   45
+   40,
+   60
   ],
   "style": "product-black",
   "beats": [
@@ -114,32 +118,32 @@
     "role": "hook",
     "energy": 4,
     "music": "build",
-    "shows": "The phone already doing something surprising",
+    "shows": "A real moment on a phone: a message, a problem, a question",
     "promises": true
    },
    {
-    "at": 18,
+    "at": 16,
     "role": "step",
     "energy": 3,
     "music": "build",
-    "shows": "One tap, and what it opens"
+    "shows": "One job in full: ask, tap, result"
    },
    {
     "at": 40,
     "role": "step",
     "energy": 4,
     "music": "build",
-    "shows": "The second tap, closer"
+    "shows": "Two to four more jobs, each quicker than the last"
    },
    {
-    "at": 60,
+    "at": 68,
     "role": "payoff",
     "energy": 5,
     "music": "full",
-    "shows": "The result fills the screen"
+    "shows": "The result in real life, or many results at once"
    },
    {
-    "at": 86,
+    "at": 90,
     "role": "close",
     "energy": 2,
     "music": "low",
@@ -147,13 +151,14 @@
    }
   ],
   "do": [
-   "Crop the phone with the frame so the interface is large",
-   "Every tap has a visible result",
-   "Keep the same finger rhythm throughout"
+   "Vertical: let the recording fill the screen, with no phone drawn around it",
+   "Horizontal: crop the phone, and put one line beside it",
+   "Zoom until one button or field fills the width",
+   "Every tap has a visible result"
   ],
   "avoid": [
    "A tiny phone in the middle of an empty frame",
-   "Spinning the phone for no reason"
+   "Spinning the phone, unless the spin hides a change of screen"
   ],
   "needs": [
    "Phone screenshots or a recording",
@@ -161,7 +166,10 @@
    "Which store it is in"
   ],
   "based_on": [
-   "product-demo/unknown-introducing-x-numbers"
+   "product-demo/the-browser-company-arc-search-for-iphone",
+   "product-demo/claude-introducing-widgets-on-ios",
+   "product-demo/things-meet-the-all-new-things",
+   "product-demo/pitch-introducing-pitch-for-mobile"
   ]
  },
  {
@@ -179,8 +187,8 @@
   ],
   "seconds": [
    20,
-   40,
-   70
+   50,
+   80
   ],
   "style": "product-black",
   "beats": [
@@ -189,43 +197,43 @@
     "role": "hook",
     "energy": 4,
     "music": "build",
-    "shows": "The finished output first, before anyone knows how it was made",
+    "shows": "The finished output, or a job already being done",
     "promises": true
    },
    {
-    "at": 14,
+    "at": 12,
     "role": "context",
     "energy": 2,
     "music": "low",
-    "shows": "An empty prompt box"
+    "shows": "Name and one plain line"
    },
    {
-    "at": 22,
+    "at": 20,
     "role": "step",
     "energy": 3,
     "music": "build",
-    "shows": "A real, specific request is typed"
+    "shows": "A real, specific request is typed, large"
    },
    {
-    "at": 40,
+    "at": 36,
     "role": "step",
     "energy": 4,
     "music": "build",
     "shows": "It works: real output arriving, time cut out honestly"
    },
    {
-    "at": 58,
+    "at": 54,
     "role": "payoff",
     "energy": 5,
     "music": "full",
-    "shows": "The result in full, long enough to judge"
+    "shows": "The result in full, in use, long enough to judge"
    },
    {
-    "at": 80,
+    "at": 74,
     "role": "proof",
     "energy": 3,
     "music": "full",
-    "shows": "One change request and the new result"
+    "shows": "Control or range: change the result once, or show several more requests at 2 seconds each"
    },
    {
     "at": 91,
@@ -238,18 +246,26 @@
   "do": [
    "Use real output, and say so when waiting time is cut",
    "A request the viewer would really make",
-   "Let the result be the largest thing in the film"
+   "One example in full, the rest in brief",
+   "State a fact in three words, then prove it in the next shot"
   ],
   "avoid": [
    "Glowing brains, sparkles and purple gradients",
-   "Faked or hand-improved output"
+   "Faked or hand-improved output",
+   "Listing abilities that are never shown"
   ],
   "needs": [
    "One real request with its real output",
    "A screen recording if there is one",
    "Name and link"
   ],
-  "based_on": "judgement"
+  "based_on": [
+   "product-demo/lottiefiles-introducing-lottie-ai",
+   "product-demo/n8n-introducing-nod",
+   "product-demo/claude-introducing-widgets-on-ios",
+   "product-demo/tldraw-tldraw-computer-teaser",
+   "product-demo/the-browser-company-dia-never-explain-yourself-again"
+  ]
  },
  {
   "id": "developer-tool",
@@ -269,7 +285,7 @@
   ],
   "seconds": [
    20,
-   45,
+   55,
    90
   ],
   "style": "calm-dark",
@@ -279,59 +295,74 @@
     "role": "hook",
     "energy": 4,
     "music": "build",
-    "shows": "The tedious code or command everyone knows",
+    "shows": "Real users asking for it, what it does that others do not, or its output already running",
     "promises": true
    },
    {
-    "at": 16,
+    "at": 14,
+    "role": "context",
+    "energy": 2,
+    "music": "low",
+    "shows": "Name, and what it is in one line"
+   },
+   {
+    "at": 24,
+    "role": "step",
+    "energy": 4,
+    "music": "build",
+    "shows": "One command or a few lines, and the result coming out of it"
+   },
+   {
+    "at": 46,
     "role": "step",
     "energy": 3,
     "music": "build",
-    "shows": "The one command or line that replaces it"
+    "shows": "Two or three more: name each in 1 to 3 words, then show it"
    },
    {
-    "at": 36,
-    "role": "step",
-    "energy": 2,
-    "music": "low",
-    "shows": "What it did, a few lines at a time"
-   },
-   {
-    "at": 54,
+    "at": 70,
     "role": "payoff",
     "energy": 5,
     "music": "full",
-    "shows": "It runs"
+    "shows": "The most wanted part, kept for last, full screen"
    },
    {
-    "at": 74,
+    "at": 82,
     "role": "proof",
     "energy": 3,
     "music": "build",
-    "shows": "Licence, size, speed: true facts only"
+    "shows": "Users, contributors, licence or speed: true facts only"
    },
    {
-    "at": 88,
+    "at": 92,
     "role": "close",
     "energy": 2,
     "music": "low",
-    "shows": "Install command and link"
+    "shows": "Install command alone, then the link"
    }
   ],
   "do": [
-   "Code large enough to read on a phone: about 10 lines at most",
-   "Show the terminal answering, not only the command",
-   "Put the install command last, on screen for 3 seconds"
+   "Three to eight lines of code at most, large, with one part changing",
+   "Turn output into a picture as soon as you can",
+   "Say what a command is for above it",
+   "Let a real engineer or user speak, if there is one"
   ],
   "avoid": [
-   "Walls of code",
-   "Matrix rain and hacker clichés"
+   "Whole editor windows with tiny text",
+   "Matrix rain and hacker clichés",
+   "Explaining how it is built before showing it work"
   ],
   "needs": [
    "The command or code, and its real output",
    "Repository link and licence"
   ],
-  "based_on": "judgement"
+  "based_on": [
+   "product-demo/excalidraw-excalidraw-in-seconds-meet-the-cli",
+   "product-demo/tailwind-labs-announcing-tailwind-css-v2-0",
+   "product-demo/zed-zed-is-1-0",
+   "product-demo/planetscale-planetscale-for-postgres",
+   "product-demo/resend-react-email-6-open-source-email-editor"
+  ]
  },
  {
   "id": "feature-update",
@@ -346,9 +377,9 @@
    "whats new"
   ],
   "seconds": [
-   8,
-   15,
-   30
+   10,
+   25,
+   45
   ],
   "style": "product-black",
   "beats": [
@@ -357,43 +388,58 @@
     "role": "hook",
     "energy": 4,
     "music": "build",
-    "shows": "The new thing already happening",
+    "shows": "The everyday problem, or the new thing already happening",
     "promises": true
    },
    {
-    "at": 28,
+    "at": 20,
     "role": "step",
     "energy": 3,
     "music": "build",
-    "shows": "How to do it, in one move"
+    "shows": "One action, shown in full"
    },
    {
-    "at": 58,
+    "at": 42,
     "role": "payoff",
     "energy": 5,
     "music": "full",
-    "shows": "What it saves or makes"
+    "shows": "What it gives them, held long enough to judge"
    },
    {
-    "at": 85,
+    "at": 62,
+    "role": "proof",
+    "energy": 4,
+    "music": "full",
+    "shows": "The same again with two to four new examples, faster each time"
+   },
+   {
+    "at": 88,
     "role": "close",
     "energy": 2,
     "music": "low",
-    "shows": "Feature name and \"available now\""
+    "shows": "Feature name, and who has it"
    }
   ],
   "do": [
-   "Start on the feature; existing users know the product",
-   "One feature per film"
+   "Start on the problem or the feature; existing users know the product",
+   "One feature per film",
+   "If the feature is visual, make the film with it: a gesture as the transition, a tilt as the camera"
   ],
   "avoid": [
-   "Introducing the company again"
+   "Introducing the company again",
+   "Showing every setting"
   ],
   "needs": [
    "A recording of the feature",
    "Its name and who has it"
   ],
-  "based_on": "judgement"
+  "based_on": [
+   "product-demo/the-browser-company-pinch-to-summarize",
+   "product-demo/the-browser-company-voice-search-in-arc-search",
+   "product-demo/craft-introducing-the-code-editor-in-craft",
+   "product-demo/raycast-raycast-focus-enter-flow-state",
+   "product-demo/framer-3d-transforms-in-framer"
+  ]
  },
  {
   "id": "tutorial",

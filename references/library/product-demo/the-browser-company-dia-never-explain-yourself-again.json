@@ -1,0 +1,129 @@
+{
+  "title": "Dia: Never Explain Yourself Again",
+  "creator": "The Browser Company",
+  "url": "https://www.youtube.com/watch?v=YVOw0TAO9ok",
+  "category": "product-demo",
+  "tags": {
+    "length": [
+      "short-form"
+    ],
+    "orientation": [
+      "horizontal"
+    ],
+    "pace": [
+      "steady"
+    ],
+    "purpose": [
+      "announcing",
+      "selling"
+    ],
+    "topic": [
+      "ai",
+      "saas"
+    ],
+    "feel": [
+      "cinematic",
+      "playful",
+      "warm"
+    ],
+    "colour": [
+      "colourful",
+      "warm-tones"
+    ],
+    "camera": [
+      "static",
+      "push-in"
+    ],
+    "graphics": [
+      "b-roll",
+      "kinetic-type"
+    ],
+    "transitions": [
+      "hard-cut",
+      "whip"
+    ],
+    "sound": [
+      "not-studied"
+    ],
+    "hook": [
+      "story-open"
+    ],
+    "structure": [
+      "story"
+    ]
+  },
+  "measured": {
+    "seconds": 77.8,
+    "width": 3840,
+    "height": 2160,
+    "changes_per_min": null,
+    "words_per_min": 69,
+    "loudness_lufs": null,
+    "palette": []
+  },
+  "reach": {
+    "views": 298563,
+    "usual": 28200,
+    "checked": "2026-12-26"
+  },
+  "shape": [
+    [
+      0,
+      "hook",
+      "a family feast, told like a fable"
+    ],
+    [
+      14,
+      "step",
+      "the wrong vegetable; ask the chatbot"
+    ],
+    [
+      26,
+      "step",
+      "each answer needs more explaining"
+    ],
+    [
+      48,
+      "turn",
+      "my browser knew all this already"
+    ],
+    [
+      58,
+      "promise",
+      "if it is in your tabs, it knows"
+    ],
+    [
+      64,
+      "payoff",
+      "one short question, a full answer"
+    ],
+    [
+      73,
+      "proof",
+      "the dish is served"
+    ],
+    [
+      93,
+      "close",
+      "name, then address"
+    ]
+  ],
+  "notes": {
+    "summary": "Comic short film: the pain of over-explaining to a chatbot, then one short question that just works.",
+    "hook": "Kitchen comedy with a storyteller's voice. No product and no screen for 20 seconds.",
+    "pacing": "Shots of one to two seconds in the kitchen. The turn slows to two quiet close-ups before the product appears.",
+    "visuals": "Rich, film-like colour. Screens are filmed close and tilted, so they belong to the same world as the food.",
+    "text": "Only four short lines on black, split around the demo: the condition, then the answer.",
+    "sound": "Not studied by ear. Automatic captions show a narrator, dialogue and little speech after the turn.",
+    "script": "The same task is done badly three times, then well once. The new product needs one sentence because the old way was so long."
+  },
+  "borrow": [
+    "Repeat the painful way three times so one easy way feels huge",
+    "Finish on the real-world result, not the screen",
+    "Let the last line say the feeling, not the feature"
+  ],
+  "avoid": [
+    "This much set-up in an advert people can skip",
+    "Actors and sets when real use would do"
+  ]
+}

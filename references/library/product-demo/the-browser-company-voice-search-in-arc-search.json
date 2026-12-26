@@ -1,0 +1,117 @@
+{
+  "title": "Voice Search in Arc Search",
+  "creator": "The Browser Company",
+  "url": "https://www.youtube.com/watch?v=-PgJFpLu7-w",
+  "category": "product-demo",
+  "tags": {
+    "length": [
+      "short-form"
+    ],
+    "orientation": [
+      "vertical"
+    ],
+    "pace": [
+      "slow"
+    ],
+    "purpose": [
+      "announcing"
+    ],
+    "topic": [
+      "mobile-app",
+      "ai"
+    ],
+    "feel": [
+      "calm",
+      "raw",
+      "warm"
+    ],
+    "colour": [
+      "cool-tones",
+      "light"
+    ],
+    "camera": [
+      "handheld"
+    ],
+    "graphics": [
+      "object-in-hand",
+      "b-roll",
+      "kinetic-type"
+    ],
+    "transitions": [
+      "hard-cut"
+    ],
+    "sound": [
+      "not-studied"
+    ],
+    "hook": [
+      "question"
+    ],
+    "structure": [
+      "single-idea"
+    ]
+  },
+  "measured": {
+    "seconds": 24.2,
+    "width": 1080,
+    "height": 1920,
+    "changes_per_min": null,
+    "words_per_min": null,
+    "loudness_lufs": null,
+    "palette": []
+  },
+  "reach": {
+    "views": 12361,
+    "usual": 11600,
+    "checked": "2026-12-26"
+  },
+  "shape": [
+    [
+      0,
+      "hook",
+      "a skyline, and a phone comes up into view"
+    ],
+    [
+      12,
+      "step",
+      "a thumb holds the button; the question is asked"
+    ],
+    [
+      31,
+      "step",
+      "it searches, in real time"
+    ],
+    [
+      48,
+      "payoff",
+      "the answer fills the screen"
+    ],
+    [
+      60,
+      "promise",
+      "the fastest way to get an answer"
+    ],
+    [
+      72,
+      "close",
+      "tilt up to the sky for the feature name"
+    ]
+  ],
+  "notes": {
+    "summary": "Vertical update in what looks like a single hand-held shot: a view, a question about it, an answer.",
+    "hook": "The question comes from the place: the buildings asked about are behind the phone.",
+    "pacing": "Slow and in real time. Waiting for the answer is left in, about five seconds.",
+    "visuals": "One hand, one phone, a real view. Afterwards the camera tilts up and the empty sky becomes the title card.",
+    "text": "Four short lines in white over the sky, only after the demo is finished.",
+    "sound": "Not studied by ear. Automatic captions show one spoken question, then music.",
+    "script": "Ask, wait, answer, name. Only eleven spoken words."
+  },
+  "borrow": [
+    "Film the feature in the place it is useful",
+    "Leave real waiting time in as proof of speed",
+    "Use sky or a wall as the title card",
+    "One take, one hand"
+  ],
+  "avoid": [
+    "A screen too dark for the daylight around it"
+  ]
+}

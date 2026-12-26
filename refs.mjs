@@ -17,7 +17,7 @@ const GROUPS = Object.keys(TAGS).filter((g) => g !== "category");
 const NOTES = ["summary", "hook", "pacing", "visuals", "text", "sound", "script"];
 const { positionals: [cmd, arg], values: opt } = parseArgs({
   allowPositionals: true,
-  options: { category: { type: "string" }, top: { type: "string", default: "5" }, json: { type: "boolean" }, title: { type: "string" }, creator: { type: "string" }, url: { type: "string" }, transcript: { type: "string" } },
+  options: { category: { type: "string" }, top: { type: "string" }, json: { type: "boolean" }, title: { type: "string" }, creator: { type: "string" }, url: { type: "string" }, transcript: { type: "string" } },
 });
 
 const load = () =>
@@ -122,12 +122,14 @@ function add(video) {
 }
 
 if (cmd === "search") {
-  const found = search(arg ?? "", load().filter((e) => !opt.category || e.category === opt.category)).slice(0, +opt.top);
+  const found = search(arg ?? "", load().filter((e) => !opt.category || e.category === opt.category)).slice(0, +(opt.top ?? 5));
   if (opt.json) console.log(JSON.stringify(found, null, 2));
   else if (!found.length) console.log("Nothing matched. Try other words, or see the choices with: node refs.mjs tags");
   else for (const r of found) console.log(`${r.score.toFixed(1).padStart(5)}  ${r.id}\n       ${r.title} (${r.creator})${r.url ? ` ${r.url}` : ""}\n       matched: ${r.matched.join(", ") || "words in the notes"}\n       ${r.notes.summary}\n`);
 } else if (cmd === "brief") {
-  const found = search(arg ?? "", load().filter((e) => !opt.category || e.category === opt.category)).slice(0, +opt.top);
+  const found = search(arg ?? "", load().filter((e) => !opt.category || e.category === opt.category)).slice(0, +(opt.top ?? 3));
+  // one page, however large the library: three entries, two sentences a note, a few points each
+  const short = (t) => t.split(/(?<=[.!?]) (?=[A-Z'"])/).slice(0, 2).join(" ");
   // keep only entries that are close to the best match, so a weak one does not water it down
   const best = found.filter((r) => r.score >= found[0].score * 0.4);
   if (!best.length) console.log("Nothing matched. Try other words, or see the choices with: node refs.mjs tags");
@@ -142,9 +144,9 @@ if (cmd === "search") {
     if (shaped.length) console.log(`SHAPE\n${shaped.map((r) => `- ${r.title}${r.reach ? ` (${(r.reach.views / r.reach.usual).toFixed(1)}x its channel's usual views)` : ""}: ${r.shape.map(([p, role, what]) => `${p}% ${role}, ${what}`).join("; ")}`).join("\n")}\n`);
     for (const n of ["hook", "pacing", "visuals", "text", "sound", "script"]) {
       const known = best.map((r) => r.notes[n]).filter((t) => !/^not studied/i.test(t));
-      console.log(`${n.toUpperCase()}\n${known.map((t) => `- ${t}`).join("\n") || "- Not studied in these. Use docs/STORY.md."}\n`);
+      console.log(`${n.toUpperCase()}\n${known.map((t) => `- ${short(t)}`).join("\n") || `- Not studied in these. Use docs/${n === "sound" ? "SOUND" : "STORY"}.md.`}\n`);
     }
-    for (const k of ["borrow", "avoid"]) console.log(`${k.toUpperCase()}\n${[...new Set(best.flatMap((r) => r[k]))].map((x) => `- ${x}`).join("\n")}\n`);
+    for (const k of ["borrow", "avoid"]) console.log(`${k.toUpperCase()}\n${[...new Set(best.flatMap((r) => r[k].slice(0, k === "borrow" ? 3 : 2)))].map((x) => `- ${x}`).join("\n")}\n`);
   }
 } else if (cmd === "add") add(arg ?? "");
 else if (cmd === "check") {

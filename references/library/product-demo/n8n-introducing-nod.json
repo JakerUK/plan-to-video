@@ -1,0 +1,127 @@
+{
+  "title": "Introducing Nod",
+  "creator": "n8n",
+  "url": "https://www.youtube.com/watch?v=cjEK7V9GucQ",
+  "category": "product-demo",
+  "tags": {
+    "length": [
+      "short-form"
+    ],
+    "orientation": [
+      "horizontal"
+    ],
+    "pace": [
+      "steady"
+    ],
+    "purpose": [
+      "announcing"
+    ],
+    "topic": [
+      "ai",
+      "developer-tools",
+      "saas"
+    ],
+    "feel": [
+      "clean",
+      "calm",
+      "playful"
+    ],
+    "colour": [
+      "light",
+      "one-accent"
+    ],
+    "camera": [
+      "screen-follow",
+      "push-in"
+    ],
+    "graphics": [
+      "device-mockup",
+      "screen-recording",
+      "cards"
+    ],
+    "transitions": [
+      "morph",
+      "zoom-through",
+      "slide"
+    ],
+    "sound": [
+      "not-studied"
+    ],
+    "hook": [
+      "result-first"
+    ],
+    "structure": [
+      "story"
+    ]
+  },
+  "measured": {
+    "seconds": 86.8,
+    "width": 3840,
+    "height": 2160,
+    "changes_per_min": null,
+    "words_per_min": null,
+    "loudness_lufs": null,
+    "palette": []
+  },
+  "reach": {
+    "views": 124376,
+    "usual": 7750,
+    "checked": "2026-12-26"
+  },
+  "shape": [
+    [
+      0,
+      "hook",
+      "the logo wakes up as a loading screen"
+    ],
+    [
+      4,
+      "step",
+      "it does a real job, start to finish"
+    ],
+    [
+      41,
+      "promise",
+      "name and one line, after the demo"
+    ],
+    [
+      49,
+      "step",
+      "it uses its own browser"
+    ],
+    [
+      56,
+      "step",
+      "connects apps, learns, runs on a schedule"
+    ],
+    [
+      78,
+      "proof",
+      "a message arrives with the job done"
+    ],
+    [
+      94,
+      "close",
+      "open source, name"
+    ]
+  ],
+  "notes": {
+    "summary": "Agent launch that opens on a job being done and holds the introduction back until 36 seconds.",
+    "hook": "A loading message on a white screen, then straight into a chat where work is already under way.",
+    "pacing": "Steady: a reframe about every two to three seconds and hardly a hard cut. The camera slides across one long interface.",
+    "visuals": "White and grey with one pink. Pink marks whatever the agent is touching, wherever it appears.",
+    "text": "Small black or pink pill labels name each ability beside the thing itself. The tagline appears once.",
+    "sound": "Not studied: no captions or credits to go by.",
+    "script": "Do the job, then introduce yourself, then list the abilities. The dot in the logo is the same pink as the highlights."
+  },
+  "borrow": [
+    "Demo first, introduction second",
+    "One highlight colour that always means 'the product is doing this'",
+    "Turn the logo into a loading screen",
+    "Name abilities with small labels, not title cards"
+  ],
+  "avoid": [
+    "Whole windows at a size where nothing can be read",
+    "Five abilities in 25 seconds"
+  ]
+}

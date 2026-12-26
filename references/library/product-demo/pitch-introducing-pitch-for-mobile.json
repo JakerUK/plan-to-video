@@ -1,0 +1,124 @@
+{
+  "title": "Introducing Pitch for Mobile",
+  "creator": "Pitch",
+  "url": "https://www.youtube.com/watch?v=8jyF0A_eOGY",
+  "category": "product-demo",
+  "tags": {
+    "length": [
+      "short-form"
+    ],
+    "orientation": [
+      "horizontal"
+    ],
+    "pace": [
+      "steady"
+    ],
+    "purpose": [
+      "announcing"
+    ],
+    "topic": [
+      "mobile-app",
+      "saas"
+    ],
+    "feel": [
+      "playful",
+      "clean",
+      "bold"
+    ],
+    "colour": [
+      "colourful",
+      "cool-tones"
+    ],
+    "camera": [
+      "static",
+      "3d-move"
+    ],
+    "graphics": [
+      "device-mockup",
+      "3d-objects",
+      "kinetic-type"
+    ],
+    "transitions": [
+      "morph",
+      "fade"
+    ],
+    "sound": [
+      "not-studied"
+    ],
+    "hook": [
+      "reveal"
+    ],
+    "structure": [
+      "feature-tour"
+    ]
+  },
+  "measured": {
+    "seconds": 14.7,
+    "width": 1920,
+    "height": 1080,
+    "changes_per_min": null,
+    "words_per_min": null,
+    "loudness_lufs": null,
+    "palette": []
+  },
+  "reach": {
+    "views": 13261,
+    "usual": 1800,
+    "checked": "2026-12-26"
+  },
+  "shape": [
+    [
+      0,
+      "hook",
+      "the name, held for almost two seconds"
+    ],
+    [
+      12,
+      "context",
+      "a laptop folds and spins into a phone"
+    ],
+    [
+      17,
+      "step",
+      "browse, with a magnifying glass"
+    ],
+    [
+      37,
+      "step",
+      "keep work moving, with reactions"
+    ],
+    [
+      61,
+      "step",
+      "share, with a paper plane"
+    ],
+    [
+      82,
+      "payoff",
+      "the phone turns to the app's first screen"
+    ],
+    [
+      95,
+      "close",
+      "it shrinks away"
+    ]
+  ],
+  "notes": {
+    "summary": "Fifteen-second app launch: one phone, three benefits, and a spin between each.",
+    "hook": "Plain title for two seconds, then a laptop becomes a phone. That one move is the whole message.",
+    "pacing": "Three equal blocks of about 3.5 seconds: half a second of movement, then a long hold.",
+    "visuals": "Flat purple. One phone with two or three chunky 3D objects around it, new ones for each benefit.",
+    "text": "One line per benefit, large, beside the phone. The sides swap each time.",
+    "sound": "Not studied: no captions or credits to go by.",
+    "script": "Title, transformation, three benefits, back to the app."
+  },
+  "borrow": [
+    "Show the news as one object turning into another",
+    "Hide the screen change behind the spin",
+    "Swap text and phone sides to keep three equal blocks fresh"
+  ],
+  "avoid": [
+    "A phone this small if the interface must be read",
+    "A dead still title as the first two seconds in a feed"
+  ]
+}
