@@ -79,6 +79,8 @@ The best faceless videos rarely rely on words on cards. They show **evidence**: 
 |---|---|
 | `role`, `energy` (1 to 5), `music` (`silence`, `low`, `build`, `full`), `shows` | Needed in every beat |
 | `line` | The script. Sets the length until there is a recording. |
+| `thread`, beside `promise` | Product demos: the one object that carries the film |
+| `becomes` | Product demos: how the thread turns into this picture. Needed after the first beat |
 | `says` | A short summary of the line, for tables |
 | `start` or `seconds` | Real timing, once it is known |
 | `asks`, `answers` | Questions raised and settled, by name |

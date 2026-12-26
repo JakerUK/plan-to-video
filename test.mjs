@@ -68,7 +68,9 @@ const slop = {
   ],
 };
 const crammed = { id: "f", start: 40, end: 44, layout: "bullets", items: Array.from({ length: 7 }, () => word(40, "x")) };
-const tripped = new Set([...review({ ...slop, shape: "tall", scenes: [...slop.scenes, crammed] }), ...review(slop, [{ word: "banana", start: 0.1 }]), ...review({ ...slop, references: [], story: undefined })].map((f) => f.rule));
+const threaded = (thread, becomes) => RULES["no thread"]({ format: "demo", story: { thread, beats: [{ role: "hook" }, { role: "step", becomes }] } }).length;
+assert.deepEqual([threaded("", "x"), threaded("the popup", ""), threaded("the popup", "it unfolds")], [1, 1, 0]);
+const tripped = new Set([...review({ ...slop, shape: "tall", scenes: [...slop.scenes, crammed] }), ...review(slop, [{ word: "banana", start: 0.1 }]), ...review({ ...slop, references: [], story: undefined }), ...review({ ...slop, format: "demo", story: { promise: "x", beats: [{ role: "hook" }] } })].map((f) => f.rule));
 assert.deepEqual(Object.keys(RULES).filter((rule) => !tripped.has(rule)), []);
 
 // effects: every style has the same sounds, so a plan can switch style without changing anything else

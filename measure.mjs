@@ -63,6 +63,7 @@ function measure(file, transcript) {
       count: cuts.length, per_minute: cutsPerMin,
       average_shot: round(seconds / shots.length, 2), median_shot: round(median(shots), 2), longest_shot: round(Math.max(...shots), 2),
       longest_still: round(still, 2),
+      still_percent: Math.round((100 * starts.reduce((n, s, i) => n + (ends[i] ?? seconds) - s, 0)) / seconds),
       curve: parts((a, b) => round((cuts.filter((t) => t >= a && t < b).length / (b - a)) * 60)),
       at: cuts.map((t) => round(t, 2)),
     },
@@ -157,7 +158,7 @@ function summary(m) {
   const c = m.cuts, s = m.sound, list = (a) => a.map((x) => x ?? "-").join(" ");
   return [
     `${m.seconds}s, ${m.width}x${m.height} (${m.orientation}), ${m.fps} fps`,
-    `Cuts: ${c.count} (${c.per_minute} a minute). Shot length: average ${c.average_shot}s, median ${c.median_shot}s, longest ${c.longest_shot}s. Longest still picture: ${c.longest_still}s`,
+    `Cuts: ${c.count} (${c.per_minute} a minute). Shot length: average ${c.average_shot}s, median ${c.median_shot}s, longest ${c.longest_shot}s. Longest still picture: ${c.longest_still}s. Frozen for ${c.still_percent}% of the video`,
     `Cuts a minute, in ${PARTS} parts: ${list(c.curve)}`,
     s ? `Sound: ${s.loudness_lufs ?? "-"} LUFS, true peak ${s.true_peak_db ?? "-"} dB, range ${s.loudness_range ?? "-"} LU` : "Sound: none",
     s && `Level in dB, in ${PARTS} parts: ${list(s.curve_db)}`,

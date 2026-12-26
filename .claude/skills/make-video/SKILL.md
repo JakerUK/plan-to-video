@@ -48,7 +48,7 @@ Write `plan.json`. For a talking head, choose a mode for each idea:
 - `pip`: the default for explaining. Graphics with a small webcam box, bottom right.
 - `full`: graphs, or flows of 4+ steps.
 
-For a demo, follow one person through one task: name, problem or first screen, the action, the payoff, name again. Push in before each action and hold after it.
+For a demo, read "Product demos" in `docs/QUALITY.md` first: write three ideas, pick one, and name the `thread`. Then follow one person through one task: name, problem or first screen, the action, the payoff, name again. Push in before each action and hold after it.
 
 Ask once whether they want live captions, unless they have said: `off`, `webcam` (only while they fill the screen) or `always`. If on, fix misheard words in `transcript.json` first, and keep the bottom 110 pixels free of graphics (tall layouts already leave room).
 

@@ -47,7 +47,7 @@ export function draft(sentence, { bpm } = {}) {
   // every beat of the story starts on a bar of music, or on half a bar in short films
   const unit = want.seconds < 40 ? 2 : 4, duration = snap(want.seconds, 4);
   const beats = recipe.beats.map(({ at, ...b }) => ({ ...b, start: at ? snap(Math.min((at / 100) * duration, b.role === "promise" ? 40 : Infinity), unit) : 0 }));
-  return { recipe, want, change: lively.change, bpm: bpm ?? lively.bpm, plan: { format: recipe.format, shape: want.shape, style: recipe.style, animation: lively.animation, sfx: want.sfx, duration, story: { promise: "", beats } } };
+  return { recipe, want, change: lively.change, bpm: bpm ?? lively.bpm, plan: { format: recipe.format, shape: want.shape, style: recipe.style, animation: lively.animation, sfx: want.sfx, duration, story: { promise: "", ...(recipe.format === "demo" && { thread: "" }), beats } } };
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
