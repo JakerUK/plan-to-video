@@ -4,15 +4,23 @@ on:
     branches: ["claude/project-thread-wz8ui8"]
     paths: [".github/workflows/fill.yml"]
 permissions:
-  contents: read
+  contents: write
+concurrency: fill
 jobs:
-  ready:
+  fill:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     env:
-      KEY: ${{ secrets.GEMINI_API_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
     steps:
-      - name: the key is saved
-        run: test -n "$KEY"
-      - name: the key works
-        run: |
-          curl -sf -H "x-goog-api-key: $KEY" "https://generativelanguage.googleapis.com/v1beta/models?pageSize=200" | jq -r '.models[].name' | grep -i flash
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          curl -s https://winners.webbyawards.com/robots.txt
+          node fill.mjs find
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add references && git commit -m "Add to the library" && git push || true
