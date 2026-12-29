@@ -1,11 +1,12 @@
 name: fill library
 on:
   schedule:
-    - cron: "17 2 * * *"
+    - cron: "30 8 * * *" # just after the free daily limit starts again
   workflow_dispatch:
-  push:
-    branches: ["claude/project-thread-wz8ui8"]
-    paths: [".github/workflows/fill.yml"]
+    inputs:
+      job:
+        type: choice
+        options: [night, agree, find]
 permissions:
   contents: write
 concurrency: fill
@@ -21,8 +22,7 @@ jobs:
         with:
           node-version: 22
       - run: |
-          node fill.mjs agree
-          node fill.mjs night
+          node fill.mjs ${{ inputs.job || 'night' }}
           npm test
       - if: always()
         run: |
