@@ -48,7 +48,7 @@ export function styles(root) {
     const also = Object.values(groups).flatMap((g) => Object.entries(g)).filter(([t]) => own.includes(t)).flatMap(([, words]) => words);
     const text = [
       missing.length ? `NOT PROVEN YET (${missing.join(", ")}): tell the person before leaning on it.` : `Proven. ${e.why.map(([t, r]) => `${clock(t)} ${r}`).join("; ")}`,
-      n.summary, `Opening: ${n.hook}`, `Pace: ${n.pacing}`, `Pictures: ${n.visuals}`, ...(missing.includes("sound not studied") ? [] : [`Sound: ${n.sound}`]),
+      n.summary, ...(e.craft ? Object.entries(e.craft).map(([k, v]) => `${k}: ${v}`) : [`Opening: ${n.hook}`, `Pace: ${n.pacing}`, `Pictures: ${n.visuals}`, ...(missing.includes("sound not studied") ? [] : [`Sound: ${n.sound}`])]),
       `Borrow: ${e.borrow.join("; ")}`, `Avoid: ${e.avoid.join("; ")}`,
       ...(e.replayed ? [`Most replayed near ${e.replayed.at.map(clock).join(", ")}: look there first`] : []),
     ].join("\n");
@@ -57,7 +57,7 @@ export function styles(root) {
 }
 
 // Their own notes come first when they fit, then a craft note that answers the whole question, then styles, proven ones first. Give a category or length to browse.
-export function search(query, root, home, { limit = 4, chars = 1500, category, length } = {}) {
+export function search(query, root, home, { limit = 4, chars = 2600, category, length } = {}) {
   const wanted = [...new Set(tokens(query))];
   const kept = join(home, "scores.json");
   const scores = existsSync(kept) ? JSON.parse(readFileSync(kept, "utf8")) : {};

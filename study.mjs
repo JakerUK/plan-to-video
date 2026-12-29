@@ -18,6 +18,9 @@ const run = (cmd, args) => new Promise((done, fail) => execFile(cmd, args, { max
 export const LOOKS = { face: "someone to camera", screen: "a screen recording", both: "a screen with a small face", real: "filmed b-roll", picture: "a photo, page, headline or logo", graphic: "an animated graphic or diagram", text: "mostly words" };
 const COVER = ["real", "picture", "graphic", "text"];
 const SHEET = 40, ACROSS = 8;
+// one short line for each part of the craft, so every style can be compared and followed
+export const CRAFT = { hook: "how it starts", pacing: "speed and where it changes", cuts: "how shots join", sfx: "which effects, on what", music: "its job and where it stops", animation: "what moves, how fast, how it settles", text: "words on screen", broll: "what is shown and for how long", colour: "palette and light", camera: "framing and moves" };
+const BRIEF = 110; // characters
 
 export const folder = (home, video) => join(home, "studies", `${slug(basename(video).replace(/\.\w+$/, ""))}-${statSync(video).size}`);
 
@@ -33,19 +36,29 @@ export function motion(shots, diffs, rate) {
   });
 }
 
+// how long the movement in a shot lasts before it settles, from every frame
+export function settle(shots, kinds, every, fps) {
+  const times = shots.flatMap(([a, b], i) => {
+    if (kinds[i] !== "builds") return [];
+    const inside = every.slice(Math.ceil(a * fps) + 2, Math.floor(b * fps) - 1), top = Math.max(...inside);
+    const moving = inside.flatMap((x, n) => (x >= top * 0.12 ? [n] : []));
+    return [(moving.at(-1) - moving[0] + 1) / fps];
+  }).sort((x, y) => x - y);
+  return times.length ? +times[times.length >> 1].toFixed(2) : null;
+}
+
 export async function measure(video, home, transcript) {
   const dir = folder(home, video), t = transcript && json(transcript);
   const m = JSON.parse(await run(process.execPath, [join(ROOT, "measure.mjs"), video, ...(transcript ? ["--transcript", transcript] : []), "--json"]));
   const edges = [0, ...m.cuts.at, m.seconds], shots = edges.slice(1).map((b, i) => [edges[i], b]).filter(([a, b]) => b - a > 0.05);
-  const W = 48, H = 27, rate = 6;
-  const raw = spawnSync("ffmpeg", ["-v", "error", "-i", video, "-an", "-vf", `fps=${rate},scale=${W}:${H},format=gray`, "-f", "rawvideo", "pipe:1"], { maxBuffer: 2 ** 31 - 1 }).stdout;
-  const diffs = [0];
-  for (let f = 1; f < raw.length / (W * H); f++) {
-    let sum = 0;
-    for (let i = 0; i < W * H; i++) sum += Math.abs(raw[f * W * H + i] - raw[(f - 1) * W * H + i]);
-    diffs.push(sum / (W * H));
-  }
-  const facts = { video: basename(video), checked: new Date().toISOString().slice(0, 10), ...m, shots, motion: motion(shots, diffs, rate) };
+  const W = 48, H = 27, rate = 6, fps = Math.min(60, m.fps || 30), size = W * H;
+  const raw = spawnSync("ffmpeg", ["-v", "error", "-i", video, "-an", "-vf", `fps=${fps},scale=${W}:${H},format=gray`, "-f", "rawvideo", "pipe:1"], { maxBuffer: 2 ** 31 - 1 }).stdout;
+  const count = Math.floor(raw.length / size);
+  const apart = (f, g) => { let sum = 0; for (let i = 0; i < size; i++) sum += Math.abs(raw[f * size + i] - raw[g * size + i]); return sum / size; };
+  const every = Array.from({ length: count }, (_, f) => (f ? apart(f, f - 1) : 0)); // each frame against the one before
+  const at = (n) => Math.min(count - 1, Math.round((n * fps) / rate)), diffs = Array.from({ length: Math.floor((count * rate) / fps) }, (_, n) => (n ? apart(at(n), at(n - 1)) : 0));
+  const kinds = motion(shots, diffs, rate);
+  const facts = { video: basename(video), checked: new Date().toISOString().slice(0, 10), ...m, shots, motion: kinds, frames: count, settles_in: settle(shots, kinds, every, fps) };
   facts.effects = !m.sound ? { trust: "no sound" } : !t ? { trust: "no words yet, so effects cannot be told from speech" } : listen(video, { voice: t.speech ?? t.words.map((w) => [w.start, w.end]), cuts: m.cuts.at, seconds: m.seconds });
   if (t) facts.first_words_at = t.words[0]?.start;
   save(join(dir, "facts.json"), facts);
@@ -58,12 +71,13 @@ export function report(f) {
   return [
     `${clock(f.seconds)}, ${f.orientation}, ${f.tags.length}. ${f.words_per_min ? `${f.words_per_min} words a minute.` : "No words measured."}`,
     `Pace: ${c.per_minute} cuts a minute; half the shots under ${c.median_shot}s, longest ${c.longest_shot}s. Cuts a minute in tenths of the video: ${c.curve.join(" ")}`,
-    `Movement: ${count("still")} shots still, ${count("builds")} build then hold, ${count("moves")} move all through, ${count("short")} too short to say.`,
+    `Movement: ${count("still")} shots still, ${count("builds")} build then hold, ${count("moves")} move all through, ${count("short")} too short to say.${f.settles_in ? ` Movement settles in about ${f.settles_in}s.` : ""}${f.frames ? ` All ${f.frames} frames compared.` : ""}`,
+    f.beat?.cuts_on_beat !== undefined ? `Music: about ${f.beat.bpm} beats a minute if it has a steady beat. ${f.beat.cuts_on_beat}% of cuts land on it (${f.beat.by_chance}% would by chance), so it ${f.beat.cuts_on_beat >= Math.max(40, f.beat.by_chance * 2) ? "cuts to the music" : "does not clearly cut to the music"}.` : "",
     f.sound ? `Sound: ${f.sound.loudness_lufs} LUFS; background about ${f.sound.background_below_voice_db} dB under the voice.` : "Sound: none.",
     e.trust === "good"
       ? `Effects, in the ${e.gap_seconds}s between words: ${e.effects.length} (${e.a_minute} a minute): ${["click", "whoosh"].map((k) => `${e.effects.filter((x) => x[1] === k).length} ${k}`).join(", ")}. ${e.cuts_with_a_sound ? `A sound on ${e.cuts_with_a_sound}. ` : ""}First few: ${e.effects.slice(0, 12).map(([t, k]) => `${t}s ${k}`).join(", ") || "none"}. Effects under words are not counted.`
       : `Effects: cannot tell (${e.trust}). Do not describe them unless the person has listened.`,
-  ].join("\n");
+  ].filter(Boolean).join("\n");
 }
 
 export function sheet(video, home, n = 1) {
@@ -76,6 +90,17 @@ export function sheet(video, home, n = 1) {
   const picture = execFileSync("ffmpeg", ["-v", "error", ...inputs, "-filter_complex", graph, "-map", "[o]", "-frames:v", "1", "-q:v", "5", "-f", "mjpeg", "-"], { maxBuffer: 1 << 26 });
   const rows = Array.from({ length: Math.ceil(some.length / ACROSS) }, (_, r) => some.slice(r * ACROSS, (r + 1) * ACROSS).map(([a], i) => `${from + r * ACROSS + i + 1}@${clock(a)}`).join(" "));
   return { image: picture.toString("base64"), text: `Sheet ${n} of ${sheets(f)}. Shots left to right, a row a line:\n${rows.join("\n")}` };
+}
+
+// every single frame of one moment, to see how a cut, a move or an effect is really made
+export function moment(video, home, t) {
+  const file = join(folder(home, video), "facts.json"), f = json(file), fps = Math.min(60, f.fps || 30), start = Math.max(0, t - 0.2);
+  assert(t >= 0 && t < f.seconds, `the video is ${f.seconds}s long`);
+  const tile = f.orientation === "vertical" ? 100 : 200, across = f.orientation === "vertical" ? 10 : 6, frames = across * 6;
+  const picture = execFileSync("ffmpeg", ["-v", "error", "-ss", start.toFixed(3), "-i", video, "-an", "-vf", `fps=${fps},scale=${tile}:-2,setsar=1,tile=${across}x6:padding=4:color=0x444444`, "-frames:v", "1", "-q:v", "5", "-f", "mjpeg", "-"], { maxBuffer: 1 << 26 });
+  f.looked = [...new Set([...(f.looked ?? []), +t.toFixed(1)])];
+  save(file, f);
+  return { image: picture.toString("base64"), text: `Every frame from ${start.toFixed(2)}s, ${(1 / fps).toFixed(3)}s apart, ${across} a row, ${(frames / fps).toFixed(1)}s in all. Moments looked at: ${f.looked.length}.` };
 }
 
 // "1-3 8" -> [1, 2, 3, 8]
@@ -117,6 +142,13 @@ export function keep(video, home, a) {
   const f = json(join(folder(home, video), "facts.json"));
   assert(f.looks?.every(Boolean), "name every shot first, so the b-roll figures are real");
   assert(a.title && a.creator, "give the title and creator");
+  assert((f.looked?.length ?? 0) >= 3, `look at three moments frame by frame first (study with moment): ${f.looked?.length ?? 0} so far`);
+  const craft = { ...a.craft };
+  if (f.effects.trust !== "good" && !a.person_listened && f.sound) craft.sfx = `Not studied: ${f.effects.trust}`.slice(0, BRIEF);
+  for (const [k, what] of Object.entries(CRAFT)) {
+    assert(line(craft[k]), `craft.${k} is missing: ${what}. Write "none" if it has none, "not studied" if you cannot tell`);
+    assert((craft[k] = line(craft[k])).length <= BRIEF, `craft.${k} is ${craft[k].length} characters: at most ${BRIEF}`);
+  }
   assert(!a.url || /^https:\/\/\S+$/.test(a.url), "the link must start with https://");
   const why = (a.why ?? []).map((w) => [w.at, line(w.reason)]);
   for (const [t] of why) assert(t >= 0 && t < f.seconds, `${t}s is outside the video`);
@@ -125,13 +157,13 @@ export function keep(video, home, a) {
   if (a.to === "mine") {
     const file = join(home, "library", `liked-${slug(`${a.creator} ${a.title}`)}.md`);
     const text = [
-      a.liked_for ? `Liked for: ${line(a.liked_for)}.` : "", ...Object.entries(n).map(([k, v]) => `- ${k[0].toUpperCase()}${k.slice(1)}: ${line(v)}`),
+      a.liked_for ? `Liked for: ${line(a.liked_for)}.` : "", n.summary ? line(n.summary) : "", ...Object.entries(craft).map(([k, v]) => `- ${k[0].toUpperCase()}${k.slice(1)}: ${v}`),
       ...report(f).split("\n").slice(1, 2).map((l) => `- ${l}`), ...mix(f).split("\n").map((l) => `- ${l}`),
       why.length ? `- What works: ${why.map(([t, r]) => `${clock(t)} ${r}`).join("; ")}` : "",
       a.borrow?.length ? `- Borrow: ${a.borrow.map(line).join("; ")}` : "", a.avoid?.length ? `- Avoid: ${a.avoid.map(line).join("; ")}` : "",
       "Their saved rules win unless this style is asked for by name. Borrow habits, never copy the video.",
     ].filter(Boolean).join("\n");
-    assert(text.length <= 1500, `the note is ${text.length} characters: keep it under 1500`);
+    assert(text.length <= 2600, `the note is ${text.length} characters: keep it under 2600`);
     const tags = ["my own personal style liked reference", a.category, f.tags.length, f.orientation, ...Object.values(a.tags ?? {}).flat()].map(line).join(" ");
     const existed = existsSync(file);
     mkdirSync(dirname(file), { recursive: true });
@@ -145,7 +177,7 @@ export function keep(video, home, a) {
     ...old, title: old.title ?? a.title, creator: old.creator ?? a.creator, url: a.url ?? old.url ?? null, category: old.category ?? a.category,
     tags: { ...old.tags, ...a.tags, length: [f.tags.length], orientation: [f.orientation] },
     measured: { ...old.measured, seconds: f.seconds, width: f.width, height: f.height, changes_per_min: f.cuts.per_minute, words_per_min: f.words_per_min ?? old.measured?.words_per_min ?? null, loudness_lufs: f.sound?.loudness_lufs ?? null },
-    notes: { ...old.notes, ...n }, borrow: a.borrow ?? old.borrow, avoid: a.avoid ?? old.avoid,
+    notes: { ...old.notes, ...n }, craft, borrow: a.borrow ?? old.borrow, avoid: a.avoid ?? old.avoid,
     ...(why.length ? { why } : {}), ...(a.picked ? { picked: a.picked } : {}), ...(a.approved ? { approved: new Date().toISOString().slice(0, 10) } : {}),
   };
   save(file, entry);

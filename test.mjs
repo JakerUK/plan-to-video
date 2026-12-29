@@ -258,7 +258,38 @@ console.log("all good");
   const facts = { seconds: 10, shots: [[0, 4], [4, 5], [5, 6], [6, 10]], looks: ["face", "picture", "real", "face"], motion: ["still", "still", "moves", "still"] };
   assert.match(mix(facts), /B-roll: 20% of the video, 1 visits, about 2.0s each/);
   assert.match(mix({ ...facts, looks: ["face", null, null, null] }), /1 of 4 shots named/);
+  const { settle, CRAFT } = await import("./study.mjs");
+  assert.equal(settle([[0, 2]], ["builds"], [0, 0, 0, 5, 5, 5, 5, ...Array(13).fill(0)], 10), 0.4);
+  assert.equal(Object.keys(CRAFT).length, 10);
   console.log("study: ok");
+}
+
+// plan.mjs: a plan is whole, exact and inside the guardrails, and nothing is edited without a yes to that very plan
+{
+  const { approve, brief, drift, gate, isApproved, limits, problems, save } = await import("./plan.mjs");
+  for (const c of Object.keys(json("references/tags.json").category)) assert.match(brief(c), /Guardrails for/, c);
+  const beat = (start, end, x = {}) => ({ start, end, say: "Look at this", picture: "screen", show: "the Export button, cropped", text: "none", motion: "still", sound: "none", music: "none", out: "cut", why: "proves it works", ...x });
+  const plan = { category: "commentary", goal: "try it", sections: [{ name: "Hook", start: 0, end: 6, job: "show the result" }], beats: [beat(0, 3), beat(3, 6)] };
+  assert.deepEqual(problems(plan), []);
+  const wrong = (x) => problems({ ...plan, ...x }).join();
+  assert.match(wrong({ beats: [beat(0, 3), beat(4, 6)] }), /starts at 4s/);
+  assert.match(wrong({ beats: [beat(0, 3, { sound: "" }), beat(3, 6)] }), /sound is empty/);
+  assert.match(wrong({ beats: [beat(0, 3, { show: "some b-roll" }), beat(3, 6)] }), /too vague/);
+  assert.match(wrong({ beats: [beat(0, 3, { text: "one two three four five six seven" }), beat(3, 6)] }), /7 words on screen/);
+  assert.match(wrong({ beats: [beat(0, 6)] }), /hook has to land/);
+  assert.equal(limits("vlog", { limits: { hold: 30 } }).hold, 30, "their own limits win");
+  assert.match(drift({ ...plan, beats: [beat(0, 6, { picture: "graphic" })] }, { sfx: [1, 2, 3], shots: [], graphics: [] }, 6).join(), /3 sound effects.*edit has none/);
+  const dir = mkdtempSync(join(tmpdir(), "plan-"));
+  assert.throws(() => gate(dir), /Plan first/);
+  assert.match(save(dir, { ...plan, title: "<b>" }), /Wait for a yes/);
+  assert(readFileSync(join(dir, "storyboard.html"), "utf8").includes("&lt;b&gt;"));
+  assert.throws(() => gate(dir), /not approved/);
+  approve(dir);
+  gate(dir);
+  save(dir, { ...plan, goal: "something else" });
+  assert(!isApproved(dir), "a changed plan needs a new yes");
+  rmSync(dir, { recursive: true, force: true });
+  console.log("plan: ok");
 }
 
 // feedback.mjs: a clipped word is caught, and a fixed name is remembered

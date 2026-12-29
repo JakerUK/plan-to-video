@@ -41,6 +41,12 @@ const ok = async (...a) => { const r = await call(...a); assert(!r.error, r.text
 try {
   assert.match((await ok("project")).text, /next stage/);
   assert.match((await ok("cut", { video: "take.mp4" })).text, /said again at 3/);
+  const beat = (start, end, picture, show, x) => ({ start, end, picture, show, say: "none", text: "none", motion: "still", sound: "none", music: "a quiet tone", out: "cut", why: "covers this part of the test", ...x });
+  assert.match((await call("edit", { ums: true })).text, /Plan first/);
+  await ok("plan", { category: "tutorial", title: "Smoke test", goal: "show that every part works", sections: [{ name: "Test", start: 0, end: 7.5, job: "try each kind of picture" }], beats: [
+    beat(0, 2.5, "screen", "the test pattern in a window"), beat(2.5, 5.5, "graphic", "5000 counting up", { text: "words a week", motion: "the number counts up", sound: "pop on five" }), beat(5.5, 7.5, "face", "the speaker", { text: "Hello" })] });
+  assert.match((await call("edit", { ums: true })).text, /not approved/);
+  await ok("plan", { approve: true });
   assert.match((await call("edit", { graphics: [{ kind: "count", value: 5, start: "6 six thousand", end: "7" }] })).text, /not in the transcript/);
   await ok("edit", {
     drop: [{ words: "This is the first try at it.", near: 0.5 }],

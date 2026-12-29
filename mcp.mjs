@@ -11,11 +11,13 @@ import { createInterface } from "node:readline";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { check, note, rename, score } from "./feedback.mjs";
 import { grade as look, sound, tune } from "./draft.mjs";
+import { probe } from "./cut.mjs";
 import { frames } from "./frames.mjs";
 import { KINDS, valid } from "./graphics.mjs";
 import { USE, find as tracks } from "./sound.mjs";
 import { search } from "./library.mjs";
-import { LOOKS, folder as studied, keep, measure, name as nameShots, report, sheet } from "./study.mjs";
+import { CRAFT, LOOKS, folder as studied, keep, measure, moment, name as nameShots, report, sheet } from "./study.mjs";
+import { FIELDS, approve, brief, drift, gate, isApproved, outline, save as savePlan } from "./plan.mjs";
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 export const HOME = process.env.PLAN_TO_VIDEO_HOME || join(homedir(), ".plan-to-video");
@@ -25,7 +27,7 @@ const read = (f) => readFileSync(f, "utf8");
 const json = (f) => JSON.parse(read(f));
 const write = (f, text) => (mkdirSync(dirname(f), { recursive: true }), writeFileSync(f, text));
 
-const STAGES = [["idea", "brief.md"], ["script", "script.md"], ["storyboard", "storyboard.md"], ["shots", "shots.md"], ["cut", "transcript.cuts.json"], ["finish", "final.mp4"], ["tweak", null]];
+const STAGES = [["idea", "brief.md"], ["script", "script.md"], ["storyboard", "plan.json"], ["shots", "shots.md"], ["cut", "transcript.cuts.json"], ["finish", "final.mp4"], ["tweak", null]];
 const CATEGORIES = Object.keys(json(join(ROOT, "references", "tags.json")).category);
 const TOPICS = ["graphics", "study"]; // guides that belong to no single stage
 
@@ -179,7 +181,9 @@ export const TOOLS = {
     const dir = resolve(folder);
     mkdirSync(dir, { recursive: true });
     home();
-    const next = STAGES.find(([, f]) => !f || !existsSync(join(dir, f)))[0];
+    // a plan without their yes is not finished; a video drafted before plans existed carries on
+    const done = (f) => (f === "plan.json" ? isApproved(dir) || (!existsSync(join(dir, f)) && existsSync(join(dir, "draft.mp4"))) : existsSync(join(dir, f)));
+    const next = STAGES.find(([, f]) => !f || !done(f))[0];
     const have = readdirSync(dir).filter((f) => !f.startsWith("."));
     const cuts = join(dir, "transcript.cuts.json"), draft = join(dir, "draft.mp4");
     const old = existsSync(cuts) && existsSync(draft) && statSync(cuts).mtimeMs > statSync(draft).mtimeMs;
@@ -206,6 +210,16 @@ export const TOOLS = {
     const music = /\b(music|song|track|tune)\b/i.test(query) ? tracks(query, json(join(ROOT, "references", "sound.json")).music).filter((m) => m.use !== "ask").slice(0, 3).map((m) => `- ${m.title}, ${m.artist}: ${USE[m.use]} (${m.licence}). ${m.note} ${m.url}${m.credit ? `\n  Credit: ${m.credit}` : ""}`) : [];
     return [...notes, ...(music.length ? [`## Music that fits (they download it)\n${music.join("\n")}`] : [])].join("\n\n") || "nothing found; try other words";
   }),
+  plan: tool("The whole video on paper before any edit. With only category: its guardrails and what a beat needs. With beats: checks it and draws storyboard.html. With approve, only after they said yes: unlocks edit. With read: what is saved.",
+    { ...folder, category: { ...S, enum: CATEGORIES }, title: S, goal: { ...S, description: "what the viewer should think or do at the end" }, reference: { ...S, description: "the style it follows" }, shape: { ...S, enum: ["wide", "tall"] },
+      sections: many({ name: S, start: N, end: N, job: S }, ["name", "start", "end", "job"], "the big parts first, in finished-video seconds"),
+      beats: many({ start: N, end: N, ...Object.fromEntries(Object.entries(FIELDS).map(([k, description]) => [k, { ...S, description }])) }, ["start", "end", ...Object.keys(FIELDS)], "every second covered, no gaps"),
+      approve: { type: "boolean" }, read: { type: "boolean" } }, ["folder"], ({ folder, approve: yes, read: show, ...p }) => {
+      const dir = need(folder), style = json(join(home(), "style.json"));
+      if (yes) return approve(dir);
+      if (show) return `${outline(json(join(dir, "plan.json")))}\n${isApproved(dir) ? "Approved" : "Not approved"}\n${read(join(dir, "plan.json")).slice(0, 20000)}`;
+      return p.beats ? savePlan(dir, p, style) : brief(p.category, style);
+    }),
   learn: tool("Keep a lesson. Private to this person unless shared is true and they have said it may go into the open source library. No names, brands or footage in shared notes.",
     { title: S, tags: S, text: { ...S, description: "the technique, when to use it and when not to" }, types: { ...S, description: "kinds of video" }, source: { ...S, description: "link to where it was seen" }, shared: { type: "boolean" } }, ["title", "text"], ({ title, tags = "", types = "", source = "", text, shared }) => {
       const name = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
@@ -217,26 +231,31 @@ export const TOOLS = {
       return `saved ${file}`;
     }),
   study: tool("Study a finished video file to learn its style: pace, movement, sound effects, b-roll. Read guide \"study\" first. Call with video to measure it, with sheet to see its shots, with looks to name them.",
-    { video: { ...S, description: "full path of a video file they have" }, speech: { type: "boolean", description: "false if nobody talks in it" }, sheet: { type: "integer" }, looks: { type: "object", description: `shot numbers for each look, like {"face": "1-3 8"}. ${Object.entries(LOOKS).map(([k, v]) => `${k}: ${v}`).join("; ")}`, properties: Object.fromEntries(Object.keys(LOOKS).map((k) => [k, S])) } }, ["video"], ({ video, speech = true, sheet: n, looks }) => {
+    { video: { ...S, description: "full path of a video file they have" }, speech: { type: "boolean", description: "false if nobody talks in it" }, sheet: { type: "integer" }, moment: { ...N, description: "seconds: see every single frame there" }, looks: { type: "object", description: `shot numbers for each look, like {"face": "1-3 8"}. ${Object.entries(LOOKS).map(([k, v]) => `${k}: ${v}`).join("; ")}`, properties: Object.fromEntries(Object.keys(LOOKS).map((k) => [k, S])) } }, ["video"], ({ video, speech = true, sheet: n, moment: t, looks }) => {
       assert(isAbsolute(video) && existsSync(video), `no such video: ${video}`);
       if (looks) return nameShots(video, home(), looks);
       if (n) return sheet(video, home(), n);
+      if (t !== undefined) return moment(video, home(), t);
       return patient(`${video}|study`, "listening and measuring", async () => {
         const dir = studied(home(), video), facts = join(dir, "facts.json"), words = join(dir, "words.json");
         if (existsSync(facts)) return `${report(json(facts))}\nAlready measured. Next: sheet 1.`;
         mkdirSync(dir, { recursive: true });
         let quiet = "";
         if (speech && !existsSync(words)) await run(python(), [join(ROOT, "transcribe.py"), video, words], dir).catch((e) => { if (!/no speech found/.test(e.message)) throw e; quiet = "No speech found. "; });
-        return `${quiet}${report(await measure(video, home(), existsSync(words) ? words : undefined))}\nNext: sheet 1.`;
+        const found = await measure(video, home(), existsSync(words) ? words : undefined);
+        // the beat needs librosa; without it the study still stands
+        if (found.sound) await run(python(), [join(ROOT, "beats.py"), video, found.cuts.at.join(",")], dir).then((out) => write(facts, JSON.stringify(Object.assign(found, { beat: JSON.parse(out.split("\n").at(-1)) }), null, 2)), () => (quiet += "No beat reading: librosa is not installed. "));
+        return `${quiet}${report(found)}\nNext: sheet 1.`;
       });
     }),
   keep_style: tool("Keep a studied video as a style. mine: private, on their computer, for videos they like. shared: the open library, only for proven videos, and only if they agreed.",
     { video: S, to: { ...S, enum: ["mine", "shared"] }, title: S, creator: S, url: S, category: { ...S, enum: CATEGORIES }, liked_for: { ...S, description: "mine: what they said they like" },
       tags: { type: "object", description: "words from references/tags.json by group: pace, purpose, topic, feel, colour, camera, graphics, transitions, sound, hook, structure" },
+      craft: { type: "object", description: `one line each, at most 110 characters, "none" or "not studied" where true. ${Object.entries(CRAFT).map(([k, v]) => `${k}: ${v}`).join("; ")}`, properties: Object.fromEntries(Object.keys(CRAFT).map((k) => [k, S])), required: Object.keys(CRAFT) },
       notes: { type: "object", description: "summary, hook, pacing, visuals, text, sound, script: your own words, only what you saw or measured" },
       borrow: { type: "array", items: S }, avoid: { type: "array", items: S }, why: many({ at: N, reason: S }, ["at", "reason"], "moments that work, in seconds, and why"),
       person_listened: { type: "boolean", description: "true only if they told you what they hear" }, picked: { ...S, description: "link to an editing award or a respected editor's praise" }, approved: { type: "boolean", description: "true only when they said yes to this very video" } },
-    ["video", "to", "title", "creator", "category"], (a) => keep(a.video, home(), a)),
+    ["video", "to", "title", "creator", "category", "craft"], (a) => keep(a.video, home(), a)),
   file: tool("Read or write a stage file (.md, .json, .txt) in the video folder.", { ...folder, name: S, content: { ...S, description: "leave out to read" }, from: { type: "integer", description: "carry on reading from this character" } }, ["folder", "name"], ({ folder, name, content, from = 0 }) => {
     const file = inside(need(folder), name);
     if (content === undefined) {
@@ -244,6 +263,7 @@ export const TOOLS = {
       return from + part.length < all.length ? `${part}\n[cut short: read on with from ${from + part.length}]` : part;
     }
     busy(need(folder));
+    assert(name !== "plan.json", "save the plan with the plan tool, so it is checked");
     write(file, content);
     return `saved ${file}`;
   }),
@@ -288,12 +308,14 @@ export const TOOLS = {
       shape: { ...S, enum: ["wide", "tall"], description: "tall is for Shorts, Reels and TikTok" }, face: { ...N, description: "tall only: where the face is, 0 left to 1 right" },
       fix: many({ from: S, to: S }, ["from", "to"], "misheard words"),
       undo: { type: "boolean", description: "go back one edit" },
-    }, ["folder"], (a) => (busy(need(a.folder)), edit(need(a.folder), a))),
+    }, ["folder"], (a) => (busy(need(a.folder)), a.undo || gate(need(a.folder)), edit(need(a.folder), a))),
   render: tool("Render with captions: a fast 480p draft.mp4, or final.mp4 at full size. Only changed parts are redone. Also checks the result.", { ...folder, full: { type: "boolean" } }, ["folder"], ({ folder, full }) => {
     const dir = need(folder);
+    gate(dir);
     return patient(`${dir}|render|${!!full}`, full ? "rendering final.mp4" : "rendering draft.mp4", async () => {
       const done = await node("draft.mjs", ["transcript.cuts.json", ...(full ? ["--full"] : [])], dir);
       const found = check(dir, join(dir, full ? "final.mp4" : "draft.mp4"), full);
+      if (existsSync(join(dir, "plan.json"))) found.push(...drift(json(join(dir, "plan.json")), json(join(dir, "transcript.cuts.json")), probe(join(dir, full ? "final.mp4" : "draft.mp4")).duration, json(join(home(), "style.json"))));
       if (full) score(HOME, used, !found.length);
       return `${done}\n${found.length ? `Checks found:\n${found.slice(0, 12).join("\n")}\nFix what you can with edit.` : "Checks passed: cuts, captions, reading time, lengths, black frames, loudness. Lip sync and taste still need their eyes."}`;
     });
