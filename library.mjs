@@ -28,14 +28,15 @@ function notes(root, home) {
 
 // A style from references/library counts as proven only with all four. Views alone prove nothing.
 //   reach 3x its channel's usual, or `picked` (a link to an editing award or a respected editor's praise)
-//   pace measured and sound listened to; `why`, two or more [seconds, reason]; `approved`, the date a person said yes
+//   pace measured and sound listened to; `why`, two or more [seconds, reason]; `approved`, the date a person
+//   said yes, or `trusted`, the date fill.mjs double checked it against the taste a person taught it
 export function lacking(e) {
   const out = [];
   if (!(e.reach?.views >= 3 * e.reach?.usual) && !e.picked) out.push("outside proof");
   if (e.measured?.changes_per_min == null) out.push("pace not measured");
   if (!e.notes?.sound || /^not studied/i.test(e.notes.sound) || e.tags?.sound?.includes("not-studied")) out.push("sound not studied");
   if (!(e.why?.length >= 2)) out.push("no timed reasons");
-  if (!e.approved) out.push("nobody has approved it");
+  if (!e.approved && !e.trusted) out.push("nobody has approved it");
   return out;
 }
 

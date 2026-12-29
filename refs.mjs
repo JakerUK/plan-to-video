@@ -91,6 +91,7 @@ function check(entries) {
     if (e.why && !e.why.every(([t, r]) => t >= 0 && t < e.measured.seconds && r?.length >= 10 && r.length <= 160)) bad("why must be [seconds, reason] inside the video");
     if (e.picked && !/^https:\/\/\S+$/.test(e.picked)) bad("picked must be a link to the award or praise");
     if (e.approved && !/^\d{4}-\d{2}-\d{2}$/.test(e.approved)) bad("approved must be a date");
+    if (e.trusted && !(/^\d{4}-\d{2}-\d{2}$/.test(e.trusted) && e.studied?.by && e.studied?.checked_by)) bad("trusted needs a date, and who studied and who checked");
     if (e.craft && !Object.keys(CRAFT).every((k) => typeof e.craft[k] === "string" && e.craft[k] && e.craft[k].length <= 110)) bad(`craft needs one short line for each of ${Object.keys(CRAFT).join(", ")}`);
     for (const k of ["borrow", "avoid"]) if (!Array.isArray(e[k]) || !e[k].length) bad(`"${k}" needs at least one point`);
     if (/TODO/.test(JSON.stringify(e))) bad("still has TODO in it");

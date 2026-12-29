@@ -8,20 +8,24 @@ node refs.mjs search "app launch" --category product-demo
 node refs.mjs tags
 ```
 
-Every entry sits in a folder named after its category and has tags in every group, in the same order: length, orientation, pace, purpose, topic, feel, colour, camera, graphics, transitions, sound, hook, structure. It also has measurements, notes, and what to borrow and avoid.
+Sorted by form (short is three minutes or less), then category (the folder), then `style` (`styles.json`: a style is named once three videos share it). Tags are the elements inside a video. Every entry has tags in every group, in the same order: length, orientation, voice, pace, purpose, topic, feel, colour, camera, graphics, transitions, sound, hook, structure. It also has measurements, notes, and what to borrow and avoid.
 
 Search understands everyday words: "educational" finds `learning`, and "zoom" finds `push-in`. Those links live in `tags.json`.
 
 ## Proven or not
 
-Views show reach, not craft. The MCP search marks a style as not proven until it has all four, checked by `lacking` in `library.mjs`:
+Views show reach, not craft. The MCP search marks a video as not proven until it has all four, checked by `lacking` in `library.mjs`:
 
 1. **Outside proof:** `reach` of 3 times its channel's usual, or `picked`, a link to an editing award or a respected editor's praise. Ignore views that were probably paid for.
 2. **Studied:** pace measured and sound listened to.
 3. **Reasons with times:** `why`, two or more `[seconds, "what works here"]`. `replayed` holds YouTube's most replayed moments: a place to look, not proof. Sponsors and jokes spike too, and Shorts do not show it.
-4. **A person's yes:** `approved`, the date.
+4. **A yes:** `approved`, the date a person said yes, or `trusted`, the date `fill.mjs` checked it alone.
 
 Judge short and long videos separately.
+
+## It fills itself
+
+`fill.mjs` runs each night on GitHub (`.github/workflows/fill.yml`) with a Gemini key. It reads award lists, and Gemini watches the public YouTube link: nothing is downloaded. One model takes notes, a different one goes to each timed claim, and claims it cannot see are dropped. Fewer than three left, or no agreement about the sound, and the video stays out. A person answers yes or no to the first batch; after that it goes on alone. Cuts a minute are read from up to three one-minute stretches, so treat them as rough. `queue.json` is what is waiting, and why something was left out.
 
 ## Measuring a video
 

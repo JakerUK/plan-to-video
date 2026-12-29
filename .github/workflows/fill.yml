@@ -1,5 +1,8 @@
 name: fill library
 on:
+  schedule:
+    - cron: "17 2 * * *"
+  workflow_dispatch:
   push:
     branches: ["claude/project-thread-wz8ui8"]
     paths: [".github/workflows/fill.yml"]
@@ -9,7 +12,7 @@ concurrency: fill
 jobs:
   fill:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 170
     env:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
     steps:
@@ -18,8 +21,12 @@ jobs:
         with:
           node-version: 22
       - run: |
-          node fill.mjs trial
-      - run: |
+          node fill.mjs try wajoP_5Cpw8 ykaj0pS4A1A gq01C2kjMiM 
+      - if: always()
+        run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add references && git commit -m "Add to the library" && git push || true
+          git add references
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Add to the library"
+          git pull --rebase && git push
