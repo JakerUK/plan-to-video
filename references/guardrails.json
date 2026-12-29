@@ -1,0 +1,147 @@
+{
+ "about": "Limits code checks on every plan and render. They are starting points, not laws: a person's own `limits` and `rules` in style.json win. pace: cuts a minute, [low, high]. hold: longest seconds one picture may stay (someone to camera may stay twice as long). sfx: most effects a minute. untested: no studied video in that category yet, so be ready to change it.",
+ "all": {
+  "text_words": 6,
+  "graphic": [
+   1.5,
+   10
+  ],
+  "hook_by": 5,
+  "voice_lufs": -14,
+  "music_below_voice": 16,
+  "do": [
+   "One thing to look at at a time",
+   "Every cut, sound and movement has a reason you can say",
+   "Show the real thing before a drawing of it",
+   "The point is clear with the sound off, and with the picture off",
+   "Words stay up long enough to read twice"
+  ],
+  "never": [
+   "Decoration: movement, icons or effects that point at nothing",
+   "The sentence being spoken, written out on screen",
+   "Two effects on one moment, or an effect on every cut",
+   "Made up numbers, quotes, logos or reviews",
+   "Keys, emails, faces or messages that are private",
+   "Footage, music or fonts without the right to use them",
+   "A copy of the reference: borrow habits, not shots"
+  ]
+ },
+ "styles": {
+  "tutorial": {
+   "pace": [
+    2,
+    16
+   ],
+   "hold": 15,
+   "sfx": 4,
+   "do": [
+    "Show the finished result first",
+    "One step, one picture, in the order they will do it",
+    "Point at the click before it happens",
+    "Cut on the end of a thought"
+   ],
+   "never": [
+    "Skipping a screen they will see",
+    "Music that fights the instructions",
+    "A step shown faster than it can be followed",
+    "Zooming on every line",
+    "Labels beside the speaker's head"
+   ]
+  },
+  "commentary": {
+   "pace": [
+    6,
+    28
+   ],
+   "hold": 7,
+   "sfx": 10,
+   "do": [
+    "Bursts of quick cuts, then a hold while it gets hard",
+    "Show the comment, headline or app being talked about, cropped to the words that matter",
+    "Bring one object or joke back through the video"
+   ],
+   "never": [
+    "The same speed all the way through",
+    "A clip held after its point is made",
+    "Someone else's footage longer than the point needs"
+   ]
+  },
+  "documentary": {
+   "pace": [
+    4,
+    22
+   ],
+   "hold": 12,
+   "sfx": 4,
+   "do": [
+    "Open on a question or the climax",
+    "Prove a claim with the real document or place, with its source",
+    "Let silence do some of the work"
+   ],
+   "never": [
+    "Drama the sources do not support",
+    "Effects over real suffering",
+    "An unsourced figure on screen",
+    "Stock clips that only match a keyword"
+   ]
+  },
+  "animation": {
+   "pace": [
+    4,
+    40
+   ],
+   "hold": 6,
+   "sfx": 14,
+   "do": [
+    "Design the last held frame first",
+    "Overlap the moves: several things still moving half way through",
+    "Arrive fast, settle softly, then hold still for about half a second",
+    "Sound lands on the exact frame of the contact",
+    "One look for every picture, as if one person drew them"
+   ],
+   "never": [
+    "Everything starting or stopping together",
+    "Fades one after another where a shape could change",
+    "Words that bounce or stretch",
+    "More than two fonts or one accent colour"
+   ],
+   "untested": true
+  },
+  "podcast": {
+   "pace": [
+    2,
+    14
+   ],
+   "hold": 20,
+   "sfx": 2,
+   "do": [
+    "Show whoever is speaking, and now and then whoever is listening",
+    "Start a clip on its strongest sentence, and keep its meaning"
+   ],
+   "never": [
+    "Cutting an answer so it means something else",
+    "Effects under someone's story"
+   ],
+   "untested": true
+  },
+  "product-demo": {
+   "pace": [
+    10,
+    35
+   ],
+   "hold": 6,
+   "sfx": 10,
+   "do": [
+    "The product at work within five seconds",
+    "Crop to the part being used",
+    "Let one shape become the next scene",
+    "Hold the name and address three seconds at the end"
+   ],
+   "never": [
+    "Whole dashboards nobody can read",
+    "More than three features",
+    "Claims with nothing shown to prove them"
+   ]
+  }
+ }
+}

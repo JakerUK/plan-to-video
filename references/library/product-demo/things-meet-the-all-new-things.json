@@ -1,0 +1,131 @@
+{
+  "title": "Meet the all-new Things",
+  "creator": "Things",
+  "url": "https://www.youtube.com/watch?v=2R6o5t0VK_A",
+  "category": "product-demo",
+  "style": "real-screen-tour",
+  "tags": {
+    "length": [
+      "short-form"
+    ],
+    "orientation": [
+      "horizontal"
+    ],
+    "voice": [
+      "not-studied"
+    ],
+    "pace": [
+      "steady"
+    ],
+    "purpose": [
+      "announcing"
+    ],
+    "topic": [
+      "mobile-app",
+      "productivity"
+    ],
+    "feel": [
+      "clean",
+      "premium",
+      "calm"
+    ],
+    "colour": [
+      "light",
+      "one-accent",
+      "cool-tones"
+    ],
+    "camera": [
+      "3d-move",
+      "push-in"
+    ],
+    "graphics": [
+      "device-mockup",
+      "kinetic-type"
+    ],
+    "transitions": [
+      "hard-cut",
+      "slide"
+    ],
+    "sound": [
+      "not-studied"
+    ],
+    "hook": [
+      "reveal"
+    ],
+    "structure": [
+      "feature-tour"
+    ]
+  },
+  "measured": {
+    "seconds": 70.9,
+    "width": 1920,
+    "height": 1080,
+    "changes_per_min": null,
+    "words_per_min": null,
+    "loudness_lufs": null,
+    "palette": []
+  },
+  "shape": [
+    [
+      0,
+      "hook",
+      "a tilted close-up, then the name on black"
+    ],
+    [
+      8,
+      "step",
+      "the phone rises and scrolls"
+    ],
+    [
+      20,
+      "step",
+      "all-new design"
+    ],
+    [
+      35,
+      "step",
+      "all-new feel: taps, drags, a bouncing button"
+    ],
+    [
+      54,
+      "step",
+      "all-new power: seven features, one card each"
+    ],
+    [
+      84,
+      "payoff",
+      "the three promises stacked together"
+    ],
+    [
+      89,
+      "close",
+      "name, devices, address, held eight seconds"
+    ]
+  ],
+  "notes": {
+    "summary": "A rebuilt app shown in three chapters named by one repeated phrase: design, feel, power.",
+    "hook": "Less than two seconds of real interface, then three black cards spell out the name.",
+    "pacing": "Chapters run about ten seconds. The third switches to one-second cards, so many features pass without a tour.",
+    "visuals": "White devices on pale grey, seen at an angle and cropped by the frame. The interface is always larger than the device.",
+    "text": "The phrase stays and one word changes. The word hints at its meaning: 'feel' arrives on a button-like box.",
+    "sound": "Not studied: no captions or credits to go by.",
+    "script": "Three chapters, each slower on beauty and faster on detail, then all three lines on one screen."
+  },
+  "borrow": [
+    "One repeated phrase with one word changing",
+    "Animate a word the way it behaves in the product",
+    "Put the long feature list in one-second cards near the end",
+    "Recap the chapters on a single screen"
+  ],
+  "avoid": [
+    "Cards that name a feature you never show"
+  ],
+  "replayed": {
+    "at": [
+      7,
+      52,
+      56
+    ],
+    "checked": "2026-12-29"
+  }
+}

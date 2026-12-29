@@ -7,6 +7,7 @@ This project turns a plan into a finished video. It works with any AI agent that
 ## Pick the guide that fits
 | The user wants | Read |
 |---|---|
+| A YouTube talking video, one stage per chat | the `plan-to-video` MCP server (`mcp.mjs`, `stages/README.md`) |
 | A video made or changed | `.claude/skills/make-video/SKILL.md` |
 | A script, a structure, or to know why a video drags | `.claude/skills/write-script/SKILL.md` |
 | A look, or "make it like this" | `.claude/skills/make-style/SKILL.md` |
@@ -15,7 +16,8 @@ This project turns a plan into a finished video. It works with any AI agent that
 Read only what the task needs. Those guides point to the rest.
 
 ## Always
-- Start from references: `node refs.mjs brief "..."`. Never design from nothing.
+- Start from the recipe for this kind of video: `node recipes.mjs "the user's sentence"`.
+- Then references: `node refs.mjs brief "..."`. Never design from nothing.
 - Plan script, picture, edit and music as one story: `docs/STORY.md`.
 - Pass `node review.mjs plan.json`, then judge real frames with `docs/QUALITY.md`.
 - Show the user the plan and wait for their OK before a full render.

@@ -13,6 +13,15 @@ Take one frame per idea and answer honestly. One "no" means it is not finished.
 6. **Variety:** put the frames side by side. Do they look like one film, but not one template?
 7. **Neighbour test:** would this frame look out of place inside the references it came from?
 
+## Product demos
+Taken from a demo its owner loved, and a second one they called worse.
+- **Have an idea, not a topic.** Write three one-line ideas and pick the one a viewer would retell. "Nobody has shown this feature yet" is not an idea.
+- **Hook with a twist.** The words turn into something unexpected and give a reason to care: "Stop typing" is typed over as "Stop paying". Stating a feature is not a hook.
+- **One object carries the film.** The app's own popup, button or cursor turns into the logo, the window and the chart. Each scene grows out of it and folds back in. Fades are for small text only.
+- **Show it working.** One control used several times, slow then fast, landing on the beat, beats a wall of examples.
+- **Prove one thing with a picture** the viewer can check at a glance, with its source.
+- **Never excuse dead time.** `node measure.mjs film.mp4` says how much of it is frozen: the loved film 43%, the worse one 50%. Under 45% is the aim, but it only counts stillness: judge the movement too.
+
 ## What makes a video feel cheap
 - Generic lines that could be about anything. Use the speaker's own example or number.
 - Every idea shown as three cards with icons. Ask what the idea looks like in real life first.

@@ -1,0 +1,129 @@
+{
+  "title": "tldraw computer teaser",
+  "creator": "tldraw",
+  "url": "https://www.youtube.com/watch?v=u1016UnJIgA",
+  "category": "product-demo",
+  "style": "real-screen-tour",
+  "tags": {
+    "length": [
+      "short-form"
+    ],
+    "orientation": [
+      "horizontal"
+    ],
+    "voice": [
+      "not-studied"
+    ],
+    "pace": [
+      "steady"
+    ],
+    "purpose": [
+      "announcing"
+    ],
+    "topic": [
+      "ai",
+      "developer-tools",
+      "design"
+    ],
+    "feel": [
+      "playful",
+      "clean",
+      "raw"
+    ],
+    "colour": [
+      "light",
+      "one-accent"
+    ],
+    "camera": [
+      "static",
+      "push-in"
+    ],
+    "graphics": [
+      "whiteboard",
+      "diagram",
+      "screen-recording"
+    ],
+    "transitions": [
+      "hard-cut",
+      "zoom-through"
+    ],
+    "sound": [
+      "not-studied"
+    ],
+    "hook": [
+      "result-first"
+    ],
+    "structure": [
+      "single-idea"
+    ]
+  },
+  "measured": {
+    "seconds": 34,
+    "width": 2056,
+    "height": 1156,
+    "changes_per_min": null,
+    "words_per_min": null,
+    "loudness_lufs": null,
+    "palette": []
+  },
+  "reach": {
+    "views": 30043,
+    "usual": 1450,
+    "checked": "2026-12-26"
+  },
+  "shape": [
+    [
+      0,
+      "hook",
+      "a smile is drawn on a pink butterfly"
+    ],
+    [
+      11,
+      "context",
+      "the maker's logo"
+    ],
+    [
+      17,
+      "step",
+      "a box: write me a story; an arrow out"
+    ],
+    [
+      33,
+      "promise",
+      "a second word is scribbled under the logo"
+    ],
+    [
+      51,
+      "step",
+      "press play and the boxes start to fill"
+    ],
+    [
+      62,
+      "payoff",
+      "story, picture and more, all at once"
+    ],
+    [
+      68,
+      "close",
+      "partner, waiting list, address"
+    ]
+  ],
+  "notes": {
+    "summary": "Hand-drawn teaser made inside the product: the logo, the demo and the titles share one canvas.",
+    "hook": "A doodle being finished. It is cute, it moves, and it is the input for everything that follows.",
+    "pacing": "Short: three seconds of drawing, then a card, then three seconds of building. After play is pressed the view pulls back quickly.",
+    "visuals": "White canvas, black handwriting, one pink drawing and one red scribble. The cursor is always visible.",
+    "text": "Titles are drawn or highlighted live with the product's own pen.",
+    "sound": "Not studied: no captions or credits to go by.",
+    "script": "Set up a small machine, interrupt it with the name, then press play. The description says the footage was shortened."
+  },
+  "borrow": [
+    "Make the titles with the product itself",
+    "Cut to the name just before the result",
+    "Pull back once at the payoff to show the scale",
+    "Say openly that waiting time was cut"
+  ],
+  "avoid": [
+    "Showing generated text too small to judge"
+  ]
+}

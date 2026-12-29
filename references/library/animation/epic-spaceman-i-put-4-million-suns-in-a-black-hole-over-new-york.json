@@ -1,0 +1,145 @@
+{
+ "title": "I put 4 Million Suns in a Black Hole over New York",
+ "creator": "Epic Spaceman",
+ "url": "https://www.youtube.com/watch?v=pDUUT2Y_9qk",
+ "category": "animation",
+ "tags": {
+  "length": [
+   "long-form"
+  ],
+  "orientation": [
+   "horizontal"
+  ],
+  "voice": [
+   "on-camera",
+   "voice-only"
+  ],
+  "pace": [
+   "steady"
+  ],
+  "purpose": [
+   "learning",
+   "informing",
+   "entertaining"
+  ],
+  "topic": [
+   "science",
+   "tech"
+  ],
+  "feel": [
+   "cinematic",
+   "techy",
+   "bold"
+  ],
+  "colour": [
+   "warm-tones",
+   "dark",
+   "colourful"
+  ],
+  "camera": [
+   "3d-move",
+   "push-in"
+  ],
+  "graphics": [
+   "3d-objects",
+   "diagram"
+  ],
+  "transitions": [
+   "hard-cut",
+   "zoom-through",
+   "fade"
+  ],
+  "sound": [
+   "quiet-music",
+   "many-effects",
+   "driving-music"
+  ],
+  "hook": [
+   "claim",
+   "reveal"
+  ],
+  "structure": [
+   "comparison",
+   "step-by-step",
+   "story"
+  ]
+ },
+ "measured": {
+  "width": null,
+  "height": null,
+  "words_per_min": null,
+  "loudness_lufs": null,
+  "palette": [],
+  "seconds": 842,
+  "changes_per_min": 3.7
+ },
+ "notes": {
+  "summary": "An animated astronaut presenter explains the mind-bending scale of black holes by physically projecting them against New York City.",
+  "hook": "The video opens on an alien cliff face before diving into a handheld portal to reveal an unconventional way to understand cosmic scale.",
+  "pacing": "The pacing remains steady and meditative, using deliberate pauses and cinematic visual reveals to let monumental proportions sink in.",
+  "visuals": "Richly rendered 3D CGI sets blend photorealistic cityscapes with surreal sci-fi lighting, glowing orbit lines, and physical props.",
+  "text": "Clean sans-serif labels and dimension callouts hover neatly in 3D space adjacent to objects, providing scale context without clutter.",
+  "sound": "Atmospheric synth soundscapes and subtle cosmic drones accompany detailed sci-fi swooshes, rumbles, and delicate mechanical effects.",
+  "script": "The narration is clear, inquisitive, and conversational, translating complex astrophysical concepts into relatable everyday analogies."
+ },
+ "craft": {
+  "hook": "A cinematic shot of an astronaut conjuring a celestial portal sets a mysterious visual premise.",
+  "pacing": "Deliberate and narrative-driven, picking up momentum during visual scale reveals.",
+  "cuts": "Fluid match cuts and camera zooms between vast cosmic scales and miniature macro models.",
+  "sfx": "Heavy sub-bass rumbles for gravitational events, paired with subtle clicks for graphics.",
+  "music": "Warm ambient synthesizer score that builds into orchestral drama during major reveals.",
+  "animation": "Photorealistic physics-driven CGI with fluid gravitational lensing and orbit simulations.",
+  "text": "Minimalistic 3D tracked labels with thin tracking lines pointing directly to objects.",
+  "broll": "Detailed simulated flyovers of Manhattan overlaid with planetary orbit rings.",
+  "colour": "Warm sunset ambers and deep space blacks contrasted with neon cyan orbital rings.",
+  "camera": "Dynamic virtual drone cameras that swoop from low angles to sweeping aerial panoramas."
+ },
+ "borrow": [
+  "Grounding unfathomable cosmological scales against familiar landmarks like cities and everyday objects.",
+  "Using an animated avatar host to deliver a friendly, human perspective inside complex CGI simulations.",
+  "Employing 3D grid lines and spatial tracking labels directly within the rendered physical environment."
+ ],
+ "avoid": [
+  "Overcrowding the screen with technical equations when a simple visual comparison tells the story better."
+ ],
+ "effects": [
+  {
+   "at": 140,
+   "looks": "Camera racks focus onto a metallic ballpoint pen where floating microscopic text labels pinpoint a tiny black hole dot.",
+   "build": "Model pen tip in 3D space, composite sub-millimeter particle with depth of field blur, track floating text labels with leader lines.",
+   "sound": "Soft metallic ting followed by a light airy whoosh."
+  },
+  {
+   "at": 448,
+   "looks": "A white grid floor bends and funnels downwards into a pitch-black sphere, pulling and stretching the astronaut character.",
+   "build": "Animate a subdivision surface mesh with a negative vertex displacement modifier pulling toward the black hole center.",
+   "sound": "Low-frequency rubbery warping drone with sub-bass rumble."
+  }
+ ],
+ "why": [
+  [
+   23,
+   "Flying through a 3D portal seamlessly transitions the narrative from an alien landscape to Manhattan."
+  ],
+  [
+   140,
+   "Macro close-up on a ballpoint pen tip provides an instant, startling tactile anchor for stellar black hole scale."
+  ],
+  [
+   218,
+   "A rapid time-lapse explosion of a supernova above the city skyline visualizes stellar collapse dramatically."
+  ],
+  [
+   448,
+   "Visualizing spaghettification with warping perspective grid lines communicates extreme relativity intuitively."
+  ]
+ ],
+ "picked": "https://winners.webbyawards.com/2025/creators/creator-excellence/best-longform-video/322692/i-put-4-million-suns-in-a-black-hole-over-new-york",
+ "studied": {
+  "by": "gemini-3.8-flash",
+  "checked_by": "gemini-3.6-flash",
+  "on": "2026-12-29",
+  "looked_closely": 180
+ },
+ "approved": "2026-12-29"
+}

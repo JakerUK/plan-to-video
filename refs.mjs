@@ -1,23 +1,25 @@
 // The reference library: tagged notes on videos worth learning from.
 //   node refs.mjs search "fast dark product launch" [--category product-demo] [--top 5] [--json]
 //   node refs.mjs brief "fast dark product launch" [--category product-demo]   what the best matches do, in one page
-//   node refs.mjs add video.mp4 --title "..." --creator "..." --category talking-head [--url https://...] [--transcript t.json]
+//   node refs.mjs add video.mp4 --title "..." --creator "..." --category tutorial [--url https://...] [--transcript t.json]
 //   node refs.mjs check      every entry is complete and uses known tags
-//   node refs.mjs tags       every tag, by group
+//   node refs.mjs tags       form, then category, then style, then every tag by group
 import assert from "node:assert";
 import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename } from "node:path";
 import { parseArgs } from "node:util";
 import { ROLES } from "./story.mjs";
+import { CRAFT } from "./study.mjs";
 
 const LIB = new URL("references/library/", import.meta.url);
 const TAGS = JSON.parse(readFileSync(new URL("references/tags.json", import.meta.url), "utf8"));
+const STYLES = JSON.parse(readFileSync(new URL("references/styles.json", import.meta.url), "utf8"));
 const GROUPS = Object.keys(TAGS).filter((g) => g !== "category");
 const NOTES = ["summary", "hook", "pacing", "visuals", "text", "sound", "script"];
 const { positionals: [cmd, arg], values: opt } = parseArgs({
   allowPositionals: true,
-  options: { category: { type: "string" }, top: { type: "string", default: "5" }, json: { type: "boolean" }, title: { type: "string" }, creator: { type: "string" }, url: { type: "string" }, transcript: { type: "string" } },
+  options: { category: { type: "string" }, top: { type: "string" }, json: { type: "boolean" }, title: { type: "string" }, creator: { type: "string" }, url: { type: "string" }, transcript: { type: "string" } },
 });
 
 const load = () =>
@@ -64,6 +66,7 @@ function check(entries) {
     const bad = (m) => problems.push(`${e.id}: ${m}`);
     if (!TAGS.category[e.category]) bad(`unknown category "${e.category}"`);
     if (e.id.split("/")[0] !== e.category) bad(`belongs in the folder ${e.category}/`);
+    if (e.style && !STYLES[e.category]?.[e.style]) bad(`unknown ${e.category} style "${e.style}"`);
     if (!e.title || !e.creator) bad("needs a title and creator");
     if (e.url !== null && !/^https:\/\/\S+$/.test(e.url ?? "")) bad("url must start with https://, or be null if unknown");
     if (e.url && urls.has(e.url)) bad(`same video as ${urls.get(e.url)}`);
@@ -83,8 +86,20 @@ function check(entries) {
     // optional: how it did against its own channel, and its shape as [percent, role, what happens]
     if (e.reach && !(e.reach.views > 0 && e.reach.usual > 0 && /^\d{4}-\d{2}-\d{2}$/.test(e.reach.checked))) bad("reach needs views, usual and the date checked");
     if (e.shape && !(Array.isArray(e.shape) && e.shape.every(([p, role, what], n) => p >= (e.shape[n - 1]?.[0] ?? 0) && p <= 100 && ROLES.includes(role) && what?.length <= 120))) bad("shape must be [percent, role, short note] in order");
+    // optional, for the quality gate in library.mjs
+    if (e.replayed && !(e.replayed.at?.every((t) => t >= 0 && t < e.measured.seconds) && /^\d{4}-\d{2}-\d{2}$/.test(e.replayed.checked))) bad("replayed needs times inside the video and the date checked");
+    if (e.why && !e.why.every(([t, r]) => t >= 0 && t < e.measured.seconds && r?.length >= 10 && r.length <= 160)) bad("why must be [seconds, reason] inside the video");
+    if (e.picked && !/^https:\/\/\S+$/.test(e.picked)) bad("picked must be a link to the award or praise");
+    if (e.approved && !/^\d{4}-\d{2}-\d{2}$/.test(e.approved)) bad("approved must be a date");
+    if (e.trusted && !(/^\d{4}-\d{2}-\d{2}$/.test(e.trusted) && e.studied?.by && e.studied?.checked_by)) bad("trusted needs a date, and who studied and who checked");
+    if (e.craft && !Object.keys(CRAFT).every((k) => typeof e.craft[k] === "string" && e.craft[k] && e.craft[k].length <= 110)) bad(`craft needs one short line for each of ${Object.keys(CRAFT).join(", ")}`);
     for (const k of ["borrow", "avoid"]) if (!Array.isArray(e[k]) || !e[k].length) bad(`"${k}" needs at least one point`);
     if (/TODO/.test(JSON.stringify(e))) bad("still has TODO in it");
+  }
+  // a style earns its name when three videos share it
+  for (const c of Object.keys(TAGS.category)) for (const s of Object.keys(STYLES[c] ?? {})) {
+    const n = entries.filter((e) => e.category === c && e.style === s).length;
+    if (n < 3) problems.push(`styles.json: "${s}" has ${n} videos, and a style needs three`);
   }
   return problems;
 }
@@ -113,7 +128,7 @@ function add(video) {
   const measured = { seconds, width: v.width, height: v.height, changes_per_min: cutsPerMin, words_per_min: speech ? Math.round((speech / seconds) * 60) : null, loudness_lufs: parseFloat(loud.slice(loud.lastIndexOf("Summary")).match(/I:\s+(-?[\d.]+)/)?.[1]) || null, palette };
   const todo = (g) => (TAGS[g] ? ["TODO"] : []);
   const tags = Object.fromEntries(GROUPS.map((g) => [g, todo(g)]));
-  tags.length = [seconds <= 90 ? "short-form" : seconds <= 480 ? "mid-form" : "long-form"];
+  tags.length = [seconds <= 180 ? "short-form" : "long-form"];
   tags.orientation = [v.width > v.height ? "horizontal" : v.width < v.height ? "vertical" : "square"];
   if (!audio) tags.sound = ["silent"];
   mkdirSync(new URL("./", file), { recursive: true });
@@ -122,12 +137,14 @@ function add(video) {
 }
 
 if (cmd === "search") {
-  const found = search(arg ?? "", load().filter((e) => !opt.category || e.category === opt.category)).slice(0, +opt.top);
+  const found = search(arg ?? "", load().filter((e) => !opt.category || e.category === opt.category)).slice(0, +(opt.top ?? 5));
   if (opt.json) console.log(JSON.stringify(found, null, 2));
   else if (!found.length) console.log("Nothing matched. Try other words, or see the choices with: node refs.mjs tags");
   else for (const r of found) console.log(`${r.score.toFixed(1).padStart(5)}  ${r.id}\n       ${r.title} (${r.creator})${r.url ? ` ${r.url}` : ""}\n       matched: ${r.matched.join(", ") || "words in the notes"}\n       ${r.notes.summary}\n`);
 } else if (cmd === "brief") {
-  const found = search(arg ?? "", load().filter((e) => !opt.category || e.category === opt.category)).slice(0, +opt.top);
+  const found = search(arg ?? "", load().filter((e) => !opt.category || e.category === opt.category)).slice(0, +(opt.top ?? 3));
+  // one page, however large the library: three entries, two sentences a note, a few points each
+  const short = (t) => t.split(/(?<=[.!?]) (?=[A-Z'"])/).slice(0, 2).join(" ");
   // keep only entries that are close to the best match, so a weak one does not water it down
   const best = found.filter((r) => r.score >= found[0].score * 0.4);
   if (!best.length) console.log("Nothing matched. Try other words, or see the choices with: node refs.mjs tags");
@@ -142,9 +159,9 @@ if (cmd === "search") {
     if (shaped.length) console.log(`SHAPE\n${shaped.map((r) => `- ${r.title}${r.reach ? ` (${(r.reach.views / r.reach.usual).toFixed(1)}x its channel's usual views)` : ""}: ${r.shape.map(([p, role, what]) => `${p}% ${role}, ${what}`).join("; ")}`).join("\n")}\n`);
     for (const n of ["hook", "pacing", "visuals", "text", "sound", "script"]) {
       const known = best.map((r) => r.notes[n]).filter((t) => !/^not studied/i.test(t));
-      console.log(`${n.toUpperCase()}\n${known.map((t) => `- ${t}`).join("\n") || "- Not studied in these. Use docs/STORY.md."}\n`);
+      console.log(`${n.toUpperCase()}\n${known.map((t) => `- ${short(t)}`).join("\n") || `- Not studied in these. Use docs/${n === "sound" ? "SOUND" : "STORY"}.md.`}\n`);
     }
-    for (const k of ["borrow", "avoid"]) console.log(`${k.toUpperCase()}\n${[...new Set(best.flatMap((r) => r[k]))].map((x) => `- ${x}`).join("\n")}\n`);
+    for (const k of ["borrow", "avoid"]) console.log(`${k.toUpperCase()}\n${[...new Set(best.flatMap((r) => r[k].slice(0, k === "borrow" ? 3 : 2)))].map((x) => `- ${x}`).join("\n")}\n`);
   }
 } else if (cmd === "add") add(arg ?? "");
 else if (cmd === "check") {
@@ -153,5 +170,8 @@ else if (cmd === "check") {
   for (const e of entries) if (!e.url) console.log(`note: ${e.id} has no link yet`);
   console.log(`${entries.length} references, ${problems.length} problems`);
   process.exitCode = problems.length ? 1 : 0;
-} else if (cmd === "tags") for (const [g, t] of Object.entries(TAGS)) console.log(`${g}: ${Object.keys(t).join(", ")}`);
-else console.log("Use: node refs.mjs search | brief | add | check | tags");
+} else if (cmd === "tags") {
+  for (const c of Object.keys(TAGS.category)) console.log(`${c}: ${Object.keys(STYLES[c]).join(", ") || "no named style yet"}`);
+  console.log();
+  for (const [g, t] of Object.entries(TAGS)) console.log(`${g}: ${Object.keys(t).join(", ")}`);
+} else console.log("Use: node refs.mjs search | brief | add | check | tags");

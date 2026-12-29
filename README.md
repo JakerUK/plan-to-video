@@ -48,6 +48,18 @@ flowchart TD
 
 You can help without writing code: [add a video worth learning from](CONTRIBUTING.md), or report a result that looks cheap.
 
+## Use it as an MCP server
+
+After "Set up" below, add it to any AI app that runs local MCP servers. In Claude Code:
+
+```sh
+claude mcp add --scope user plan-to-video -- node <full path>/mcp.mjs
+```
+
+It can cut silences, ums and repeated takes, add captions, animated graphics, screen recordings in a window, blurred private areas, sound effects, quiet music and colour, in wide or tall. It looks at its own frames before showing you. How it works: [docs/MCP.md](docs/MCP.md).
+
+Then say what your video is about. Your look and voice are saved in `~/.plan-to-video/`, never in this project.
+
 ## Set up
 
 You need [Node 22.19+](https://nodejs.org), [Python 3.10+](https://python.org), [FFmpeg](https://ffmpeg.org/download.html) and an AI agent that can read files and run commands.
@@ -80,6 +92,18 @@ Then ask for changes in plain words: "calmer camera", "cross out the 8", "use my
 
 Three to start from: `calm-dark`, `product-black` and `warm-paper`. A style is one small file covering colours, type, motion and editing rules. See [docs/STYLES.md](docs/STYLES.md).
 
+## From one sentence
+
+```sh
+node recipes.mjs "energetic SaaS product demo, 30 seconds, organic sounds"
+```
+
+A recipe holds the structure, pace, pitfalls and needed material for one kind of video. This prints a timed story for your length and energy, and says what it assumed. Your AI fills it in, you approve once, and it builds the film.
+
+**B-roll** comes three ways: made as an animation, recorded from your screen, or requested from you with exact lengths. See [docs/BROLL.md](docs/BROLL.md).
+
+**Raw recording?** `cut.mjs` proposes silences and repeated takes to remove. See [docs/CUT.md](docs/CUT.md).
+
 ## The reference library
 
 Tagged notes on videos worth learning from, built by everyone who uses this. When you ask for "fast, educational, dark", your AI searches it and uses what those videos do well.
@@ -98,7 +122,9 @@ A tagged catalogue of popular tracks and effects: what they suit, how loud to se
 node sound.mjs "calm tutorial"
 ```
 
-It also lists famous "free" tracks that are not free. See [docs/SOUND.md](docs/SOUND.md).
+Sound effects come in three styles: `organic` (real recordings), `8bit` and `cartoon`. Tell your AI which you want, or set `"sfx"` in the plan.
+
+The catalogue also lists famous "free" tracks that are not free. See [docs/SOUND.md](docs/SOUND.md).
 
 ## Do it by hand
 
@@ -119,7 +145,7 @@ Every plan field is in [docs/PLAN.md](docs/PLAN.md), and editing and recording a
 - Transcription and rendering run on your computer. Your AI agent sends its provider what it reads, including transcripts and the frames it looks at.
 - HyperFrames collects usage telemetry. Turn it off with `npx hyperframes telemetry disable`.
 - The first build of a talking-head clip is slow, because the speaker is cut out frame by frame.
-- Videos are 1920x1080. Vertical videos are not supported yet, though the library accepts them as references.
+- Videos are 1920x1080, or 1080x1920 with `"shape": "tall"` for Shorts, Reels and TikTok. Ask for a "short" or "vertical" video. Close webcam shots crop tightly in tall: [how to record for it](docs/PLAN.md#tall-videos).
 - Rendering has only been tried on Windows so far.
 
 ## Licence

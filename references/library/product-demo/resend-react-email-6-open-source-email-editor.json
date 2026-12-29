@@ -1,0 +1,135 @@
+{
+  "title": "React Email 6: Open Source Email Editor",
+  "creator": "Resend",
+  "url": "https://www.youtube.com/watch?v=IVy0Yb8bHOc",
+  "category": "product-demo",
+  "style": "told-by-a-person",
+  "tags": {
+    "length": [
+      "short-form"
+    ],
+    "orientation": [
+      "horizontal"
+    ],
+    "voice": [
+      "on-camera"
+    ],
+    "pace": [
+      "steady"
+    ],
+    "purpose": [
+      "announcing",
+      "learning"
+    ],
+    "topic": [
+      "developer-tools"
+    ],
+    "feel": [
+      "warm",
+      "premium",
+      "clean"
+    ],
+    "colour": [
+      "warm-tones",
+      "dark",
+      "light"
+    ],
+    "camera": [
+      "static",
+      "push-in",
+      "multi-angle"
+    ],
+    "graphics": [
+      "screen-recording",
+      "cards"
+    ],
+    "transitions": [
+      "hard-cut",
+      "fade"
+    ],
+    "sound": [
+      "not-studied"
+    ],
+    "hook": [
+      "claim"
+    ],
+    "structure": [
+      "feature-tour"
+    ]
+  },
+  "measured": {
+    "seconds": 83.7,
+    "width": 3840,
+    "height": 2160,
+    "changes_per_min": null,
+    "words_per_min": 164,
+    "loudness_lufs": null,
+    "palette": []
+  },
+  "reach": {
+    "views": 28758,
+    "usual": 685,
+    "checked": "2026-12-26"
+  },
+  "shape": [
+    [
+      0,
+      "hook",
+      "an engineer says what they built and why"
+    ],
+    [
+      10,
+      "promise",
+      "an editor you can put in your own app"
+    ],
+    [
+      18,
+      "proof",
+      "the title, then it is used on screen"
+    ],
+    [
+      34,
+      "step",
+      "two parts: a core and extensions"
+    ],
+    [
+      58,
+      "step",
+      "the code you would write"
+    ],
+    [
+      71,
+      "payoff",
+      "finished emails, large"
+    ],
+    [
+      85,
+      "proof",
+      "a wall of contributors"
+    ],
+    [
+      88,
+      "close",
+      "back to the engineer, logo"
+    ]
+  ],
+  "notes": {
+    "summary": "Presenter-led open-source release: a calm engineer, a daylight room and quick cuts to the real thing.",
+    "hook": "A person, by name and job, straight into the problem. No greeting.",
+    "pacing": "Steady at about 165 words a minute. Presenter for five to eight seconds, then screen for five to ten.",
+    "visuals": "Warm room with a window. A second, closer angle breaks up long lines. Code floats beside the speaker's shoulder.",
+    "text": "A name label, one illustrated title, and otherwise the interface.",
+    "sound": "Not studied by ear. Captions show one speaker, with some music.",
+    "script": "What it was, what it is now, how it is built, how you use it, who made it."
+  },
+  "borrow": [
+    "Let the engineer who built it present it",
+    "Float a short piece of code beside the speaker",
+    "Thank contributors with a wall of faces",
+    "Use a closer second angle to hide edits"
+  ],
+  "avoid": [
+    "Explaining the architecture before showing the result",
+    "Code that fills the whole frame"
+  ]
+}

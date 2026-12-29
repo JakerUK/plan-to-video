@@ -1,0 +1,129 @@
+{
+  "title": "PlanetScale for Postgres",
+  "creator": "PlanetScale",
+  "url": "https://www.youtube.com/watch?v=_p_b5dtQjqs",
+  "category": "product-demo",
+  "style": "told-by-a-person",
+  "tags": {
+    "length": [
+      "short-form"
+    ],
+    "orientation": [
+      "horizontal"
+    ],
+    "voice": [
+      "not-studied"
+    ],
+    "pace": [
+      "steady"
+    ],
+    "purpose": [
+      "announcing"
+    ],
+    "topic": [
+      "developer-tools",
+      "saas"
+    ],
+    "feel": [
+      "premium",
+      "techy",
+      "calm"
+    ],
+    "colour": [
+      "dark",
+      "monochrome",
+      "one-accent"
+    ],
+    "camera": [
+      "3d-move",
+      "push-in"
+    ],
+    "graphics": [
+      "cards",
+      "charts",
+      "kinetic-type"
+    ],
+    "transitions": [
+      "hard-cut",
+      "fade"
+    ],
+    "sound": [
+      "not-studied"
+    ],
+    "hook": [
+      "problem"
+    ],
+    "structure": [
+      "feature-tour"
+    ]
+  },
+  "measured": {
+    "seconds": 43.2,
+    "width": 3840,
+    "height": 2160,
+    "changes_per_min": null,
+    "words_per_min": null,
+    "loudness_lufs": null,
+    "palette": []
+  },
+  "reach": {
+    "views": 8426,
+    "usual": 826,
+    "checked": "2026-12-26"
+  },
+  "shape": [
+    [
+      0,
+      "hook",
+      "real posts asking for this product"
+    ],
+    [
+      28,
+      "turn",
+      "the posts pile up; never say never"
+    ],
+    [
+      36,
+      "promise",
+      "the name of the thing they asked for"
+    ],
+    [
+      43,
+      "step",
+      "the dashboard, tilted and glowing"
+    ],
+    [
+      53,
+      "step",
+      "three words, three close-ups"
+    ],
+    [
+      84,
+      "payoff",
+      "the one you love, now here"
+    ],
+    [
+      92,
+      "close",
+      "logo, black"
+    ]
+  ],
+  "notes": {
+    "summary": "Developer launch that lets the customers ask first: public posts, then the answer.",
+    "hook": "One post, held long enough to read, then another. Nobody explains; you want to know the reply.",
+    "pacing": "Two posts of three to four seconds each, a burst of many, then black. After the name, a word for one second and a shot for two or three.",
+    "visuals": "Near-black. Real screens tilt back into the distance, and coloured data is the only light.",
+    "text": "Typewriter-style lettering, one or two words on black. It never shares the frame with the interface.",
+    "sound": "Not studied by ear. YouTube's automatic captions mark music and find no speech.",
+    "script": "Demand, joke, announcement, three qualities, sign-off."
+  },
+  "borrow": [
+    "Open with real requests from real people, with permission",
+    "Pile the evidence up before the turn",
+    "Alternate one word on black with one tilted close-up"
+  ],
+  "avoid": [
+    "Charts too steep to read when the number matters",
+    "Posts shown without asking their authors"
+  ]
+}

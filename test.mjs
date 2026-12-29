@@ -1,12 +1,17 @@
 // npm test: styles are valid, examples build a valid plan, and the library is complete and findable.
 import assert from "node:assert";
-import { execFileSync } from "node:child_process";
-import { readdirSync, readFileSync } from "node:fs";
+import { execFileSync, spawnSync } from "node:child_process";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { keeps, propose, remap, render, silence } from "./cut.mjs";
 import { review, RULES } from "./review.mjs";
 import { check as checkSound, effects, find, music } from "./sound.mjs";
+import { missing, page, screen } from "./broll.mjs";
+import { draft, recipes } from "./recipes.mjs";
 import { outliers } from "./outliers.mjs";
-import { cues, reviewStory, RULES as STORY, timeline } from "./story.mjs";
-import { captionLines, useStyle } from "./templates.mjs";
+import { cues, effectVolume, musicGain, reviewStory, RULES as STORY, timeline } from "./story.mjs";
+import { captionLines, captions, fit, layouts, scene, SHAPES, useShape, useStyle } from "./templates.mjs";
 
 const node = (...a) => execFileSync(process.execPath, a, { encoding: "utf8" });
 const json = (f) => JSON.parse(readFileSync(f, "utf8"));
@@ -22,6 +27,23 @@ for (const f of readdirSync("examples").filter((f) => f.endsWith(".json"))) {
   node("build.mjs", `examples/${f}`, "--check");
   assert.deepEqual(review(json(`examples/${f}`)), [], `${f} must pass the quality gate`);
 }
+
+// tall: the same scenes fit a tall frame, and changing back leaves nothing behind
+const { safe } = SHAPES.tall;
+const wideScene = scene(json("examples/faceless.json").scenes[4], "light");
+useShape("tall");
+for (const f of readdirSync("examples").filter((f) => f.endsWith(".json"))) for (const s of json(`examples/${f}`).scenes.filter((s) => s.layout)) {
+  const html = scene({ mode: "full", ...s, items: s.items.map((i) => ({ ...i, src: i.file })) }, "light"); // the build fills in src
+  assert(html.includes('data-width="1080" data-height="1920"') && !/NaN|undefined/.test(html), `${f} ${s.id} in tall`);
+}
+for (const words of ["Tally", "You are not too busy", "Internationalisation"]) {
+  const { size, lines } = fit(words, safe.w, 210);
+  assert(lines.join(" ") === words && lines.every((l) => l.length * size * 0.58 <= safe.w), words);
+}
+assert.deepEqual(fit("You are not too busy", safe.w, 210).lines, ["You are", "not too", "busy"]);
+assert(captions([], 1).includes(`bottom:${1920 - safe.y - safe.h}px`));
+useShape("wide");
+assert.equal(scene(json("examples/faceless.json").scenes[4], "light"), wideScene);
 
 // story: a sound one passes, a bad one trips every rule
 const good = json("examples/script/story.json");
@@ -45,13 +67,75 @@ const slop = {
     { id: "e", start: 30, end: 40, layout: null, items: Array.from({ length: 9 }, () => ({ at: 30, sound: "click" })) },
   ],
 };
-const tripped = new Set([...review(slop, [{ word: "banana", start: 0.1 }]), ...review({ ...slop, references: [], story: undefined })].map((f) => f.rule));
+const crammed = { id: "f", start: 40, end: 44, layout: "bullets", items: Array.from({ length: 7 }, () => word(40, "x")) };
+const threaded = (thread, becomes) => RULES["no thread"]({ format: "demo", story: { thread, beats: [{ role: "hook" }, { role: "step", becomes }] } }).length;
+assert.deepEqual([threaded("", "x"), threaded("the popup", ""), threaded("the popup", "it unfolds")], [1, 1, 0]);
+const tripped = new Set([...review({ ...slop, shape: "tall", scenes: [...slop.scenes, crammed] }), ...review(slop, [{ word: "banana", start: 0.1 }]), ...review({ ...slop, references: [], story: undefined }), ...review({ ...slop, format: "demo", story: { promise: "x", beats: [{ role: "hook" }] } })].map((f) => f.rule));
 assert.deepEqual(Object.keys(RULES).filter((rule) => !tripped.has(rule)), []);
+
+// effects: every style has the same sounds, so a plan can switch style without changing anything else
+const sfx = json("sounds.json");
+for (const [name, set] of Object.entries(sfx)) {
+  assert.deepEqual(Object.keys(set).sort(), Object.keys(sfx.organic).sort(), `${name} is missing a sound`);
+  for (const s of Object.values(set).flat()) assert(existsSync(s.file) && s.license.startsWith("CC0") && s.source && s.title && s.author, s.file);
+}
 
 // sound: complete, free tracks come before ones that need permission, and nothing is lost to a plain word
 assert.deepEqual(checkSound(), []);
 assert.equal(find("funny vlog", music)[0].use, "credit");
 assert(find("documentary", effects).length > 3);
+
+// recipes: every one gives a story that passes review, at every length and energy
+for (const r of recipes) {
+  assert(json("references/tags.json").category[r.category] && r.do.length && r.avoid.length && r.needs.length, r.id);
+  if (Array.isArray(r.based_on)) for (const id of r.based_on) assert(existsSync(`references/library/${id}.json`), `${r.id}: no reference ${id}`);
+  for (const n of [...r.seconds, 23]) for (const e of ["calm", "", "energetic"]) {
+    const { plan } = draft(`${e} ${r.match[0]} ${n} seconds`);
+    plan.story.promise = "x";
+    assert.deepEqual(reviewStory(plan).filter((f) => f.rule !== "no turn" && f.rule !== "long section"), [], `${r.id} ${n}s`);
+  }
+}
+const asked = draft("create a simple product demo for a saas product with a lot of energy and animations with organic sounds");
+assert.deepEqual([asked.recipe.id, asked.want.energy, asked.want.sfx, asked.want.said], ["saas-launch", "high", "organic", ["energy", "sfx"]]);
+assert.equal(draft("30 second trailer for my open source cli").recipe.id, "developer-tool");
+assert.equal(draft("lively demo of my free open source voice app for Windows").recipe.id, "saas-launch"); // open source alone is not a coding tool
+assert.equal(draft("something nice"), null);
+for (const w of ["short", "reel", "TikTok", "vertical", "9:16"]) for (const r of recipes) {
+  const { shape, duration } = draft(`${w} ${r.match[0]}`).plan;
+  assert(shape === "tall" && duration < 60, `${w} ${r.id}`);
+}
+assert.equal(draft("saas demo").plan.shape, "wide");
+
+// music: 24 dB under a voice, off at a turn, and effects are set against it when nobody speaks
+const song = [{ start: 0, music: "low" }, { start: 5, music: "silence" }, { start: 8, music: "full" }];
+const gainAt = (t, voice) => new Function("t", "clip", `return ${musicGain(song, voice)}`)(t, (x, a, b) => Math.min(b, Math.max(a, x)));
+const inDb = (g) => Math.round(20 * Math.log10(g));
+assert.deepEqual([inDb(gainAt(2, -14)), inDb(gainAt(9, -14)), inDb(gainAt(9, null))], [-38, -32, -13]);
+assert(gainAt(6, -14) < 1e-5);
+const soft = effectVolume("click", { rms: -20, peak: -1 }, { rms: -30, peak: -5 }), sharp = effectVolume("click", { rms: -20, peak: -1 }, { rms: -20, peak: -15 });
+assert.deepEqual([inDb(soft), inDb(sharp)], [-13, -20]); // 3 dB under the music, unless a spike would poke through
+
+// b-roll: the shot list has what is missing and how to get it
+const shots = missing({ scenes: [{ id: "a", end: 4, broll: { need: "the app opening", how: "record", start: 1, end: 3, file: null } }, { id: "b", end: 8, items: [{ at: 5, need: "a map" }, { at: 6, file: "x.png" }] }] });
+assert.deepEqual(shots.map((s) => [s.name, s.how, s.seconds]), [["a", "record", 2], ["b-1", "ask", 3]]);
+const shot = (plan) => missing({ shape: "tall", scenes: [{ id: "a", end: 4, broll: { need: "x", block: "b", start: 1, end: 3 } }], ...plan })[0];
+assert.deepEqual([shot({}).h, shot({ format: "faceless" }).h, shot({ shape: "wide" }).h], [920, 1920, 1080]);
+assert(page(shot({}), styles[0], "b.html").includes('data-width="1080" data-height="920"'));
+assert(["win32", "darwin", "linux"].every((os) => screen(os).includes("-i")));
+
+// blocks: every entry is complete, uses known tags and is listed once, and the genre guide names only listed blocks
+const tags = json("references/tags.json");
+const blocks = json("references/blocks.json");
+const known = { genres: { ...tags.category, ...tags.structure, ...tags.length }, feel: tags.feel, orientation: tags.orientation };
+assert.equal(new Set(blocks.map((b) => b.name)).size, blocks.length, "a block is listed twice");
+for (const b of blocks) {
+  for (const k of ["name", "job", "caution"]) assert(b[k], `${b.name}: ${k} is missing`);
+  for (const [k, group] of Object.entries(known)) assert(b[k]?.length && b[k].every((t) => t in group), `${b.name}: ${k} needs known tags`);
+  for (const [layout, how] of Object.entries(b.ours)) assert(layouts[layout] && ["replaces", "complements"].includes(how), `${b.name}: unknown layout in ours`);
+  assert(["block", "component"].includes(b.type) && Array.isArray(b.needs) && ["motion", "frames", "still", "read"].includes(b.judged), `${b.name}: type, needs or judged is wrong`);
+}
+const named = [...readFileSync("docs/GENRES.md", "utf8").matchAll(/`([a-z0-9]+(?:-[a-z0-9]+)+)`/g)].map((m) => m[1]);
+assert.deepEqual(named.filter((n) => !blocks.some((b) => b.name === n)), []);
 
 // outliers are judged against their neighbours, so steady growth is not a hit
 const views = Array.from({ length: 40 }, (_, n) => ({ views: 1000 * (40 - n) }));
@@ -66,6 +150,57 @@ assert.deepEqual(captionLines(say("One two. Three four"), () => "full").map(text
 assert.deepEqual(captionLines(say("a b c d"), (t) => (t < 0.5 ? "webcam" : null)).map(text), ["a b"]);
 assert(captionLines(say("many words that go on and on until the line has to break somewhere"), () => "full").every((l) => text(l).length <= 40));
 
+// rough cut: a restarted sentence loses its first take, a pause shrinks, parallel phrases and corrections are only suggested
+const spoken = (text, from) => text.split(" ").map((word, n) => ({ word, start: from + n * 0.3, end: from + n * 0.3 + 0.3 }));
+const talk = [...spoken("today we will look", 0), ...spoken("today we will look at pauses.", 2), ...spoken("I want to eat apples", 6), ...spoken("I want to eat pears", 7.5), ...spoken("it ships Monday morning scratch that Friday morning", 9)];
+const found = propose({ words: talk, silences: [[1.2, 2], [3.8, 6]], duration: 11.4 });
+assert.deepEqual(found.cuts.map((c) => [c.reason, c.start, c.end]), [["retake", 0, 1.92], ["silence", 4.15, 5.65]]);
+assert.deepEqual(found.maybe.map((c) => c.words), ["I want to eat apples", "Monday morning scratch that"]);
+const kept = keeps(found.cuts, 11.4, 30);
+const left = remap(talk, found.cuts, kept);
+assert.deepEqual(left.slice(0, 2).map((w) => w.word), ["today", "we"]);
+assert.equal(left.length, talk.length - 4);
+assert(Math.abs(left[0].start - 0.08) < 0.05 && left.every((w, n) => w.end > w.start && (!n || w.start >= left[n - 1].start)));
+
+// with ffmpeg: a flash and a beep that start together must still start together after cutting
+if (!spawnSync("ffmpeg", ["-version"]).error) {
+  const dir = mkdtempSync(join(tmpdir(), "cut-test-"));
+  try {
+    const src = join(dir, "in.mp4"), out = join(dir, "out.mp4");
+    const on = "between(t,1,1.2)+between(t,5,5.2)";
+    execFileSync("ffmpeg", ["-v", "error", "-f", "lavfi", "-i", "color=black:s=64x36:r=30:d=7", "-f", "lavfi", "-i", "sine=sample_rate=48000:d=7",
+      "-vf", `drawbox=color=white:t=fill:enable='${on}'`, "-af", `volume='${on}':eval=frame`, "-c:v", "libx264", "-c:a", "aac", src]);
+    render(src, out, keeps([{ start: 2.01, end: 4.02 }], 7, 30), 30);
+    const flashes = [...spawnSync("ffmpeg", ["-i", out, "-vf", "blackdetect=d=0.05:pix_th=0.5", "-an", "-f", "null", "-"], { encoding: "utf8" }).stderr.matchAll(/black_end:([\d.]+)/g)].map((m) => +m[1]);
+    const beeps = silence(out, -30).silences.map(([, end]) => end);
+    for (const [n, at] of [1, 3].entries()) assert(Math.abs(flashes[n] - at) < 0.05 && Math.abs(beeps[n] - at) < 0.05, `out of sync: flash ${flashes[n]}, beep ${beeps[n]}, expected ${at}`);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+// measure: a made clip with cuts at 2s and 4s, and a tone that is loud under each "word" and 20 dB down between
+const tmp = mkdtempSync(join(tmpdir(), "measure-"));
+try {
+  const clip = join(tmp, "clip.mkv"), said = join(tmp, "t.json"), ref = join(tmp, "ref.json");
+  const colour = (c) => ["-f", "lavfi", "-i", `color=${c}:s=320x180:r=25:d=2`];
+  const tone = "aevalsrc='sin(2*PI*1000*t)*if(lt(mod(t,1),0.5),0.1,0.01)':d=6";
+  execFileSync("ffmpeg", ["-v", "error", ...colour("black"), ...colour("white"), ...colour("gray"), "-f", "lavfi", "-i", tone, "-filter_complex", "[0][1][2]concat=n=3", "-c:v", "mpeg4", "-c:a", "pcm_s16le", clip]);
+  writeFileSync(said, JSON.stringify({ words: Array.from({ length: 6 }, (_, n) => ({ word: "go", start: n, end: n + 0.5 })) }));
+  const m = JSON.parse(node("measure.mjs", clip, "--transcript", said, "--json"));
+  assert.deepEqual(m.cuts.at, [2, 4]);
+  assert.equal(m.cuts.median_shot, 2);
+  assert(Math.abs(m.sound.true_peak_db + 20) < 0.5, `peak ${m.sound.true_peak_db}`);
+  assert(Math.abs(m.sound.background_below_voice_db - 20) < 1, `gap ${m.sound.background_below_voice_db}`);
+  assert.deepEqual([m.tags.length, m.tags.orientation], ["short-form", "horizontal"]);
+  writeFileSync(ref, JSON.stringify({ tags: { orientation: ["vertical"] }, measured: { seconds: 6, changes_per_min: 10, words_per_min: null, loudness_lufs: null } }));
+  const { like } = JSON.parse(node("measure.mjs", clip, "--like", ref, "--json"));
+  assert(like.differences.some((d) => d.startsWith("cuts 2 times as often")), like.differences.join());
+  assert(like.differences.some((d) => d.includes("vertical")));
+} finally {
+  rmSync(tmp, { recursive: true, force: true });
+}
+
 node("refs.mjs", "check");
 const top = (q) => JSON.parse(node("refs.mjs", "search", q, "--json"))[0]?.id ?? "";
 assert.match(top("sleek app launch on black"), /^product-demo\//);
@@ -73,4 +208,151 @@ assert.match(top("educational talking head about AI, dark"), /jeff-su/);
 assert.match(top("warm fast paced business lesson"), /ali-abdaal/);
 assert.equal(top("zzzz"), "");
 assert.match(node("refs.mjs", "brief", "sleek app launch on black"), /BORROW\n- Push in/);
+assert(node("refs.mjs", "brief", "energetic saas product demo").split(/\s+/).length < 900, "the brief must stay about one page");
 console.log("all good");
+
+// draft.mjs: caption lines break on sentences and length, and a part only holds its own words and shots
+{
+  const { lines, part } = await import("./draft.mjs");
+  const { gaps } = await import("./cut.mjs");
+  const w = (word, start) => ({ word, start, end: start + 0.3 });
+  assert.deepStrictEqual(lines([w("Hi.", 0), w("This", 0.4), w("works", 0.8)]).map((l) => l.text), ["Hi.", "This works"]);
+  const p = part([10, 15], [w("out", 2), w("in", 11)], { shots: [{ file: "b.mp4", start: 8, end: 12, in: 1 }] });
+  assert.deepStrictEqual(p.captions.map((l) => [l.text, l.start]), [["in", 1]]);
+  assert.deepStrictEqual(p.shots, [{ file: "b.mp4", start: 0, end: 2, from: 3 }]);
+  assert.deepStrictEqual(gaps([[1, 2], [2.05, 3]], 5), [[0, 1], [3, 5]]);
+  console.log("draft: ok");
+}
+
+// mcp.mjs: the protocol answers, files stay inside the video folder, search finds the right note
+{
+  const { handle, inside, TOOLS } = await import("./mcp.mjs");
+  const { search } = await import("./library.mjs");
+  assert.equal((await handle({ id: 1, method: "tools/list" })).result.tools.length, Object.keys(TOOLS).length);
+  assert.throws(() => inside("video", "../secret.md"), /outside/);
+  assert.throws(() => inside("video", "a.exe"), /only/);
+  assert((await handle({ id: 2, method: "tools/call", params: { name: "constructor" } })).result.isError);
+  assert.equal(search("opening hook", ".", "nowhere")[0].title, "The first fifteen seconds");
+  const { lacking } = await import("./library.mjs");
+  const good = { reach: { views: 30, usual: 10 }, measured: { changes_per_min: 9 }, notes: { sound: "Soft music under the voice" }, tags: { sound: ["quiet-music"] }, why: [[1, "a"], [2, "b"]], approved: "2026-01-01" };
+  assert.deepEqual(lacking(good), []);
+  assert.deepEqual(lacking({ ...good, reach: { views: 1e7, usual: 9e6 } }), ["outside proof"], "views alone are not proof");
+  assert.deepEqual(lacking({ ...good, approved: undefined }), ["nobody has approved it"]);
+  assert(search("documentary investigation dark cinematic", ".", "nowhere").some((n) => n.category === "documentary"), "styles are findable");
+  assert(search("", ".", "nowhere", { category: "tutorial" }).every((n) => n.category === "tutorial"), "browse by category");
+  assert(search("fast documentary", ".", "nowhere").filter((n) => n.style).every((n) => n.proven || n.text.startsWith("NOT PROVEN YET")), "unproven styles say so");
+  console.log("mcp: ok");
+}
+
+// study.mjs and listen.mjs: a sound between words is found and one under a word is not, shots move or hold, b-roll adds up
+{
+  const { sudden } = await import("./listen.mjs");
+  const { mix, motion, numbers } = await import("./study.mjs");
+  const db = new Float32Array(400).fill(-80);
+  db.set([-70, -50, -30, -30, -45, -60], 200);
+  assert.deepEqual(sudden(db).map((h) => h.kind), ["click"]);
+  assert(Math.abs(sudden(db)[0].at - 1) < 0.03);
+  assert.deepEqual(motion([[0, 2], [2, 4], [4, 6]], [...Array(12).fill(0), 9, 5, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0, 9, ...Array(11).fill(3)], 6), ["still", "builds", "moves"]);
+  assert.deepEqual(numbers("1-3 8"), [1, 2, 3, 8]);
+  assert.throws(() => numbers("one"), /not a shot number/);
+  const facts = { seconds: 10, shots: [[0, 4], [4, 5], [5, 6], [6, 10]], looks: ["face", "picture", "real", "face"], motion: ["still", "still", "moves", "still"] };
+  assert.match(mix(facts), /B-roll: 20% of the video, 1 visits, about 2.0s each/);
+  assert.match(mix({ ...facts, looks: ["face", null, null, null] }), /1 of 4 shots named/);
+  const { settle, CRAFT } = await import("./study.mjs");
+  assert.equal(settle([[0, 2]], ["builds"], [0, 0, 0, 5, 5, 5, 5, ...Array(13).fill(0)], 10), 0.4);
+  assert.equal(Object.keys(CRAFT).length, 10);
+  console.log("study: ok");
+}
+
+// plan.mjs: a plan is whole, exact and inside the guardrails, and nothing is edited without a yes to that very plan
+{
+  const { approve, brief, drift, gate, isApproved, limits, problems, save } = await import("./plan.mjs");
+  for (const c of Object.keys(json("references/tags.json").category)) assert.match(brief(c), /Guardrails for/, c);
+  const beat = (start, end, x = {}) => ({ start, end, say: "Look at this", picture: "screen", show: "the Export button, cropped", text: "none", motion: "still", sound: "none", music: "none", out: "cut", why: "proves it works", ...x });
+  const plan = { category: "commentary", goal: "try it", sections: [{ name: "Hook", start: 0, end: 6, job: "show the result" }], beats: [beat(0, 3), beat(3, 6)] };
+  assert.deepEqual(problems(plan), []);
+  const wrong = (x) => problems({ ...plan, ...x }).join();
+  assert.match(wrong({ beats: [beat(0, 3), beat(4, 6)] }), /starts at 4s/);
+  assert.match(wrong({ beats: [beat(0, 3, { sound: "" }), beat(3, 6)] }), /sound is empty/);
+  assert.match(wrong({ beats: [beat(0, 3, { show: "some b-roll" }), beat(3, 6)] }), /too vague/);
+  assert.match(wrong({ beats: [beat(0, 3, { text: "one two three four five six seven" }), beat(3, 6)] }), /7 words on screen/);
+  assert.match(wrong({ beats: [beat(0, 6)] }), /hook has to land/);
+  assert.equal(limits("podcast", { limits: { hold: 30 } }).hold, 30, "their own limits win");
+  assert.match(drift({ ...plan, beats: [beat(0, 6, { picture: "graphic" })] }, { sfx: [1, 2, 3], shots: [], graphics: [] }, 6).join(), /3 sound effects.*edit has none/);
+  const dir = mkdtempSync(join(tmpdir(), "plan-"));
+  assert.throws(() => gate(dir), /Plan first/);
+  assert.match(save(dir, { ...plan, title: "<b>" }), /Wait for a yes/);
+  assert(readFileSync(join(dir, "storyboard.html"), "utf8").includes("&lt;b&gt;"));
+  assert.throws(() => gate(dir), /not approved/);
+  approve(dir);
+  gate(dir);
+  save(dir, { ...plan, goal: "something else" });
+  assert(!isApproved(dir), "a changed plan needs a new yes");
+  rmSync(dir, { recursive: true, force: true });
+  console.log("plan: ok");
+}
+
+// feedback.mjs: a clipped word is caught, and a fixed name is remembered
+{
+  const { faults, rename } = await import("./feedback.mjs");
+  const words = [{ word: "hello", start: 1, end: 2 }];
+  assert.match(faults([{ start: 1.5, end: 3 }], words, null, 5)[0], /inside the word/);
+  assert.deepStrictEqual(faults([{ start: 3, end: 4 }], words, null, 5), []);
+  const home = mkdtempSync(join(tmpdir(), "fb-"));
+  const heard = [{ word: "Wisper." }];
+  rename(home, heard, [{ from: "wisper", to: "Wispr" }]);
+  assert.equal(heard[0].word, "Wispr.");
+  assert.equal(rename(home, [{ word: "wisper" }]), 1);
+  rmSync(home, { recursive: true, force: true });
+  console.log("feedback: ok");
+}
+
+// draft.mjs: text holds across a join without fading twice, sounds land in their own part, grades take numbers only
+{
+  const { part, grade, sound } = await import("./draft.mjs");
+  const p = part([10, 15], [], { text: [{ text: "Hi", start: 8, end: 12 }], sfx: [{ name: "pop", at: 11 }, { name: "pop", at: 20 }] });
+  assert.deepStrictEqual([p.text[0].fadeIn, p.text[0].start, p.sfx.length, p.sfx[0].at], [0, 0, 1, 1]);
+  assert.equal(grade({ gamma: "1,movie=x" }), "");
+  assert.throws(() => grade("neon"));
+  assert.throws(() => sound("nope"));
+  console.log("edit extras: ok");
+}
+
+// quoted words become a cut that ends where the kept speech begins
+{
+  const { find } = await import("./mcp.mjs");
+  const w = ["so", "that's", "So,", "that's", "eight"].map((word, i) => ({ word, start: i, end: i + 0.5 }));
+  assert.deepStrictEqual(find(w, { words: "so that's", near: 0 }), { start: 0, end: 1.92, words: "so that's" });
+  assert.throws(() => find(w, { words: "nine", near: 0 }), /not in/);
+  console.log("drop: ok");
+}
+
+// graphics fill in a person's style, refuse what will not fit, and b-roll plays on through a cut in the voice
+{
+  const { valid, theme, page } = await import("./graphics.mjs");
+  const { lines, part, windowBox } = await import("./draft.mjs");
+  const { propose, retime } = await import("./cut.mjs");
+  const { when } = await import("./mcp.mjs");
+  const { readable } = await import("./feedback.mjs");
+  assert.throws(() => valid({ kind: "list", items: [] }), /1 to 5 items/);
+  assert.throws(() => valid({ kind: "title", text: "x".repeat(80) }), /shorter/);
+  const S = theme({ colors: { anchor: "#A64DFF" }, background: "dots" }, "nowhere");
+  const { html, frames } = page([{ kind: "title", text: "<script>", length: 60 }], S);
+  assert(html.includes("&lt;script&gt;") && html.includes("#A64DFF"));
+  assert(frames[0] < 200, "a still graphic is drawn once and looped, not drawn for a minute");
+  const kept = [[0, 10], [20, 30]];
+  const after = part([20, 30], [], { shots: [{ file: "b.mp4", start: 5, end: 25, in: 1 }] }, retime(kept)).shots[0];
+  assert.deepStrictEqual([after.start, after.end, after.from], [0, 5, 6]);
+  const box = windowBox(16 / 9, "wide");
+  assert(Math.abs(box.w / box.h - 16 / 9) < 0.01);
+  const w = (text, at) => text.split(" ").map((word, i) => ({ word, start: at + i * 0.3, end: at + i * 0.3 + 0.25 }));
+  const short = lines(w("Here is the first try at it now", 0), 24).map((l) => l.text);
+  assert.equal(short.length, 2);
+  assert(Math.abs(short[0].length - short[1].length) < 8, "caption lines are balanced");
+  const words = [...w("We built this one for you.", 1), ...w("Something else is said in here today.", 60), ...w("And we built this one for you.", 90)];
+  assert.equal(propose({ words, silences: [], duration: 100 }).maybe.find((m) => m.again)?.again, 90);
+  assert.equal(when(words, "60 said in here"), 60.85);
+  assert.throws(() => when(words, "soon"), /not a time/);
+  assert.match(readable({ cuts: [], graphics: [{ kind: "title", text: "six words that take some time", start: 1, end: 2 }] }, 10)[0], /to read/);
+  console.log("graphics: ok");
+}

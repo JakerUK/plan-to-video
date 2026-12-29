@@ -1,0 +1,128 @@
+{
+  "title": "Excalidraw in Seconds: Meet the CLI",
+  "creator": "Excalidraw",
+  "url": "https://www.youtube.com/watch?v=AzODN_qw53k",
+  "category": "product-demo",
+  "style": "real-screen-tour",
+  "tags": {
+    "length": [
+      "short-form"
+    ],
+    "orientation": [
+      "horizontal"
+    ],
+    "voice": [
+      "not-studied"
+    ],
+    "pace": [
+      "steady"
+    ],
+    "purpose": [
+      "announcing",
+      "learning"
+    ],
+    "topic": [
+      "developer-tools"
+    ],
+    "feel": [
+      "clean",
+      "playful"
+    ],
+    "colour": [
+      "light",
+      "one-accent"
+    ],
+    "camera": [
+      "static",
+      "push-in"
+    ],
+    "graphics": [
+      "screen-recording",
+      "kinetic-type",
+      "diagram"
+    ],
+    "transitions": [
+      "morph",
+      "slide"
+    ],
+    "sound": [
+      "not-studied"
+    ],
+    "hook": [
+      "reveal"
+    ],
+    "structure": [
+      "step-by-step"
+    ]
+  },
+  "measured": {
+    "seconds": 40.1,
+    "width": 2560,
+    "height": 1440,
+    "changes_per_min": null,
+    "words_per_min": null,
+    "loudness_lufs": null,
+    "palette": []
+  },
+  "reach": {
+    "views": 135827,
+    "usual": 3600,
+    "checked": "2026-12-26"
+  },
+  "shape": [
+    [
+      0,
+      "hook",
+      "a terminal is drawn on to the page"
+    ],
+    [
+      5,
+      "step",
+      "install and log in"
+    ],
+    [
+      27,
+      "step",
+      "list the drawings"
+    ],
+    [
+      37,
+      "payoff",
+      "one command and the drawing slides out"
+    ],
+    [
+      54,
+      "step",
+      "light or dark, then whole collections"
+    ],
+    [
+      74,
+      "step",
+      "plain data, ready for agents"
+    ],
+    [
+      82,
+      "close",
+      "the install command, then the logo"
+    ]
+  ],
+  "notes": {
+    "summary": "Command-line tool made visual: each command throws its picture out of the terminal.",
+    "hook": "The terminal window is drawn like a shape in the app, so the brand is clear before the name.",
+    "pacing": "Steady: about one command every five seconds. The picture gets its own three-second flight, full screen.",
+    "visuals": "White page, one dark terminal. It shrinks and moves left to make room for the drawings, then returns to the centre.",
+    "text": "A handwritten title above says what the command is for, with one word in purple. It changes as the command does.",
+    "sound": "Not studied by ear. YouTube's automatic captions mark music and find no speech.",
+    "script": "Install, look, make one, make many, automate. The end repeats the install command alone and large."
+  },
+  "borrow": [
+    "Title above says the purpose; the terminal shows the how",
+    "Move the terminal aside when the result arrives",
+    "Fill the screen with the output once",
+    "Finish on the install command alone"
+  ],
+  "avoid": [
+    "Terminal text this small on a phone",
+    "Showing a log-in step in full"
+  ]
+}

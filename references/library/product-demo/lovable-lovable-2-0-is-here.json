@@ -1,0 +1,140 @@
+{
+  "title": "Lovable 2.0 is here",
+  "creator": "Lovable",
+  "url": "https://www.youtube.com/watch?v=xDwR1_vrIg8",
+  "category": "product-demo",
+  "style": "big-type-launch",
+  "tags": {
+    "length": [
+      "short-form"
+    ],
+    "orientation": [
+      "horizontal"
+    ],
+    "voice": [
+      "not-studied"
+    ],
+    "pace": [
+      "fast"
+    ],
+    "purpose": [
+      "announcing",
+      "selling"
+    ],
+    "topic": [
+      "saas",
+      "ai"
+    ],
+    "feel": [
+      "playful",
+      "bold",
+      "clean"
+    ],
+    "colour": [
+      "colourful",
+      "light",
+      "neon"
+    ],
+    "camera": [
+      "push-in",
+      "screen-follow",
+      "3d-move"
+    ],
+    "graphics": [
+      "kinetic-type",
+      "device-mockup",
+      "cards"
+    ],
+    "transitions": [
+      "morph",
+      "zoom-through"
+    ],
+    "sound": [
+      "not-studied"
+    ],
+    "hook": [
+      "claim"
+    ],
+    "structure": [
+      "feature-tour"
+    ]
+  },
+  "measured": {
+    "seconds": 80.4,
+    "width": 2560,
+    "height": 1440,
+    "changes_per_min": null,
+    "words_per_min": null,
+    "loudness_lufs": null,
+    "palette": []
+  },
+  "shape": [
+    [
+      0,
+      "hook",
+      "few people can code; that is about to change"
+    ],
+    [
+      8,
+      "promise",
+      "the name fills the screen"
+    ],
+    [
+      18,
+      "proof",
+      "a counter of apps made each day"
+    ],
+    [
+      29,
+      "step",
+      "type a request, get a working shop"
+    ],
+    [
+      42,
+      "step",
+      "new: invite others, edit in the preview"
+    ],
+    [
+      68,
+      "payoff",
+      "publish, and the site is on a laptop"
+    ],
+    [
+      79,
+      "step",
+      "one last extra: the code itself"
+    ],
+    [
+      91,
+      "close",
+      "your turn, then the address"
+    ]
+  ],
+  "notes": {
+    "summary": "High-energy SaaS launch: one phrase at a time, big colour, and real screens that grow out of the shapes.",
+    "hook": "Two short text beats set up a gap, then the name lands full-frame at about 7 seconds.",
+    "pacing": "Something new about every second for the first 28 seconds, then two to four seconds per screen action. Speed goes to words; screens get time.",
+    "visuals": "Cream stage and hot gradient shapes. A flower opens into a website; a glowing pill is the prompt box, then shrinks into the app window.",
+    "text": "One to four words, centred, one phrase per beat. Key words are huge and gradient-filled; the rest are small and black.",
+    "sound": "Not studied by ear. YouTube's automatic captions mark music and find no speech.",
+    "script": "Gap, name, proof, one example, three new things each with a title and an action, invitation."
+  },
+  "borrow": [
+    "Give words one second and screens three",
+    "Let a shape become the next scene: flower to website, pill to window",
+    "Swap between cream, black and full colour to reset the eye",
+    "Oversized cursor and one button cropped huge"
+  ],
+  "avoid": [
+    "Three features at this speed without a title before each",
+    "Copying the glow without a brand reason for it"
+  ],
+  "replayed": {
+    "at": [
+      13,
+      19,
+      26
+    ],
+    "checked": "2026-12-29"
+  }
+}

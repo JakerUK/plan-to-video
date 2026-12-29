@@ -1,0 +1,45 @@
+# How the MCP server fits together
+For whoever works on it next. `mcp.mjs` is the way in; everything else is a small script it calls.
+
+```
+their AI  ->  mcp.mjs  ->  transcribe.py   words and where a voice is heard (Whisper, on this computer)
+                           cut.mjs         proposes cuts, never makes them
+                           graphics.mjs    kind + words -> animated clip in their style (HyperFrames)
+                           draft.mjs       cut list -> video, one cached file per kept part (FFmpeg)
+                           frames.mjs      contact sheet, so the AI sees its work
+                           plan.mjs        the plan: checks it against references/guardrails.json, draws storyboard.html, locks the edit
+                           study.mjs       measures a video they like, keeps what was learned as a style
+                           beats.py        does it cut to the music (librosa)
+                           listen.mjs      finds sound effects between the words
+                           feedback.mjs    checks every render, notes what the person changes
+                           library.mjs     searches styles and notes, returns four at most: theirs first, unproven ones marked
+~/.plan-to-video/          style.json, voice.md, fonts/, music/, library/, scores: theirs, never in the repository
+<video folder>/transcript.cuts.json        the whole edit: cuts, shots, graphics, text, sfx, music, shape
+```
+
+## Decisions
+- **The model writes words and moments, code does design.** A graphic is about 40 tokens. Hand-written HTML is thousands.
+- **Times are in the original recording**, so changing a cut moves nothing. A time can be the words said there.
+- **B-roll and graphics run in finished-video time**: a cut in the voice does not make the picture jump.
+- **No yes, no edit.** `edit` and `render` refuse until the plan is approved; a changed plan needs a new yes. Videos drafted
+  before plans existed carry on. Their own `limits` in style.json beat the category's, which beat everyone's.
+- **Draw once.** Graphics are cached by content; the ones that changed share one browser render. When a graphic stops
+  moving, the rest is a loop, so a long hold costs nothing.
+- **Nothing waits past 45 seconds.** Long tools answer STILL WORKING and carry on; the same call picks the result up.
+- **No AI service of its own.** The person's AI subscription is the only model. No keys.
+- Taste belongs in `style.json` (`animation`, `background`, `screen`, `music`, `rules`), not in code.
+
+## Style keys the server reads
+`colors`, `font`, `captionFont`, `graphicFont`, `weight`, `radius`, `animation` light|medium|heavy (light only fades),
+`background` plain|dots, `screen` full|window (how recordings are shown), `grade`, `music` {file, lufs, credit}, `rules`, `limits` (any key from references/guardrails.json, such as {"hold": 20}).
+
+## Checking it
+`npm test` is quick and needs no video. `npm run smoke` runs the server on a made-up ten second clip and leaves two pictures.
+
+## Not done yet
+- Sound effects under words or over drums are not found; the study says so instead of guessing.
+- `docs/`, `build.mjs` and the `make-video` skill are the older route with cutouts and 3D; product demos still live there.
+- Demo and launch films through the MCP: a moving camera on a screen recording, music-led timing.
+- Judging delivery. Only repeated words are found; which take is better is the person's call.
+- YouTube retention as a signal. Real token and time figures for a whole video.
+- Before publishing: remove `examples/flat-youtube/`, which holds one person's video.

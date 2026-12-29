@@ -10,6 +10,9 @@
     "orientation": [
       "horizontal"
     ],
+    "voice": [
+      "on-camera"
+    ],
     "pace": [
       "steady"
     ],
@@ -128,5 +131,13 @@
   ],
   "avoid": [
     "Outros that run past the last idea"
-  ]
+  ],
+  "replayed": {
+    "at": [
+      485,
+      610,
+      802
+    ],
+    "checked": "2026-12-29"
+  }
 }

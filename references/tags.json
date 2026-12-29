@@ -1,6 +1,11 @@
 {
   "category": {
-    "talking-head": [
+    "tutorial": [
+      "how to",
+      "screencast",
+      "guide",
+      "lesson",
+      "talking head",
       "speaker",
       "facecam",
       "to camera",
@@ -10,46 +15,35 @@
       "reaction",
       "opinion",
       "drama",
-      "analysis"
-    ],
-    "faceless": [
-      "voiceover",
-      "no face",
-      "narrated"
-    ],
-    "product-demo": [
-      "demo",
-      "launch",
-      "saas",
-      "app walkthrough",
-      "promo"
-    ],
-    "tutorial": [
-      "how to",
-      "screencast",
-      "walkthrough",
-      "guide"
+      "analysis",
+      "essay",
+      "video essay"
     ],
     "documentary": [
-      "essay",
-      "video essay",
       "story",
-      "investigation"
+      "investigation",
+      "vlog",
+      "travel",
+      "day in the life"
+    ],
+    "animation": [
+      "motion graphics",
+      "kinetic type",
+      "explainer animation",
+      "animated"
     ],
     "podcast": [
       "interview",
       "conversation",
       "clips"
     ],
-    "vlog": [
-      "day in the life",
-      "travel",
-      "lifestyle"
-    ],
-    "motion-graphics": [
-      "animation",
-      "kinetic type",
-      "explainer animation"
+    "product-demo": [
+      "demo",
+      "launch",
+      "saas",
+      "app walkthrough",
+      "promo",
+      "advert"
     ]
   },
   "length": {
@@ -59,12 +53,10 @@
       "reel",
       "tiktok"
     ],
-    "mid-form": [
-      "medium length"
-    ],
     "long-form": [
       "long",
-      "longform"
+      "longform",
+      "medium length"
     ]
   },
   "orientation": {
@@ -81,6 +73,23 @@
       "1:1"
     ]
   },
+  "voice": {
+    "on-camera": [
+      "presenter",
+      "talking head",
+      "facecam"
+    ],
+    "voice-only": [
+      "faceless",
+      "voiceover",
+      "narrated",
+      "no face"
+    ],
+    "no-voice": [
+      "no speech",
+      "music only"
+    ]
+  },
   "pace": {
     "slow": [
       "calm pace",
@@ -93,7 +102,11 @@
       "fast paced",
       "quick",
       "energetic",
-      "punchy"
+      "punchy",
+      "a lot of energy",
+      "lots of energy",
+      "high energy",
+      "hype"
     ]
   },
   "purpose": {
@@ -171,6 +184,29 @@
       "cinema",
       "movies",
       "filmmaking"
+    ],
+    "saas": [
+      "web app",
+      "b2b"
+    ],
+    "mobile-app": [
+      "phone app",
+      "ios app",
+      "android app"
+    ],
+    "developer-tools": [
+      "developer tool",
+      "api",
+      "cli",
+      "open source"
+    ],
+    "ecommerce": [
+      "shop",
+      "store"
+    ],
+    "hardware": [
+      "physical product",
+      "device"
     ]
   },
   "feel": {

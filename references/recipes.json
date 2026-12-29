@@ -1,0 +1,917 @@
+[
+ {
+  "id": "saas-launch",
+  "category": "product-demo",
+  "format": "demo",
+  "match": [
+   "saas",
+   "software",
+   "web app",
+   "platform",
+   "dashboard",
+   "startup",
+   "b2b",
+   "desktop app",
+   "app for windows",
+   "app for mac"
+  ],
+  "seconds": [
+   20,
+   55,
+   80
+  ],
+  "style": "product-black",
+  "beats": [
+   {
+    "at": 0,
+    "role": "hook",
+    "energy": 4,
+    "music": "build",
+    "shows": "A blunt complaint, the gap in a few words, or the product already at work",
+    "promises": true
+   },
+   {
+    "at": 12,
+    "role": "context",
+    "energy": 2,
+    "music": "low",
+    "shows": "The name, large, for one breath"
+   },
+   {
+    "at": 24,
+    "role": "step",
+    "energy": 4,
+    "music": "build",
+    "shows": "One real request or action, cropped close"
+   },
+   {
+    "at": 42,
+    "role": "step",
+    "energy": 3,
+    "music": "build",
+    "shows": "Two or three more actions in the same place, each named in 1 to 4 words"
+   },
+   {
+    "at": 66,
+    "role": "payoff",
+    "energy": 5,
+    "music": "full",
+    "shows": "The result out in the world: the live site, the finished deck, the fix shipped"
+   },
+   {
+    "at": 80,
+    "role": "proof",
+    "energy": 3,
+    "music": "full",
+    "shows": "Range, quickly: other people, other results, or one true number"
+   },
+   {
+    "at": 90,
+    "role": "close",
+    "energy": 2,
+    "music": "low",
+    "shows": "Name and address, held still for 3 to 5 seconds"
+   }
+  ],
+  "do": [
+   "Show the real interface, cropped to the part in use",
+   "Give words about 1 second and screens 2 to 4",
+   "Write the claim inside the interface, or in a small label beside the action",
+   "Let one shape become the next scene"
+  ],
+  "avoid": [
+   "More than three features, or one with no title",
+   "Whole dashboards at a size nobody can read",
+   "Claims such as \"supercharge your workflow\""
+  ],
+  "needs": [
+   "3 to 6 clean screenshots or a screen recording",
+   "The one task to show",
+   "The product name, one line about it, and the link"
+  ],
+  "based_on": [
+   "product-demo/lovable-lovable-2-0-is-here",
+   "product-demo/pitch-pitch-agent-on-brand-ai-presentations",
+   "product-demo/posthog-tag-posthog-in-slack",
+   "product-demo/linear-introducing-the-new-linear"
+  ]
+ },
+ {
+  "id": "mobile-app",
+  "category": "product-demo",
+  "format": "demo",
+  "match": [
+   "mobile app",
+   "phone app",
+   "ios app",
+   "iphone",
+   "android",
+   "app store"
+  ],
+  "seconds": [
+   15,
+   40,
+   60
+  ],
+  "style": "product-black",
+  "beats": [
+   {
+    "at": 0,
+    "role": "hook",
+    "energy": 4,
+    "music": "build",
+    "shows": "A real moment on a phone: a message, a problem, a question",
+    "promises": true
+   },
+   {
+    "at": 16,
+    "role": "step",
+    "energy": 3,
+    "music": "build",
+    "shows": "One job in full: ask, tap, result"
+   },
+   {
+    "at": 40,
+    "role": "step",
+    "energy": 4,
+    "music": "build",
+    "shows": "Two to four more jobs, each quicker than the last"
+   },
+   {
+    "at": 68,
+    "role": "payoff",
+    "energy": 5,
+    "music": "full",
+    "shows": "The result in real life, or many results at once"
+   },
+   {
+    "at": 90,
+    "role": "close",
+    "energy": 2,
+    "music": "low",
+    "shows": "Icon, name, store"
+   }
+  ],
+  "do": [
+   "Vertical: let the recording fill the screen, with no phone drawn around it",
+   "Horizontal: crop the phone, and put one line beside it",
+   "Zoom until one button or field fills the width",
+   "Every tap has a visible result"
+  ],
+  "avoid": [
+   "A tiny phone in the middle of an empty frame",
+   "Spinning the phone, unless the spin hides a change of screen"
+  ],
+  "needs": [
+   "Phone screenshots or a recording",
+   "App icon",
+   "Which store it is in"
+  ],
+  "based_on": [
+   "product-demo/the-browser-company-arc-search-for-iphone",
+   "product-demo/claude-introducing-widgets-on-ios",
+   "product-demo/things-meet-the-all-new-things",
+   "product-demo/pitch-introducing-pitch-for-mobile"
+  ]
+ },
+ {
+  "id": "ai-tool",
+  "category": "product-demo",
+  "format": "demo",
+  "match": [
+   "ai tool",
+   "ai app",
+   "ai product",
+   "chatbot",
+   "assistant",
+   "agent",
+   "ai"
+  ],
+  "seconds": [
+   20,
+   50,
+   80
+  ],
+  "style": "product-black",
+  "beats": [
+   {
+    "at": 0,
+    "role": "hook",
+    "energy": 4,
+    "music": "build",
+    "shows": "The finished output, or a job already being done",
+    "promises": true
+   },
+   {
+    "at": 12,
+    "role": "context",
+    "energy": 2,
+    "music": "low",
+    "shows": "Name and one plain line"
+   },
+   {
+    "at": 20,
+    "role": "step",
+    "energy": 3,
+    "music": "build",
+    "shows": "A real, specific request is typed, large"
+   },
+   {
+    "at": 36,
+    "role": "step",
+    "energy": 4,
+    "music": "build",
+    "shows": "It works: real output arriving, time cut out honestly"
+   },
+   {
+    "at": 54,
+    "role": "payoff",
+    "energy": 5,
+    "music": "full",
+    "shows": "The result in full, in use, long enough to judge"
+   },
+   {
+    "at": 74,
+    "role": "proof",
+    "energy": 3,
+    "music": "full",
+    "shows": "Control or range: change the result once, or show several more requests at 2 seconds each"
+   },
+   {
+    "at": 91,
+    "role": "close",
+    "energy": 2,
+    "music": "low",
+    "shows": "Name and where to try it"
+   }
+  ],
+  "do": [
+   "Use real output, and say so when waiting time is cut",
+   "A request the viewer would really make",
+   "One example in full, the rest in brief",
+   "State a fact in three words, then prove it in the next shot"
+  ],
+  "avoid": [
+   "Glowing brains, sparkles and purple gradients",
+   "Faked or hand-improved output",
+   "Listing abilities that are never shown"
+  ],
+  "needs": [
+   "One real request with its real output",
+   "A screen recording if there is one",
+   "Name and link"
+  ],
+  "based_on": [
+   "product-demo/lottiefiles-introducing-lottie-ai",
+   "product-demo/n8n-introducing-nod",
+   "product-demo/claude-introducing-widgets-on-ios",
+   "product-demo/tldraw-tldraw-computer-teaser",
+   "product-demo/the-browser-company-dia-never-explain-yourself-again"
+  ]
+ },
+ {
+  "id": "developer-tool",
+  "category": "product-demo",
+  "format": "demo",
+  "match": [
+   "developer tool",
+   "dev tool",
+   "api",
+   "cli",
+   "library",
+   "framework",
+   "github",
+   "sdk",
+   "code"
+  ],
+  "seconds": [
+   20,
+   55,
+   90
+  ],
+  "style": "calm-dark",
+  "beats": [
+   {
+    "at": 0,
+    "role": "hook",
+    "energy": 4,
+    "music": "build",
+    "shows": "Real users asking for it, what it does that others do not, or its output already running",
+    "promises": true
+   },
+   {
+    "at": 14,
+    "role": "context",
+    "energy": 2,
+    "music": "low",
+    "shows": "Name, and what it is in one line"
+   },
+   {
+    "at": 24,
+    "role": "step",
+    "energy": 4,
+    "music": "build",
+    "shows": "One command or a few lines, and the result coming out of it"
+   },
+   {
+    "at": 46,
+    "role": "step",
+    "energy": 3,
+    "music": "build",
+    "shows": "Two or three more: name each in 1 to 3 words, then show it"
+   },
+   {
+    "at": 70,
+    "role": "payoff",
+    "energy": 5,
+    "music": "full",
+    "shows": "The most wanted part, kept for last, full screen"
+   },
+   {
+    "at": 82,
+    "role": "proof",
+    "energy": 3,
+    "music": "build",
+    "shows": "Users, contributors, licence or speed: true facts only"
+   },
+   {
+    "at": 92,
+    "role": "close",
+    "energy": 2,
+    "music": "low",
+    "shows": "Install command alone, then the link"
+   }
+  ],
+  "do": [
+   "Three to eight lines of code at most, large, with one part changing",
+   "Turn output into a picture as soon as you can",
+   "Say what a command is for above it",
+   "Let a real engineer or user speak, if there is one"
+  ],
+  "avoid": [
+   "Whole editor windows with tiny text",
+   "Matrix rain and hacker clichés",
+   "Explaining how it is built before showing it work"
+  ],
+  "needs": [
+   "The command or code, and its real output",
+   "Repository link and licence"
+  ],
+  "based_on": [
+   "product-demo/excalidraw-excalidraw-in-seconds-meet-the-cli",
+   "product-demo/tailwind-labs-announcing-tailwind-css-v2-0",
+   "product-demo/zed-zed-is-1-0",
+   "product-demo/planetscale-planetscale-for-postgres",
+   "product-demo/resend-react-email-6-open-source-email-editor"
+  ]
+ },
+ {
+  "id": "feature-update",
+  "category": "product-demo",
+  "format": "demo",
+  "match": [
+   "new feature",
+   "feature update",
+   "update",
+   "release",
+   "changelog",
+   "whats new"
+  ],
+  "seconds": [
+   10,
+   25,
+   45
+  ],
+  "style": "product-black",
+  "beats": [
+   {
+    "at": 0,
+    "role": "hook",
+    "energy": 4,
+    "music": "build",
+    "shows": "The everyday problem, or the new thing already happening",
+    "promises": true
+   },
+   {
+    "at": 20,
+    "role": "step",
+    "energy": 3,
+    "music": "build",
+    "shows": "One action, shown in full"
+   },
+   {
+    "at": 42,
+    "role": "payoff",
+    "energy": 5,
+    "music": "full",
+    "shows": "What it gives them, held long enough to judge"
+   },
+   {
+    "at": 62,
+    "role": "proof",
+    "energy": 4,
+    "music": "full",
+    "shows": "The same again with two to four new examples, faster each time"
+   },
+   {
+    "at": 88,
+    "role": "close",
+    "energy": 2,
+    "music": "low",
+    "shows": "Feature name, and who has it"
+   }
+  ],
+  "do": [
+   "Start on the problem or the feature; existing users know the product",
+   "One feature per film",
+   "If the feature is visual, make the film with it: a gesture as the transition, a tilt as the camera"
+  ],
+  "avoid": [
+   "Introducing the company again",
+   "Showing every setting"
+  ],
+  "needs": [
+   "A recording of the feature",
+   "Its name and who has it"
+  ],
+  "based_on": [
+   "product-demo/the-browser-company-pinch-to-summarize",
+   "product-demo/the-browser-company-voice-search-in-arc-search",
+   "product-demo/craft-introducing-the-code-editor-in-craft",
+   "product-demo/raycast-raycast-focus-enter-flow-state",
+   "product-demo/framer-3d-transforms-in-framer"
+  ]
+ },
+ {
+  "id": "tutorial",
+  "category": "tutorial",
+  "format": "talking-head",
+  "match": [
+   "tutorial",
+   "how to",
+   "guide",
+   "lesson",
+   "teach",
+   "course",
+   "walkthrough"
+  ],
+  "seconds": [
+   60,
+   300,
+   720
+  ],
+  "style": "calm-dark",
+  "beats": [
+   {
+    "at": 0,
+    "role": "hook",
+    "energy": 4,
+    "music": "low",
+    "shows": "The finished result working"
+   },
+   {
+    "at": 5,
+    "role": "promise",
+    "energy": 3,
+    "music": "low",
+    "shows": "What they will have at the end, and what they need"
+   },
+   {
+    "at": 10,
+    "role": "step",
+    "energy": 2,
+    "music": "low",
+    "shows": "Step one, on the real screen"
+   },
+   {
+    "at": 32,
+    "role": "step",
+    "energy": 3,
+    "music": "build",
+    "shows": "Step two"
+   },
+   {
+    "at": 52,
+    "role": "turn",
+    "energy": 1,
+    "music": "silence",
+    "shows": "The mistake everyone makes here"
+   },
+   {
+    "at": 60,
+    "role": "step",
+    "energy": 3,
+    "music": "build",
+    "shows": "The fix, then step three"
+   },
+   {
+    "at": 82,
+    "role": "payoff",
+    "energy": 4,
+    "music": "full",
+    "shows": "The result again, now theirs"
+   },
+   {
+    "at": 94,
+    "role": "close",
+    "energy": 2,
+    "music": "low",
+    "shows": "The next thing to try"
+   }
+  ],
+  "do": [
+   "Show the result before the first step",
+   "Zoom to the control being used",
+   "Say why, not only where to click"
+  ],
+  "avoid": [
+   "A long introduction",
+   "Skipping a step because it is obvious"
+  ],
+  "needs": [
+   "A recording of you and of the screen",
+   "The finished result"
+  ],
+  "based_on": "judgement"
+ },
+ {
+  "id": "explainer",
+  "category": "documentary",
+  "format": "faceless",
+  "match": [
+   "explainer",
+   "explain",
+   "how does",
+   "science",
+   "concept",
+   "educational",
+   "documentary",
+   "animation"
+  ],
+  "seconds": [
+   45,
+   240,
+   720
+  ],
+  "style": "warm-paper",
+  "beats": [
+   {
+    "at": 0,
+    "role": "hook",
+    "energy": 4,
+    "music": "low",
+    "shows": "A familiar thing doing something odd"
+   },
+   {
+    "at": 6,
+    "role": "promise",
+    "energy": 3,
+    "music": "low",
+    "shows": "The one question, in plain words"
+   },
+   {
+    "at": 12,
+    "role": "context",
+    "energy": 2,
+    "music": "low",
+    "shows": "The simplest version of the picture"
+   },
+   {
+    "at": 30,
+    "role": "step",
+    "energy": 3,
+    "music": "build",
+    "shows": "The same picture gains one part"
+   },
+   {
+    "at": 52,
+    "role": "turn",
+    "energy": 1,
+    "music": "silence",
+    "shows": "Where the simple version breaks"
+   },
+   {
+    "at": 62,
+    "role": "step",
+    "energy": 3,
+    "music": "build",
+    "shows": "The missing part, added to the same picture"
+   },
+   {
+    "at": 80,
+    "role": "payoff",
+    "energy": 5,
+    "music": "full",
+    "shows": "The question answered in one image"
+   },
+   {
+    "at": 94,
+    "role": "close",
+    "energy": 2,
+    "music": "low",
+    "shows": "Where else you will now notice it"
+   }
+  ],
+  "do": [
+   "Grow one diagram instead of making new ones",
+   "Answer smaller questions on the way to the big one"
+  ],
+  "avoid": [
+   "A new unrelated stock clip for each sentence",
+   "Terms the viewer does not need yet"
+  ],
+  "needs": [
+   "A script or voiceover",
+   "Any real pictures of the subject, with rights"
+  ],
+  "based_on": [
+   "animation/primal-space-what-if-we-turned-on-voyager-1-s-camera",
+   "animation/3blue1brown-but-what-is-a-neural-network-deep-learning-chapter-1"
+  ]
+ },
+ {
+  "id": "true-story",
+  "category": "documentary",
+  "format": "faceless",
+  "match": [
+   "documentary",
+   "true story",
+   "true crime",
+   "investigation",
+   "history",
+   "mystery",
+   "case study",
+   "rise and fall"
+  ],
+  "seconds": [
+   60,
+   480,
+   1200
+  ],
+  "style": "calm-dark",
+  "beats": [
+   {
+    "at": 0,
+    "role": "hook",
+    "energy": 4,
+    "music": "low",
+    "shows": "The strangest true moment, without its explanation"
+   },
+   {
+    "at": 5,
+    "role": "promise",
+    "energy": 3,
+    "music": "build",
+    "shows": "The question the film will answer"
+   },
+   {
+    "at": 10,
+    "role": "context",
+    "energy": 2,
+    "music": "low",
+    "shows": "Place, date, person: map, document or photo"
+   },
+   {
+    "at": 28,
+    "role": "step",
+    "energy": 3,
+    "music": "build",
+    "shows": "What happened next, with evidence"
+   },
+   {
+    "at": 48,
+    "role": "proof",
+    "energy": 4,
+    "music": "build",
+    "shows": "The document or recording that changes things"
+   },
+   {
+    "at": 62,
+    "role": "turn",
+    "energy": 1,
+    "music": "silence",
+    "shows": "What everyone had wrong"
+   },
+   {
+    "at": 72,
+    "role": "step",
+    "energy": 3,
+    "music": "build",
+    "shows": "The story again, seen correctly"
+   },
+   {
+    "at": 86,
+    "role": "payoff",
+    "energy": 5,
+    "music": "full",
+    "shows": "The answer, and what it cost"
+   },
+   {
+    "at": 95,
+    "role": "close",
+    "energy": 2,
+    "music": "low",
+    "shows": "One quiet image"
+   }
+  ],
+  "do": [
+   "Name the source of each claim on screen",
+   "Hold on evidence long enough to read it",
+   "Silence before the turn"
+  ],
+  "avoid": [
+   "Inventing dialogue or pictures of real people",
+   "Dread music under everything"
+  ],
+  "needs": [
+   "A script with sources",
+   "Photos, maps or documents you may use"
+  ],
+  "based_on": [
+   "documentary/veritasium-why-it-was-almost-impossible-to-make-the-blue-led",
+   "documentary/lemmino-cicada-3301-an-internet-mystery"
+  ]
+ },
+ {
+  "id": "list",
+  "category": "documentary",
+  "format": "faceless",
+  "match": [
+   "list",
+   "listicle",
+   "top 10",
+   "best",
+   "ranking",
+   "tools you need",
+   "mistakes"
+  ],
+  "seconds": [
+   45,
+   300,
+   720
+  ],
+  "style": "calm-dark",
+  "beats": [
+   {
+    "at": 0,
+    "role": "hook",
+    "energy": 4,
+    "music": "build",
+    "shows": "The most surprising item, unnamed"
+   },
+   {
+    "at": 5,
+    "role": "promise",
+    "energy": 3,
+    "music": "low",
+    "shows": "How many, and how they were chosen"
+   },
+   {
+    "at": 10,
+    "role": "step",
+    "energy": 3,
+    "music": "low",
+    "shows": "The first items, quick, one real picture each"
+   },
+   {
+    "at": 38,
+    "role": "step",
+    "energy": 4,
+    "music": "build",
+    "shows": "The useful middle, faster"
+   },
+   {
+    "at": 62,
+    "role": "turn",
+    "energy": 1,
+    "music": "silence",
+    "shows": "The popular one that did not make it, and why"
+   },
+   {
+    "at": 72,
+    "role": "payoff",
+    "energy": 5,
+    "music": "full",
+    "shows": "The top item, given twice the time"
+   },
+   {
+    "at": 92,
+    "role": "close",
+    "energy": 2,
+    "music": "low",
+    "shows": "All of them on one screen"
+   }
+  ],
+  "do": [
+   "Give each item one real picture and one reason",
+   "Change the layout every few items",
+   "End with the full list, held for a screenshot"
+  ],
+  "avoid": [
+   "The same card for every item",
+   "Padding the number"
+  ],
+  "needs": [
+   "The items, in order, with a reason for each",
+   "A real picture or screen of each"
+  ],
+  "based_on": [
+   "tutorial/jeff-su-the-only-ai-tools-you-need-12-minute-guide"
+  ]
+ },
+ {
+  "id": "talking-head",
+  "category": "tutorial",
+  "format": "talking-head",
+  "match": [
+   "talking head",
+   "to camera",
+   "webcam",
+   "my recording",
+   "opinion",
+   "advice",
+   "documentary",
+   "commentary"
+  ],
+  "seconds": [
+   45,
+   240,
+   720
+  ],
+  "style": "calm-dark",
+  "beats": [
+   {
+    "at": 0,
+    "role": "hook",
+    "energy": 4,
+    "music": "low",
+    "shows": "You, close, mid-thought"
+   },
+   {
+    "at": 5,
+    "role": "promise",
+    "energy": 3,
+    "music": "low",
+    "shows": "You; a few words behind you"
+   },
+   {
+    "at": 12,
+    "role": "context",
+    "energy": 2,
+    "music": "low",
+    "shows": "Your own example, shown for real"
+   },
+   {
+    "at": 30,
+    "role": "step",
+    "energy": 3,
+    "music": "build",
+    "shows": "You in a small frame, one graphic"
+   },
+   {
+    "at": 55,
+    "role": "turn",
+    "energy": 1,
+    "music": "silence",
+    "shows": "Back to you. Nothing else on screen"
+   },
+   {
+    "at": 66,
+    "role": "proof",
+    "energy": 3,
+    "music": "build",
+    "shows": "The evidence, full screen"
+   },
+   {
+    "at": 82,
+    "role": "payoff",
+    "energy": 5,
+    "music": "full",
+    "shows": "You, saying the one line that matters"
+   },
+   {
+    "at": 94,
+    "role": "close",
+    "energy": 2,
+    "music": "low",
+    "shows": "You"
+   }
+  ],
+  "do": [
+   "Stay on the face for stories and opinions",
+   "Graphics only when they show something words cannot"
+  ],
+  "avoid": [
+   "A cut or zoom every second",
+   "Captions repeating what a graphic says"
+  ],
+  "needs": [
+   "One recording",
+   "Screens or photos of anything you mention"
+  ],
+  "based_on": [
+   "tutorial/ali-abdaal-the-skills-behind-financial-freedom",
+   "tutorial/jeff-su-ai-agents-clearly-explained"
+  ]
+ }
+]

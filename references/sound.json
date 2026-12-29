@@ -10,7 +10,7 @@
       "bpm": 144,
       "fits": [
         "entertaining",
-        "vlog"
+        "documentary"
       ],
       "feel": [
         "playful"
@@ -29,7 +29,7 @@
       "bpm": 87,
       "fits": [
         "entertaining",
-        "vlog",
+        "documentary",
         "commentary"
       ],
       "feel": [
@@ -106,7 +106,7 @@
       "credit": "\"Carefree\" Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0. http://creativecommons.org/licenses/by/4.0/",
       "bpm": 96,
       "fits": [
-        "vlog",
+        "documentary",
         "tutorial",
         "inspiring"
       ],
@@ -128,8 +128,7 @@
       "bpm": 92,
       "fits": [
         "tutorial",
-        "learning",
-        "talking-head"
+        "learning"
       ],
       "feel": [
         "clean",
@@ -149,7 +148,6 @@
       "fits": [
         "tutorial",
         "learning",
-        "talking-head",
         "podcast"
       ],
       "feel": [
@@ -168,7 +166,7 @@
       "bpm": 70,
       "fits": [
         "inspiring",
-        "vlog",
+        "documentary",
         "learning"
       ],
       "feel": [
@@ -188,8 +186,7 @@
       "bpm": 100,
       "fits": [
         "tutorial",
-        "product-demo",
-        "talking-head"
+        "product-demo"
       ],
       "feel": [
         "clean",
@@ -248,7 +245,7 @@
       "credit": "LEMMiNO - Cipher https://www.youtube.com/watch?v=b0q5PR1xpA0 CC BY-SA 4.0",
       "fits": [
         "documentary",
-        "faceless",
+        "animation",
         "informing"
       ],
       "feel": [
@@ -271,7 +268,7 @@
       "credit": "LEMMiNO - Firecracker https://www.youtube.com/watch?v=ulfoU2MziOc CC BY-SA 4.0",
       "fits": [
         "documentary",
-        "faceless",
+        "animation",
         "informing"
       ],
       "feel": [
@@ -291,7 +288,7 @@
       "credit": "LEMMiNO - Encounters https://www.youtube.com/watch?v=xdwWCl_5x2s CC BY-SA 4.0",
       "fits": [
         "documentary",
-        "faceless",
+        "animation",
         "informing"
       ],
       "feel": [
@@ -311,7 +308,7 @@
       "credit": "LEMMiNO - Nocturnal https://www.youtube.com/watch?v=epmoV2HRs9U CC BY-SA 4.0",
       "fits": [
         "documentary",
-        "faceless",
+        "animation",
         "informing"
       ],
       "feel": [
@@ -332,7 +329,7 @@
       "fits": [
         "documentary",
         "inspiring",
-        "faceless"
+        "animation"
       ],
       "feel": [
         "cinematic",
@@ -352,7 +349,7 @@
       "fits": [
         "documentary",
         "inspiring",
-        "faceless"
+        "animation"
       ],
       "feel": [
         "cinematic",
@@ -372,7 +369,7 @@
       "fits": [
         "documentary",
         "inspiring",
-        "faceless"
+        "animation"
       ],
       "feel": [
         "cinematic",
@@ -410,8 +407,7 @@
       "licence": "CC BY-SA, as marked on SoundCloud",
       "credit": "LAKEY INSPIRED - Chill Day https://soundcloud.com/lakeyinspired/chill-day CC BY-SA",
       "fits": [
-        "vlog",
-        "talking-head",
+        "documentary",
         "tutorial"
       ],
       "feel": [
@@ -431,8 +427,8 @@
       "credit": "Copy the exact credit from the track's page on ncs.io",
       "fits": [
         "entertaining",
-        "motion-graphics",
-        "vlog"
+        "animation",
+        "documentary"
       ],
       "feel": [
         "bold"
@@ -450,8 +446,8 @@
       "credit": "Copy the exact credit from the track's page on ncs.io",
       "fits": [
         "entertaining",
-        "motion-graphics",
-        "vlog"
+        "animation",
+        "documentary"
       ],
       "feel": [
         "bold"
@@ -467,8 +463,8 @@
       "use": "subscription",
       "licence": "Epidemic Sound",
       "fits": [
-        "faceless",
         "documentary",
+        "animation",
         "learning"
       ],
       "note": "Credited in an engineering explainer.",
@@ -484,8 +480,8 @@
       "use": "subscription",
       "licence": "Epidemic Sound",
       "fits": [
-        "faceless",
         "documentary",
+        "animation",
         "learning"
       ],
       "note": "Credited in an engineering explainer.",
@@ -501,8 +497,8 @@
       "use": "subscription",
       "licence": "Epidemic Sound",
       "fits": [
-        "faceless",
         "documentary",
+        "animation",
         "learning"
       ],
       "note": "Credited in an engineering explainer.",
@@ -518,8 +514,8 @@
       "use": "subscription",
       "licence": "Epidemic Sound",
       "fits": [
-        "faceless",
         "documentary",
+        "animation",
         "informing"
       ],
       "note": "Credited in a 3D news reconstruction.",
@@ -535,8 +531,8 @@
       "use": "subscription",
       "licence": "Epidemic Sound",
       "fits": [
-        "faceless",
         "documentary",
+        "animation",
         "informing"
       ],
       "note": "Credited in a 3D news reconstruction.",
@@ -552,8 +548,8 @@
       "use": "subscription",
       "licence": "Epidemic Sound",
       "fits": [
-        "faceless",
         "documentary",
+        "animation",
         "informing"
       ],
       "note": "Credited in a 3D news reconstruction.",
@@ -569,7 +565,7 @@
       "use": "ask",
       "licence": "Copyrighted, no longer free on NCS",
       "fits": [
-        "vlog",
+        "documentary",
         "entertaining"
       ],
       "feel": [
@@ -586,7 +582,7 @@
       "use": "ask",
       "licence": "NCS upload is now private",
       "fits": [
-        "vlog",
+        "documentary",
         "entertaining"
       ],
       "feel": [
@@ -604,7 +600,7 @@
       "use": "ask",
       "licence": "No free licence found",
       "fits": [
-        "vlog",
+        "documentary",
         "entertaining"
       ],
       "feel": [
@@ -622,7 +618,7 @@
       "use": "ask",
       "licence": "All rights reserved, as marked on SoundCloud",
       "fits": [
-        "vlog",
+        "documentary",
         "entertaining"
       ],
       "feel": [
@@ -640,7 +636,7 @@
       "use": "ask",
       "licence": "All rights reserved; the artist has his own terms",
       "fits": [
-        "vlog",
+        "documentary",
         "entertaining"
       ],
       "feel": [
@@ -662,8 +658,7 @@
       ],
       "fits": [
         "tutorial",
-        "product-demo",
-        "talking-head"
+        "product-demo"
       ],
       "moment": "A button is pressed or one key item lands.",
       "avoid": "One on every item.",
@@ -678,9 +673,9 @@
         "turn"
       ],
       "fits": [
-        "talking-head",
+        "tutorial",
         "product-demo",
-        "motion-graphics"
+        "animation"
       ],
       "moment": "Something large slides or the scene changes once.",
       "avoid": "Every cut. It is the fastest way to sound cheap.",
@@ -695,7 +690,7 @@
       ],
       "fits": [
         "tutorial",
-        "vlog",
+        "documentary",
         "entertaining"
       ],
       "moment": "A small, friendly item appears.",
@@ -728,7 +723,7 @@
       "fits": [
         "tutorial",
         "documentary",
-        "faceless"
+        "animation"
       ],
       "moment": "Text is really being typed on screen.",
       "avoid": "Text that is not typed.",
@@ -743,7 +738,7 @@
       ],
       "fits": [
         "documentary",
-        "faceless",
+        "animation",
         "informing"
       ],
       "moment": "A photo or document is presented as evidence.",
@@ -758,7 +753,7 @@
       ],
       "fits": [
         "documentary",
-        "faceless",
+        "animation",
         "learning"
       ],
       "moment": "A page, map or file is laid down or turned.",
@@ -807,7 +802,7 @@
       ],
       "fits": [
         "documentary",
-        "faceless"
+        "animation"
       ],
       "moment": "Unease under a quiet moment, instead of music.",
       "avoid": "Light topics, and phone speakers that cannot play it.",
@@ -823,8 +818,7 @@
       ],
       "fits": [
         "documentary",
-        "vlog",
-        "faceless"
+        "animation"
       ],
       "moment": "A place feels real: street, office, rain.",
       "avoid": "Leaving it on under dense explaining.",

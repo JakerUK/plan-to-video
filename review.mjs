@@ -30,6 +30,11 @@ export const RULES = {
     const n = plan.scenes.flatMap((s) => [s.transition, ...(s.items ?? []).map((i) => i.sound)]).filter(Boolean).length;
     return n > Math.max(2, plan.duration / 4) ? [`${n} effects in ${plan.duration}s. Keep them for key moments.`] : [];
   },
+  "crowded": (plan) =>
+    plan.shape !== "tall" ? [] : plan.scenes.flatMap((s) => {
+      const most = s.layout === "graph" ? 5 : !["bullets", "tiles"].includes(s.layout) ? Infinity : onCamera(plan) && s.mode !== "full" ? 4 : 6;
+      return s.items?.length > most ? [`${s.id}: ${s.items.length} items make the text tiny in a tall video. Use ${most} at most, or split the scene.`] : [];
+    }),
   "colour without meaning": (plan) => plan.scenes.filter((s) => s.layout !== "graph" && (s.items ?? []).length > 2 && s.items.every((i) => i.color)).map((s) => `${s.id}: everything is coloured, so nothing stands out.`),
   "unexplained figures": (plan) => plan.scenes.filter((s) => s.layout === "graph" && !s.note).map((s) => `${s.id}: say where the numbers come from in "note".`),
   "out of sync": (plan, words = []) =>
@@ -40,6 +45,12 @@ export const RULES = {
       return said.length && off > 0.8 && `${label(s, i)}: appears ${off.toFixed(1)}s away from the word.`;
     }),
   "no story": (plan) => (plan.story || plan.duration <= 30 ? [] : ['Scenes without a story. Add "story" so script, picture, edit and music are planned together: docs/STORY.md.']),
+  // One object carries the best product demos from the first shot to the logo, so nothing just fades in and out.
+  "no thread": (plan) => {
+    if (plan.format !== "demo" || !plan.story) return [];
+    if (!plan.story.thread?.trim()) return ['Name in story "thread" the one object that carries the film, such as the app\'s own popup. See "Product demos" in docs/QUALITY.md.'];
+    return plan.story.beats.slice(1).filter((b) => !b.becomes?.trim()).map((b) => `${b.role} at ${b.start ?? "?"}s: say in "becomes" how the thread turns into this picture.`);
+  },
   "story": (plan) => (plan.story ? reviewStory(plan).map((f) => `${f.rule}: ${f.what}`) : []),
   "no references": (plan) => (plan.references?.length ? [] : ['Built from nothing. Run: node refs.mjs brief "the look and format", then list the entries used in "references".']),
   "unknown reference": (plan) => (plan.references ?? []).filter((id) => !existsSync(new URL(`references/library/${id}.json`, import.meta.url))).map((id) => `${id} is not in the library.`),

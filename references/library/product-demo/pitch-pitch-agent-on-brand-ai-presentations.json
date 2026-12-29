@@ -1,0 +1,131 @@
+{
+  "title": "Pitch Agent: on-brand AI presentations",
+  "creator": "Pitch",
+  "url": "https://www.youtube.com/watch?v=sFP0JFVk6vs",
+  "category": "product-demo",
+  "style": "real-screen-tour",
+  "tags": {
+    "length": [
+      "short-form"
+    ],
+    "orientation": [
+      "horizontal"
+    ],
+    "voice": [
+      "not-studied"
+    ],
+    "pace": [
+      "fast"
+    ],
+    "purpose": [
+      "announcing",
+      "selling"
+    ],
+    "topic": [
+      "saas",
+      "ai"
+    ],
+    "feel": [
+      "bold",
+      "clean",
+      "playful"
+    ],
+    "colour": [
+      "colourful",
+      "cool-tones",
+      "one-accent"
+    ],
+    "camera": [
+      "screen-follow",
+      "push-in"
+    ],
+    "graphics": [
+      "kinetic-type",
+      "cards",
+      "device-mockup"
+    ],
+    "transitions": [
+      "slide",
+      "morph",
+      "zoom-through"
+    ],
+    "sound": [
+      "not-studied"
+    ],
+    "hook": [
+      "reveal"
+    ],
+    "structure": [
+      "feature-tour"
+    ]
+  },
+  "measured": {
+    "seconds": 64.1,
+    "width": 3840,
+    "height": 2160,
+    "changes_per_min": null,
+    "words_per_min": null,
+    "loudness_lufs": null,
+    "palette": []
+  },
+  "shape": [
+    [
+      0,
+      "hook",
+      "name in under half a second"
+    ],
+    [
+      5,
+      "promise",
+      "three promises, each acted out on a slide"
+    ],
+    [
+      21,
+      "context",
+      "the name again, now with meaning"
+    ],
+    [
+      24,
+      "step",
+      "one prompt becomes a branded deck"
+    ],
+    [
+      37,
+      "step",
+      "fix a headline, swap a photo by asking"
+    ],
+    [
+      66,
+      "proof",
+      "edit, collaborate, deliver: a wall of parts"
+    ],
+    [
+      82,
+      "payoff",
+      "from a prompt to a winning deck"
+    ],
+    [
+      91,
+      "close",
+      "logo and address, held five seconds"
+    ]
+  ],
+  "notes": {
+    "summary": "Fast AI feature launch where each promise is shown happening to a real slide.",
+    "hook": "Name on the first frame, category by 1.5 seconds, then the slides start sliding past.",
+    "pacing": "A new picture about every 1.5 seconds in the first half. The logo at the end holds for five seconds.",
+    "visuals": "Purple gradient stage. Slides in many styles bring the variety while the frame around them stays the same.",
+    "text": "The claim is written inside the demo: the words 'fully editable' are selected and made bold by the cursor.",
+    "sound": "Not studied: no captions or credits to go by.",
+    "script": "Promise in three parts, then the same promise proved in order: make, change, personalise, send."
+  },
+  "borrow": [
+    "Write the claim inside the interface and act on it",
+    "Keep one stage; let the content change style",
+    "Show the edit request in a small box beside the thing it changes",
+    "Repeat the name after the promise, before the demo"
+  ],
+  "avoid": [
+    "The wall of icons near the end: it is texture, not proof"
+  ]
+}

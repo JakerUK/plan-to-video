@@ -1,0 +1,133 @@
+{
+  "title": "GPU Canvas is now live for everyone",
+  "creator": "Rive",
+  "url": "https://www.youtube.com/watch?v=bi9KeInb5Nk",
+  "category": "product-demo",
+  "style": "real-screen-tour",
+  "tags": {
+    "length": [
+      "short-form"
+    ],
+    "orientation": [
+      "horizontal"
+    ],
+    "voice": [
+      "not-studied"
+    ],
+    "pace": [
+      "fast"
+    ],
+    "purpose": [
+      "announcing",
+      "inspiring"
+    ],
+    "topic": [
+      "developer-tools",
+      "design"
+    ],
+    "feel": [
+      "bold",
+      "techy"
+    ],
+    "colour": [
+      "dark",
+      "colourful"
+    ],
+    "camera": [
+      "push-in"
+    ],
+    "graphics": [
+      "screen-recording",
+      "3d-objects",
+      "b-roll"
+    ],
+    "transitions": [
+      "hard-cut",
+      "slide"
+    ],
+    "sound": [
+      "not-studied"
+    ],
+    "hook": [
+      "reveal"
+    ],
+    "structure": [
+      "list"
+    ]
+  },
+  "measured": {
+    "seconds": 52.1,
+    "width": 1920,
+    "height": 1080,
+    "changes_per_min": null,
+    "words_per_min": null,
+    "loudness_lufs": null,
+    "palette": []
+  },
+  "reach": {
+    "views": 20549,
+    "usual": 2980,
+    "checked": "2026-12-26"
+  },
+  "shape": [
+    [
+      0,
+      "hook",
+      "a spinning gem with the name through it"
+    ],
+    [
+      5,
+      "context",
+      "pull back: it is running in the editor"
+    ],
+    [
+      10,
+      "step",
+      "community pieces, one or two shots each"
+    ],
+    [
+      38,
+      "proof",
+      "in a car dashboard, on a real screen"
+    ],
+    [
+      58,
+      "step",
+      "from code to a 3D shape, live"
+    ],
+    [
+      70,
+      "step",
+      "ask for it in words"
+    ],
+    [
+      77,
+      "payoff",
+      "the gem returns, then the biggest pieces"
+    ],
+    [
+      94,
+      "close",
+      "logo"
+    ]
+  ],
+  "notes": {
+    "summary": "Showreel update: about twenty things people made, each running inside the real editor.",
+    "hook": "The best-looking piece first, already moving, then a pull back shows it is live in the product.",
+    "pacing": "Fast: a new piece about every two to three seconds, each already in motion when it appears.",
+    "visuals": "Every piece sits in the same dark editor, which proves it is real. A few shots of physical screens break the pattern.",
+    "text": "Only the feature name, with a small badge beside it.",
+    "sound": "Not studied: no captions or credits to go by.",
+    "script": "Name, proof it is live, range, how it is made, name again, finale."
+  },
+  "borrow": [
+    "Keep the editor visible around the work as proof",
+    "Enter each clip when it is already moving",
+    "Return to the opening piece before the finale",
+    "Cut in a physical screen for relief"
+  ],
+  "avoid": [
+    "Work by other people without credit or permission",
+    "A reel with no order: put the best first and last"
+  ]
+}

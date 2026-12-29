@@ -1,0 +1,134 @@
+{
+  "title": "3D Transforms in Framer",
+  "creator": "Framer",
+  "url": "https://www.youtube.com/watch?v=pnEUKJiKVww",
+  "category": "product-demo",
+  "style": "big-type-launch",
+  "tags": {
+    "length": [
+      "short-form"
+    ],
+    "orientation": [
+      "vertical"
+    ],
+    "voice": [
+      "not-studied"
+    ],
+    "pace": [
+      "slow"
+    ],
+    "purpose": [
+      "announcing"
+    ],
+    "topic": [
+      "saas",
+      "design"
+    ],
+    "feel": [
+      "cinematic",
+      "premium",
+      "calm"
+    ],
+    "colour": [
+      "dark",
+      "neon",
+      "one-accent"
+    ],
+    "camera": [
+      "3d-move"
+    ],
+    "graphics": [
+      "kinetic-type",
+      "3d-objects",
+      "cards"
+    ],
+    "transitions": [
+      "fade",
+      "morph"
+    ],
+    "sound": [
+      "not-studied"
+    ],
+    "hook": [
+      "reveal"
+    ],
+    "structure": [
+      "single-idea"
+    ]
+  },
+  "measured": {
+    "seconds": 46.4,
+    "width": 1080,
+    "height": 1920,
+    "changes_per_min": null,
+    "words_per_min": null,
+    "loudness_lufs": null,
+    "palette": []
+  },
+  "reach": {
+    "views": 28315,
+    "usual": 5350,
+    "checked": "2026-12-26"
+  },
+  "shape": [
+    [
+      0,
+      "hook",
+      "a blue edge of light in the dark"
+    ],
+    [
+      7,
+      "promise",
+      "presents; a spring update; without limits"
+    ],
+    [
+      27,
+      "context",
+      "light draws the logo"
+    ],
+    [
+      35,
+      "step",
+      "posters turn inside a tilted canvas"
+    ],
+    [
+      44,
+      "payoff",
+      "a row of posters fans open in space"
+    ],
+    [
+      58,
+      "step",
+      "one poster dragged about"
+    ],
+    [
+      69,
+      "proof",
+      "the finished page, seen flat"
+    ],
+    [
+      79,
+      "close",
+      "only now, the feature's name"
+    ]
+  ],
+  "notes": {
+    "summary": "Vertical teaser that treats a web feature like a film title sequence and names it last.",
+    "hook": "Light catches an edge you cannot place. It asks what this is, for 12 seconds.",
+    "pacing": "Slow: three to four seconds per shot, with small lines of text between them.",
+    "visuals": "Black with one electric blue. The posters bring all other colour, and tilting them is the feature itself.",
+    "text": "Tiny, centred, one line at a time. The scale contrast with the huge pictures makes it feel expensive.",
+    "sound": "Not studied: no captions or credits to go by.",
+    "script": "Mystery, logo, demonstration, finished page, name."
+  },
+  "borrow": [
+    "Demonstrate a visual feature by filming with it",
+    "Tiny type against huge pictures",
+    "Show the angled view first, then the finished page flat",
+    "One light colour throughout"
+  ],
+  "avoid": [
+    "Twelve seconds of mood before the product in a feed",
+    "Small text on a vertical video if it carries the message"
+  ]
+}

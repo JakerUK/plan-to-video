@@ -1,0 +1,119 @@
+{
+  "title": "Introducing the new Linear",
+  "creator": "Linear",
+  "url": "https://www.youtube.com/watch?v=cqUgMrqNsog",
+  "category": "product-demo",
+  "tags": {
+    "length": [
+      "short-form"
+    ],
+    "orientation": [
+      "horizontal"
+    ],
+    "voice": [
+      "not-studied"
+    ],
+    "pace": [
+      "slow"
+    ],
+    "purpose": [
+      "announcing"
+    ],
+    "topic": [
+      "saas",
+      "developer-tools"
+    ],
+    "feel": [
+      "calm",
+      "premium",
+      "techy"
+    ],
+    "colour": [
+      "dark",
+      "one-accent"
+    ],
+    "camera": [
+      "3d-move",
+      "push-in"
+    ],
+    "graphics": [
+      "blurred-background"
+    ],
+    "transitions": [
+      "fade"
+    ],
+    "sound": [
+      "not-studied"
+    ],
+    "hook": [
+      "reveal"
+    ],
+    "structure": [
+      "feature-tour"
+    ]
+  },
+  "measured": {
+    "seconds": 53.6,
+    "width": 3840,
+    "height": 2160,
+    "changes_per_min": null,
+    "words_per_min": null,
+    "loudness_lufs": null,
+    "palette": []
+  },
+  "reach": {
+    "views": 69152,
+    "usual": 4350,
+    "checked": "2026-12-26"
+  },
+  "shape": [
+    [
+      0,
+      "hook",
+      "a lit icon rail rises out of black"
+    ],
+    [
+      9,
+      "step",
+      "an agent's work, seen at an angle"
+    ],
+    [
+      32,
+      "step",
+      "chat and result, side by side"
+    ],
+    [
+      43,
+      "step",
+      "one menu opens"
+    ],
+    [
+      68,
+      "payoff",
+      "people and agents edit one document"
+    ],
+    [
+      85,
+      "close",
+      "logo for five seconds, then black"
+    ]
+  ],
+  "notes": {
+    "summary": "Calm launch film for a work tool: dim, tilted close-ups of the real interface and no titles at all.",
+    "hook": "The product's own icon rail fades up from black, slowly. Nothing is named, so you lean in.",
+    "pacing": "About seven shots in 45 seconds, five to nine seconds each. The interface moves inside a nearly still shot.",
+    "visuals": "The interface lies tilted in black space. Only the part in use is sharp and lit; the rest falls into blur.",
+    "text": "None added. The only words are the interface's own, and the logo.",
+    "sound": "Not studied: no captions or credits to go by.",
+    "script": "No feature names and no claims. It trusts existing users to recognise what is new."
+  },
+  "borrow": [
+    "Tilt the real interface and let focus fall off around the part in use",
+    "Hold each shot five seconds or more when the mood is calm",
+    "Light one thing and leave the rest nearly black"
+  ],
+  "avoid": [
+    "No titles at all when the viewer does not know the product",
+    "Text this dim on a phone screen"
+  ]
+}

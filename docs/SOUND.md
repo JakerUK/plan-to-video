@@ -39,6 +39,33 @@ Effects have their own `below_voice` in the catalogue, from 14 dB for a joke tha
 
 The catalogue was built from artists' own descriptions, credits and licence pages, not by listening. Play a track before you choose it.
 
+## The build mixes it for you
+Add `music` to the plan with its file, title, licence and source. The build measures the track and follows the story's `music` cues: the levels above under a voice, or about -17.5, -15 and -13 LUFS for `low`, `build` and `full` when nobody speaks. It fades between beats and stops dead for `silence`. Each effect is then set 3 to 7 dB under the music around it, spikes included. Cut on the beat: `node recipes.mjs "..." --bpm 124` places the story on the bars.
+
+## Effect styles
+Set `"sfx"` in the plan. Every style has the same six sounds, so switching changes nothing else.
+
+| Style | What it is |
+|---|---|
+| `organic` | Real recordings: a laptop keyboard, a mouse, a trackpad, real whooshes. The default. |
+| `8bit` | Retro game blips |
+| `cartoon` | Bubble pops, squeaks and zips |
+
+| Sound | For |
+|---|---|
+| `key` | One key press |
+| `click` | A button pressed |
+| `pop` | Something small appears |
+| `land` | A result or text arrives |
+| `swoosh`, `swoosh-out` | Something opens, and closes |
+
+- **Real means recorded.** Sounds rebuilt in code still sound artificial, even good ones. Keep those for `8bit` and `cartoon`.
+- **Type like a person.** About 8 to 12 uneven key presses a second. Deleting a word is one held key. Pasted text is one `land`, not typing.
+- **Judge loudness by spikes, not averages.** A click can have a quiet average and still jump out. The build holds spikes down.
+- **With music and no voice,** effects sit 3 to 8 dB under the music at that moment. A quiet intro needs quieter effects.
+
+To add a style, add a set to `sounds.json` with all six sounds. `npm test` checks it.
+
 ## Choosing music
 - **Under talking:** steady, few changes, no lead tune and no singing.
 - **For feeling:** let it play where nobody speaks. A great track under constant talking is wasted.
