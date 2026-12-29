@@ -5,16 +5,7 @@
   "creator": "AntsCanada",
   "award": "https://winners.webbyawards.com/2026/creators/creator-excellence/best-editing/362432/antscanada",
   "place": "People's Voice Winner, best editing, 2026",
-  "batch": 1,
-  "look": {
-   "seconds": 2732,
-   "category": "tutorial",
-   "about": "Adding various animals to a giant 1000 gallon cloud rainforest vivarium",
-   "good": "Incredible macro shots of tiny insects and spiders interacting inside the vivarium",
-   "weak": "Narration can feel a bit overly dramatic and repetitive at times",
-   "best_at": 2213,
-   "craft": 8
-  }
+  "answer": "no"
  },
  {
   "id": "Cnbq59zMQ00",
@@ -36,16 +27,7 @@
   "creator": "Good Work",
   "award": "https://winners.webbyawards.com/2026/creators/creator-excellence/best-longform-video/363715/what-does-palantir-actually-do",
   "place": "Webby Winner, best longform video, 2026",
-  "batch": 1,
-  "look": {
-   "seconds": 1819,
-   "category": "commentary",
-   "about": "A satirical video explaining what Palantir does and its defense tech.",
-   "good": "The snappy pacing and clever use of memes make a dense financial topic hilarious.",
-   "weak": "Some interviews run slightly too long and break the comedic momentum.",
-   "best_at": 54,
-   "craft": 8
-  }
+  "answer": "no"
  },
  {
   "id": "IdENz7Spr74",
@@ -74,16 +56,8 @@
   "creator": "Epic Spaceman",
   "award": "https://winners.webbyawards.com/2025/creators/creator-excellence/best-longform-video/322692/i-put-4-million-suns-in-a-black-hole-over-new-york",
   "place": "Webby Winner, best longform video, 2025",
-  "batch": 1,
-  "look": {
-   "seconds": 841,
-   "category": "commentary",
-   "about": "Exploring the scale of black holes relative to the solar system.",
-   "good": "Creative CGI visualizations overlaid on real cities effectively communicate abstract astronomical scales.",
-   "weak": "The narration can feel slightly slow during transitional sections between scaling examples.",
-   "best_at": 735,
-   "craft": 8
-  }
+  "answer": "yes",
+  "answered": "2026-12-29"
  },
  {
   "id": "5bevi_0v6wU",
@@ -112,16 +86,8 @@
   "creator": "creative explained",
   "award": "https://winners.webbyawards.com/2026/creators/creator-excellence/best-shortform-video/368760/how-to-grow-an-avocado-tree",
   "place": "Honoree, best shortform video, 2026",
-  "batch": 1,
-  "look": {
-   "seconds": 105,
-   "category": "tutorial",
-   "about": "grow an avocado tree from a seed",
-   "good": "Fast pacing and seamless cut transitions keep viewers engaged throughout the process.",
-   "weak": "Some cuts feel a bit too abrupt, making it hard to follow certain steps.",
-   "best_at": 10,
-   "craft": 8
-  }
+  "answer": "yes",
+  "answered": "2026-12-29"
  },
  {
   "id": "utwV5cGcs5k",
@@ -129,16 +95,8 @@
   "creator": "Unnecessary Inventions",
   "award": "https://winners.webbyawards.com/2025/creators/creator-excellence/best-shortform-video/331980/the-cvs-receipt-rug-by-unnecessary-inventions",
   "place": "Nominee, best shortform video, 2025",
-  "batch": 1,
-  "look": {
-   "seconds": 57,
-   "category": "product-demo",
-   "about": "A creator turns a CVS receipt into a fifty foot rug.",
-   "good": "Fast paced cutting with seamless object throws and transitions that maintain viewer engagement.",
-   "weak": "The audio levels occasionally clip during fast paced narration.",
-   "best_at": 13,
-   "craft": 8
-  }
+  "answer": "yes",
+  "answered": "2026-12-29"
  },
  {
   "id": "SEa7ata9wBI",
@@ -153,16 +111,7 @@
   "creator": "Jet Lag: The Game",
   "award": "https://winners.webbyawards.com/2026/video-film/performance-craft/best-editing/364793/jet-lag-the-game",
   "place": "Honoree, best editing, 2026",
-  "batch": 1,
-  "look": {
-   "seconds": 4386,
-   "category": "other",
-   "about": "Three friends play hide and seek across Japan using public transit.",
-   "good": "Clever integration of animated maps and graphics makes tracking the game's complex strategy easy.",
-   "weak": "Some dialogue segments run a bit long without much visual variety or pacing changes.",
-   "best_at": 21,
-   "craft": 8
-  }
+  "answer": "no"
  },
  {
   "id": "nzpIQ_Fqhog",
@@ -177,16 +126,7 @@
   "creator": "Storied",
   "award": "https://winners.webbyawards.com/2026/video-film/general-video-film/how-to-explainer-diy/365309/why-only-some-people-can-see-the-hat-man",
   "place": "People's Voice Winner, how to explainer diy, 2026",
-  "batch": 1,
-  "look": {
-   "seconds": 808,
-   "category": "documentary",
-   "about": "Exploring the history, cultural interpretations, and science behind sleep paralysis and the Hat Man.",
-   "good": "Engaging mix of narration, historical artwork, and phone call snippets that enhance the spooky atmosphere.",
-   "weak": "Some sound effects during transition moments felt a bit cliché and overused.",
-   "best_at": 14,
-   "craft": 8
-  }
+  "answer": "no"
  },
  {
   "id": "TuSpYD3a3II",
@@ -214,17 +154,7 @@
   "title": "What if Monet made a trippy tie-dye?",
   "creator": "National Gallery of Art",
   "award": "https://winners.webbyawards.com/2026/video-film/general-video-film/how-to-explainer-diy/363681/how-to-make-a-tie-dye-inspired-by-monets-the-japanese-footbridge",
-  "place": "Honoree, how to explainer diy, 2026",
-  "batch": 1,
-  "look": {
-   "seconds": 239,
-   "category": "tutorial",
-   "about": "How to make a Claude Monet inspired ice-dye fabric",
-   "good": "Gorgeous macro cinematography of melting ice paired with artful sound design and beautiful matching color grading.",
-   "weak": "Some of the steps and transitions felt a bit repetitive during the middle section.",
-   "best_at": 102,
-   "craft": 8
-  }
+  "place": "Honoree, how to explainer diy, 2026"
  },
  {
   "id": "3ZGTT_Vy_Bw",
@@ -246,33 +176,15 @@
   "creator": "BBC World Service",
   "award": "https://winners.webbyawards.com/2025/video-film/general-video-film/how-to-explainer-diy/340181/coffee-and-what-it-does-to-your-body--bbc-world-service",
   "place": "Nominee, how to explainer diy, 2025",
-  "batch": 1,
-  "look": {
-   "seconds": 377,
-   "category": "documentary",
-   "about": "The history and science of coffee consumption worldwide.",
-   "good": "Clever integration of 3D animations and historical illustrations keeps the educational content engaging.",
-   "weak": "The pacing feels a bit rushed during the historical timeline segments.",
-   "best_at": 328,
-   "craft": 8
-  }
+  "answer": "yes",
+  "answered": "2026-12-29"
  },
  {
   "id": "2AVymQ-SU3A",
   "title": "How Central Park Was Created Entirely By Design and Not By Nature | Architectural Digest",
   "creator": "Architectural Digest",
   "award": "https://winners.webbyawards.com/2025/video-film/general-video-film/how-to-explainer-diy/326419/walking-tour-how-central-park-was-created-entirely-by-design-and-not-by-nature",
-  "place": "Nominee, how to explainer diy, 2025",
-  "batch": 1,
-  "look": {
-   "seconds": 1300,
-   "category": "documentary",
-   "about": "An architect gives a tour of Central Park's history and design.",
-   "good": "Smooth integration of archival maps, historic photos, and drone footage to explain park design.",
-   "weak": "Some graphics explaining traffic layers feel slightly cluttered and hard to parse quickly.",
-   "best_at": 997,
-   "craft": 8
-  }
+  "place": "Nominee, how to explainer diy, 2025"
  },
  {
   "id": "kaGpgiXExS0",
@@ -280,16 +192,8 @@
   "creator": "Stanford Graduate School of Business",
   "award": "https://winners.webbyawards.com/2024/video-film/general-video-film/how-to-explainer-diy/285243/explainer-what-is-an-algorithm",
   "place": "Webby Winner, how to explainer diy, 2024",
-  "batch": 1,
-  "look": {
-   "seconds": 131,
-   "category": "tutorial",
-   "about": "An introduction to algorithms and how they apply to everyday life.",
-   "good": "Clean minimalistic graphic design with creative animations effectively visualizes abstract concepts.",
-   "weak": "The pacing can feel a bit slow during repetitive explanatory segments.",
-   "best_at": 107,
-   "craft": 8
-  }
+  "answer": "yes",
+  "answered": "2026-12-29"
  },
  {
   "id": "ErGrHPD7o2E",
@@ -311,16 +215,7 @@
   "creator": "CodeAI",
   "award": "https://winners.webbyawards.com/2024/video-film/general-video-film/how-to-explainer-diy/289472/how-chatbots-and-large-language-models-work",
   "place": "Nominee, how to explainer diy, 2024",
-  "batch": 1,
-  "look": {
-   "seconds": 720,
-   "category": "tutorial",
-   "about": "An educational video explaining large language models and artificial intelligence basics.",
-   "good": "Clean vector animations clearly illustrate complex abstract math concepts like letter probability tables.",
-   "weak": "Some cuts between the speakers and animated sequences feel a bit abrupt.",
-   "best_at": 139,
-   "craft": 8
-  }
+  "answer": "no"
  },
  {
   "id": "K7s6Ld0zCQU",
@@ -348,17 +243,7 @@
   "title": "Milano Cortina 2026 Olympic Winter Games | Official Trailer - BBC",
   "creator": "BBC Trailers",
   "award": "https://winners.webbyawards.com/2026/video-film/general-video-film/animation/380495/trails-will-blaze",
-  "place": "Nominee, animation, 2026",
-  "batch": 1,
-  "look": {
-   "seconds": 45,
-   "category": "other",
-   "about": "Cinematic trailer for BBC Winter Olympics broadcast showcasing fiery athletes in snow.",
-   "good": "Seamless, dynamic transitions matching the fiery motion of athletes across different winter sports.",
-   "weak": "Some CGI shots feel slightly repetitive in lighting and composition.",
-   "best_at": 18,
-   "craft": 9
-  }
+  "place": "Nominee, animation, 2026"
  },
  {
   "id": "m9L25SL2ynE",
@@ -387,16 +272,7 @@
   "creator": "Trevor Carlee",
   "award": "https://winners.webbyawards.com/2025/video-film/general-video-film/animation/332304/deadpool-and-wolverine-trailer--in-lego",
   "place": "Nominee, animation, 2025",
-  "batch": 1,
-  "look": {
-   "seconds": 225,
-   "category": "animation",
-   "about": "A Lego brick-by-brick recreation of the Deadpool and Wolverine trailer.",
-   "good": "Incredible attention to detail in recreating live-action trailer shots using Lego pieces and stop-motion animation.",
-   "weak": "Some character movements can feel slightly stiff due to the limitations of brick animation.",
-   "best_at": 133,
-   "craft": 9
-  }
+  "answer": "no"
  },
  {
   "id": "imBlPXbAv6E",
@@ -537,16 +413,8 @@
   "creator": "nature video",
   "award": "https://winners.webbyawards.com/2026/video-film/general-video-film/science-education/373148/would-chatgpt-hire-you-your-age-and-gender-matter",
   "place": "Webby Winner, science education, 2026",
-  "batch": 1,
-  "look": {
-   "seconds": 741,
-   "category": "documentary",
-   "about": "Research exploring age and gender stereotypes in online images and AI models.",
-   "good": "Creative integration of hand-drawn paper cutouts and digital graphics effectively visualizes complex data and research findings.",
-   "weak": "Some transitions between the interviewer and research guest felt slightly repetitive during long segments.",
-   "best_at": 915,
-   "craft": 8
-  }
+  "answer": "yes",
+  "answered": "2026-12-29"
  },
  {
   "id": "ekWd5VxI4yk",
@@ -561,16 +429,7 @@
   "creator": "Reactions",
   "award": "https://winners.webbyawards.com/2026/video-film/general-video-film/science-education/374142/how-an-hiv-miracle-drug-vanished",
   "place": "Nominee, science education, 2026",
-  "batch": 1,
-  "look": {
-   "seconds": 966,
-   "category": "commentary",
-   "about": "A chemical mystery involving HIV drug ritonavir and its polymorphic forms.",
-   "good": "Clever use of close-ups, microscopic shots, and relatable props to explain complex chemistry concepts.",
-   "weak": "Some transitions and comedic skits feel a bit stretched out.",
-   "best_at": 514,
-   "craft": 8
-  }
+  "answer": "no"
  },
  {
   "id": "_i5ovjNvwww",
@@ -648,33 +507,14 @@
   "creator": "Wood Bully ",
   "award": "https://winners.webbyawards.com/2026/social/social-video-short-form/how-to-explainer-diy/360382/youtuber-vs-real-carpenter",
   "place": "Webby Winner, how to explainer diy, 2026",
-  "batch": 1,
-  "look": {
-   "seconds": 1521,
-   "category": "other",
-   "about": "Carpentry competition with a guest judge",
-   "good": "Dynamic pacing and engaging banter maintain high tension throughout the timed building challenge.",
-   "weak": "Some sound levels fluctuate, making dialogue slightly difficult to hear during noisy workshop segments.",
-   "best_at": 1450,
-   "craft": 8
-  }
+  "answer": "no"
  },
  {
   "id": "fdgJlpkmqWU",
   "title": "International Arrivals and Connections at JFK",
   "creator": "Delta",
   "award": "https://winners.webbyawards.com/2026/social/social-video-short-form/how-to-explainer-diy/366841/delta-air-lines-travel-with-confidence-series",
-  "place": "Nominee, how to explainer diy, 2026",
-  "batch": 1,
-  "look": {
-   "seconds": 215,
-   "category": "product-demo",
-   "about": "An animated instructional guide for arriving at JFK Airport with Delta.",
-   "good": "Clear vector animations match the voiceover steps smoothly to guide passengers through the airport.",
-   "weak": "The lengthy animated maps can feel tedious and slow for viewers in a rush.",
-   "best_at": 113,
-   "craft": 8
-  }
+  "place": "Nominee, how to explainer diy, 2026"
  },
  {
   "id": "48Fn-PQILIY",
@@ -695,42 +535,21 @@
   "title": "Strive for clarity: Harris Dickinson and the Audi Concept C ​",
   "creator": "Audi",
   "award": "https://winners.webbyawards.com/2026/advertising-media-pr/craft/best-video-editing/368040/strive-for-clarity",
-  "place": "Nominee, best video editing, 2026",
-  "batch": 1,
-  "look": {
-   "seconds": 130,
-   "category": "product-demo",
-   "about": "Black and white artistic concept car promotional video",
-   "good": "The black and white cinematography and pacing create a striking, moody artistic atmosphere.",
-   "weak": "The narrative feels a bit abstract and obscure without a clear storyline.",
-   "best_at": 57,
-   "craft": 8
-  }
+  "place": "Nominee, best video editing, 2026"
  },
  {
   "id": "61JHONRXhjs",
   "title": "2024 — Year in Search",
   "creator": "Google",
   "award": "https://winners.webbyawards.com/2025/advertising-media-pr/craft/best-video-editing/340040/google--year-in-search-2024",
-  "place": "People's Voice Winner, best video editing, 2025",
-  "batch": 1,
-  "look": {
-   "seconds": 357,
-   "category": "other",
-   "about": "A Google commercial reviewing big moments and viral trends of 2024.",
-   "good": "Incredible match-cut transitions connecting different sports, memes, and cultural moments seamlessly on beats.",
-   "weak": "Some cuts are extremely fast, making it hard to process individual video clips.",
-   "best_at": 150,
-   "craft": 9
-  }
+  "place": "People's Voice Winner, best video editing, 2025"
  },
  {
   "id": "xp5v3-3Hc-E",
   "title": "Hello Down There (Extended) - Directed by Martin Scorsese | Big Game Commercial 2024 | Squarespace",
   "creator": "Squarespace",
   "award": "https://winners.webbyawards.com/2025/advertising-media-pr/craft/best-video-editing/327917/hello-down-there",
-  "place": "Nominee, best video editing, 2025",
-  "batch": 1
+  "place": "Nominee, best video editing, 2025"
  },
  {
   "id": "XnLTBCSgGpQ",
@@ -758,25 +577,14 @@
   "title": "70 Years of Lightness",
   "creator": "Alpine",
   "award": "https://winners.webbyawards.com/2026/advertising-media-pr/craft/best-use-of-animation-or-motion-graphics/364856/alpine-70-years-of-lightness",
-  "place": "Nominee, best use of animation or motion graphics, 2026",
-  "batch": 1,
-  "look": {
-   "seconds": 253,
-   "category": "other",
-   "about": "A creative animated and live action car brand commercial celebrating 70 years.",
-   "good": "Seamless transitions between the comic book style animation and live action vintage footage.",
-   "weak": "The narrative gets slightly repetitive with the recurring car race sequences.",
-   "best_at": 7,
-   "craft": 9
-  }
+  "place": "Nominee, best use of animation or motion graphics, 2026"
  },
  {
   "id": "37w6DeEUbVg",
   "title": "I THINK OF YOU (DYING) | Family-Proof Your Family | Life360",
   "creator": "Life360",
   "award": "https://winners.webbyawards.com/2026/advertising-media-pr/craft/best-use-of-animation-or-motion-graphics/376609/i-think-of-you-dying",
-  "place": "Nominee, best use of animation or motion graphics, 2026",
-  "batch": 1
+  "place": "Nominee, best use of animation or motion graphics, 2026"
  },
  {
   "id": "P6xXtPTV8ss",
@@ -798,16 +606,8 @@
   "creator": "OREO Cookie",
   "award": "https://winners.webbyawards.com/2024/advertising-media-pr/craft/best-use-of-animation-or-motion-graphics/297838/super-mario-x-oreo-limited-edition-cookies",
   "place": "Nominee, best use of animation or motion graphics, 2024",
-  "batch": 1,
-  "look": {
-   "seconds": 58,
-   "category": "other",
-   "about": "Super Mario themed Oreo commercial featuring playful animation and sound effects.",
-   "good": "The video utilizes creative transitions and syncing sound effects perfectly to match the Rube Goldberg machine.",
-   "weak": "Some cuts feel a bit rushed, making it hard to follow the complex machine paths.",
-   "best_at": 43,
-   "craft": 8
-  }
+  "answer": "yes",
+  "answered": "2026-12-29"
  },
  {
   "id": "V5wLQ-8eyQI",
@@ -815,15 +615,6 @@
   "creator": "josh (with parentheses)",
   "award": "https://www.bfi.org.uk/sight-and-sound/polls/best-video-essays-2025",
   "place": "Six votes, Sight and Sound best video essays, 2025",
-  "batch": 1,
-  "look": {
-   "seconds": 2426,
-   "category": "commentary",
-   "about": "An analytical commentary on AI writing limitations and human creative intent.",
-   "good": "Brilliantly weaves together disparate references, literature, and memes to create a cohesive philosophical critique of AI.",
-   "weak": "Some visual metaphors and desktop screen recordings drag on longer than necessary for the narrative.",
-   "best_at": 738,
-   "craft": 9
-  }
+  "answer": "no"
  }
 ]

@@ -21,7 +21,7 @@ jobs:
         with:
           node-version: 22
       - run: |
-          node fill.mjs try wajoP_5Cpw8 ykaj0pS4A1A gq01C2kjMiM 
+          node fill.mjs agree
       - if: always()
         run: |
           git config user.name "github-actions[bot]"
