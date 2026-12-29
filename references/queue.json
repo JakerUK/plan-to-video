@@ -112,7 +112,16 @@
   "creator": "creative explained",
   "award": "https://winners.webbyawards.com/2026/creators/creator-excellence/best-shortform-video/368760/how-to-grow-an-avocado-tree",
   "place": "Honoree, best shortform video, 2026",
-  "batch": 1
+  "batch": 1,
+  "look": {
+   "seconds": 105,
+   "category": "tutorial",
+   "about": "grow an avocado tree from a seed",
+   "good": "Fast pacing and seamless cut transitions keep viewers engaged throughout the process.",
+   "weak": "Some cuts feel a bit too abrupt, making it hard to follow certain steps.",
+   "best_at": 10,
+   "craft": 8
+  }
  },
  {
   "id": "utwV5cGcs5k",
@@ -206,7 +215,16 @@
   "creator": "National Gallery of Art",
   "award": "https://winners.webbyawards.com/2026/video-film/general-video-film/how-to-explainer-diy/363681/how-to-make-a-tie-dye-inspired-by-monets-the-japanese-footbridge",
   "place": "Honoree, how to explainer diy, 2026",
-  "batch": 1
+  "batch": 1,
+  "look": {
+   "seconds": 239,
+   "category": "tutorial",
+   "about": "How to make a Claude Monet inspired ice-dye fabric",
+   "good": "Gorgeous macro cinematography of melting ice paired with artful sound design and beautiful matching color grading.",
+   "weak": "Some of the steps and transitions felt a bit repetitive during the middle section.",
+   "best_at": 102,
+   "craft": 8
+  }
  },
  {
   "id": "3ZGTT_Vy_Bw",
@@ -262,7 +280,16 @@
   "creator": "Stanford Graduate School of Business",
   "award": "https://winners.webbyawards.com/2024/video-film/general-video-film/how-to-explainer-diy/285243/explainer-what-is-an-algorithm",
   "place": "Webby Winner, how to explainer diy, 2024",
-  "batch": 1
+  "batch": 1,
+  "look": {
+   "seconds": 131,
+   "category": "tutorial",
+   "about": "An introduction to algorithms and how they apply to everyday life.",
+   "good": "Clean minimalistic graphic design with creative animations effectively visualizes abstract concepts.",
+   "weak": "The pacing can feel a bit slow during repetitive explanatory segments.",
+   "best_at": 107,
+   "craft": 8
+  }
  },
  {
   "id": "ErGrHPD7o2E",
@@ -638,7 +665,16 @@
   "creator": "Delta",
   "award": "https://winners.webbyawards.com/2026/social/social-video-short-form/how-to-explainer-diy/366841/delta-air-lines-travel-with-confidence-series",
   "place": "Nominee, how to explainer diy, 2026",
-  "batch": 1
+  "batch": 1,
+  "look": {
+   "seconds": 215,
+   "category": "product-demo",
+   "about": "An animated instructional guide for arriving at JFK Airport with Delta.",
+   "good": "Clear vector animations match the voiceover steps smoothly to guide passengers through the airport.",
+   "weak": "The lengthy animated maps can feel tedious and slow for viewers in a rush.",
+   "best_at": 113,
+   "craft": 8
+  }
  },
  {
   "id": "48Fn-PQILIY",
@@ -660,7 +696,16 @@
   "creator": "Audi",
   "award": "https://winners.webbyawards.com/2026/advertising-media-pr/craft/best-video-editing/368040/strive-for-clarity",
   "place": "Nominee, best video editing, 2026",
-  "batch": 1
+  "batch": 1,
+  "look": {
+   "seconds": 130,
+   "category": "product-demo",
+   "about": "Black and white artistic concept car promotional video",
+   "good": "The black and white cinematography and pacing create a striking, moody artistic atmosphere.",
+   "weak": "The narrative feels a bit abstract and obscure without a clear storyline.",
+   "best_at": 57,
+   "craft": 8
+  }
  },
  {
   "id": "61JHONRXhjs",
@@ -668,7 +713,16 @@
   "creator": "Google",
   "award": "https://winners.webbyawards.com/2025/advertising-media-pr/craft/best-video-editing/340040/google--year-in-search-2024",
   "place": "People's Voice Winner, best video editing, 2025",
-  "batch": 1
+  "batch": 1,
+  "look": {
+   "seconds": 357,
+   "category": "other",
+   "about": "A Google commercial reviewing big moments and viral trends of 2024.",
+   "good": "Incredible match-cut transitions connecting different sports, memes, and cultural moments seamlessly on beats.",
+   "weak": "Some cuts are extremely fast, making it hard to process individual video clips.",
+   "best_at": 150,
+   "craft": 9
+  }
  },
  {
   "id": "xp5v3-3Hc-E",
@@ -744,7 +798,16 @@
   "creator": "OREO Cookie",
   "award": "https://winners.webbyawards.com/2024/advertising-media-pr/craft/best-use-of-animation-or-motion-graphics/297838/super-mario-x-oreo-limited-edition-cookies",
   "place": "Nominee, best use of animation or motion graphics, 2024",
-  "batch": 1
+  "batch": 1,
+  "look": {
+   "seconds": 58,
+   "category": "other",
+   "about": "Super Mario themed Oreo commercial featuring playful animation and sound effects.",
+   "good": "The video utilizes creative transitions and syncing sound effects perfectly to match the Rube Goldberg machine.",
+   "weak": "Some cuts feel a bit rushed, making it hard to follow the complex machine paths.",
+   "best_at": 43,
+   "craft": 8
+  }
  },
  {
   "id": "V5wLQ-8eyQI",
