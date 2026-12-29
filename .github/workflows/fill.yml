@@ -19,7 +19,6 @@ jobs:
           node-version: 22
       - run: |
           node fill.mjs find
-          curl -s https://winners.webbyawards.com/sitemap.xml | grep -oE "2026/[a-z-]+/[a-z-]+/[a-z0-9-]+" | sort | uniq -c | grep -iE "video|creator|podcast|anim|edit" | head -120
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

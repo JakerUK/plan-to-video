@@ -1,5 +1,6 @@
 // Fills the library by itself. It runs each night on GitHub, and needs GEMINI_API_KEY.
 //   node fill.mjs find      collect award-winning videos that are on YouTube into references/queue.json
+import { execFile } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 
 const at = (p) => new URL(p, import.meta.url);
@@ -16,21 +17,15 @@ const AWARDS = [
   "video-film/general-video-film/science-education", "podcasts/features/best-video-series", "social/social-video-short-form/how-to-explainer-diy",
   "advertising-media-pr/craft/best-video-editing", "advertising-media-pr/craft/best-use-of-animation-or-motion-graphics",
 ];
-const page = async (url) => {
-  const r = await fetch(url, { headers: { "user-agent": "plan-to-video library (reads award lists)" }, signal: AbortSignal.timeout(20000) }).catch((e) => ({ ok: false, status: e.message }));
-  await new Promise((r) => setTimeout(r, 400));
-  if (!r.ok) console.log(`no answer from ${url}: ${r.status}`);
-  return r.ok ? r.text() : "";
-};
+// The award pages build themselves in the browser, so read them with the Chrome that GitHub's machines come with
+const page = (url) => new Promise((done) => execFile("google-chrome", ["--headless=new", "--no-sandbox", "--disable-gpu", "--virtual-time-budget=12000", "--dump-dom", url], { maxBuffer: 1 << 26, timeout: 60000 }, (e, html) => (e && console.log(`no answer from ${url}`), done(html ?? ""))));
 // YouTube's own public card: the real title and channel, and proof that the video is still up
 const card = async (id) => { const r = await fetch(`https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v=${id}`); return r.ok ? r.json() : null; };
 
 async function find() {
   const queue = read(QUEUE, []), seen = new Set(queue.map((q) => q.award)), known = new Set(queue.map((q) => q.id));
-  // the award site lists every entry in its sitemap, for robots like this one
-  const all = [...new Set([...(await page(`${WEBBY}/sitemap.xml`)).matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]))];
   for (const award of AWARDS) {
-    const links = all.filter((l) => l.includes(`/${award}/`) && +(l.match(/\/(20\d\d)\//)?.[1] ?? 0) >= new Date().getFullYear() - 2);
+    const links = [...new Set([...(await page(`${WEBBY}/winners/${award}`)).matchAll(/\/(20\d\d)\/[a-z0-9-]+\/[a-z0-9-]+\/[a-z0-9-]+\/\d+\/[a-z0-9-]+/g)].filter((m) => +m[1] >= new Date().getFullYear() - 2).map((m) => WEBBY + m[0]))];
     console.log(`${award}: ${links.length}`);
     for (const url of links.filter((l) => !seen.has(l))) {
       seen.add(url);
