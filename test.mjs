@@ -382,3 +382,14 @@ console.log("all good");
   rmSync(dir, { recursive: true, force: true });
   console.log("studio: ok");
 }
+
+// fill.mjs: the parts chosen for a close look never overlap, and always hold an ordinary stretch
+{
+  const { choose } = await import("./fill.mjs");
+  assert.deepEqual(choose({ seconds: 90, best: [], plain: 10 }), [{ kind: "the whole video", from: 0, to: 90 }]);
+  const parts = choose({ seconds: 842, best: [{ at: 20 }, { at: 200 }, { at: 210 }, { at: 840 }], plain: 205 }).sort((a, b) => a.from - b.from);
+  assert.equal(parts.length, 4);
+  assert(parts.every((p, i) => p.to <= 842 && (!i || p.from >= parts[i - 1].to)));
+  assert(parts.some((p) => p.kind === "an ordinary stretch"));
+  console.log("fill: ok");
+}

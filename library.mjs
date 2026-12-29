@@ -51,6 +51,8 @@ export function styles(root) {
       missing.length ? `NOT PROVEN YET (${missing.join(", ")}): tell the person before leaning on it.` : `Proven. ${e.why.map(([t, r]) => `${clock(t)} ${r}`).join("; ")}`,
       n.summary, ...(e.craft ? Object.entries(e.craft).map(([k, v]) => `${k}: ${v}`) : [`Opening: ${n.hook}`, `Pace: ${n.pacing}`, `Pictures: ${n.visuals}`, ...(missing.includes("sound not studied") ? [] : [`Sound: ${n.sound}`])]),
       ...(e.effects ? [`Effects to build:\n${e.effects.map((x) => `- ${clock(x.at)} ${x.looks} Build: ${x.build} Sound: ${x.sound}`).join("\n")}`] : []),
+      ...(e.story ? [`Script: ${e.story.map(([t, job]) => `${clock(t)} ${job}`).join("; ")}`] : []),
+      ...(e.studied?.parts?.length > 1 ? [`Cuts a minute: ${e.studied.parts.filter((p) => p.cuts_a_minute != null).map((p) => `${p.kind} ${p.cuts_a_minute}`).join(", ")}`] : []),
       `Borrow: ${e.borrow.join("; ")}`, `Avoid: ${e.avoid.join("; ")}`,
       ...(e.replayed ? [`Most replayed near ${e.replayed.at.map(clock).join(", ")}: look there first`] : []),
     ].join("\n");
