@@ -244,6 +244,23 @@ console.log("all good");
   console.log("mcp: ok");
 }
 
+// study.mjs and listen.mjs: a sound between words is found and one under a word is not, shots move or hold, b-roll adds up
+{
+  const { sudden } = await import("./listen.mjs");
+  const { mix, motion, numbers } = await import("./study.mjs");
+  const db = new Float32Array(400).fill(-80);
+  db.set([-70, -50, -30, -30, -45, -60], 200);
+  assert.deepEqual(sudden(db).map((h) => h.kind), ["click"]);
+  assert(Math.abs(sudden(db)[0].at - 1) < 0.03);
+  assert.deepEqual(motion([[0, 2], [2, 4], [4, 6]], [...Array(12).fill(0), 9, 5, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0, 9, ...Array(11).fill(3)], 6), ["still", "builds", "moves"]);
+  assert.deepEqual(numbers("1-3 8"), [1, 2, 3, 8]);
+  assert.throws(() => numbers("one"), /not a shot number/);
+  const facts = { seconds: 10, shots: [[0, 4], [4, 5], [5, 6], [6, 10]], looks: ["face", "picture", "real", "face"], motion: ["still", "still", "moves", "still"] };
+  assert.match(mix(facts), /B-roll: 20% of the video, 1 visits, about 2.0s each/);
+  assert.match(mix({ ...facts, looks: ["face", null, null, null] }), /1 of 4 shots named/);
+  console.log("study: ok");
+}
+
 // feedback.mjs: a clipped word is caught, and a fixed name is remembered
 {
   const { faults, rename } = await import("./feedback.mjs");

@@ -7,6 +7,8 @@ their AI  ->  mcp.mjs  ->  transcribe.py   words and where a voice is heard (Whi
                            graphics.mjs    kind + words -> animated clip in their style (HyperFrames)
                            draft.mjs       cut list -> video, one cached file per kept part (FFmpeg)
                            frames.mjs      contact sheet, so the AI sees its work
+                           study.mjs       measures a video they like, keeps what was learned as a style
+                           listen.mjs      finds sound effects between the words
                            feedback.mjs    checks every render, notes what the person changes
                            library.mjs     searches styles and notes, returns four at most: theirs first, unproven ones marked
 ~/.plan-to-video/          style.json, voice.md, fonts/, music/, library/, scores: theirs, never in the repository
@@ -31,6 +33,7 @@ their AI  ->  mcp.mjs  ->  transcribe.py   words and where a voice is heard (Whi
 `npm test` is quick and needs no video. `npm run smoke` runs the server on a made-up ten second clip and leaves two pictures.
 
 ## Not done yet
+- Sound effects under words or over drums are not found; the study says so instead of guessing.
 - `docs/`, `build.mjs` and the `make-video` skill are the older route with cutouts and 3D; product demos still live there.
 - Demo and launch films through the MCP: a moving camera on a screen recording, music-led timing.
 - Judging delivery. Only repeated words are found; which take is better is the person's call.
