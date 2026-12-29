@@ -129,5 +129,13 @@
   "avoid": [
     "Many labels on screen at once",
     "Ending with several minutes of channel talk"
-  ]
+  ],
+  "replayed": {
+    "at": [
+      312,
+      710,
+      817
+    ],
+    "checked": "2026-12-29"
+  }
 }

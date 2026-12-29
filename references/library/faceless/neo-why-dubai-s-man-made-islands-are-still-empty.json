@@ -123,5 +123,13 @@
   ],
   "avoid": [
     "Relying on aerial footage when the subject has no strong places"
-  ]
+  ],
+  "replayed": {
+    "at": [
+      269,
+      380,
+      440
+    ],
+    "checked": "2026-12-29"
+  }
 }

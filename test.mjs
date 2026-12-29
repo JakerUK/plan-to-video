@@ -233,6 +233,14 @@ console.log("all good");
   assert.throws(() => inside("video", "a.exe"), /only/);
   assert((await handle({ id: 2, method: "tools/call", params: { name: "constructor" } })).result.isError);
   assert.equal(search("opening hook", ".", "nowhere")[0].title, "The first fifteen seconds");
+  const { lacking } = await import("./library.mjs");
+  const good = { reach: { views: 30, usual: 10 }, measured: { changes_per_min: 9 }, notes: { sound: "Soft music under the voice" }, tags: { sound: ["quiet-music"] }, why: [[1, "a"], [2, "b"]], approved: "2026-01-01" };
+  assert.deepEqual(lacking(good), []);
+  assert.deepEqual(lacking({ ...good, reach: { views: 1e7, usual: 9e6 } }), ["outside proof"], "views alone are not proof");
+  assert.deepEqual(lacking({ ...good, approved: undefined }), ["nobody has approved it"]);
+  assert(search("documentary investigation dark cinematic", ".", "nowhere").some((n) => n.category === "documentary"), "styles are findable");
+  assert(search("", ".", "nowhere", { category: "talking-head" }).every((n) => n.category === "talking-head"), "browse by category");
+  assert(search("fast documentary", ".", "nowhere").filter((n) => n.style).every((n) => n.proven || n.text.startsWith("NOT PROVEN YET")), "unproven styles say so");
   console.log("mcp: ok");
 }
 

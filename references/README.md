@@ -12,6 +12,17 @@ Every entry sits in a folder named after its category and has tags in every grou
 
 Search understands everyday words: "educational" finds `learning`, and "zoom" finds `push-in`. Those links live in `tags.json`.
 
+## Proven or not
+
+Views show reach, not craft. The MCP search marks a style as not proven until it has all four, checked by `lacking` in `library.mjs`:
+
+1. **Outside proof:** `reach` of 3 times its channel's usual, or `picked`, a link to an editing award or a respected editor's praise. Ignore views that were probably paid for.
+2. **Studied:** pace measured and sound listened to.
+3. **Reasons with times:** `why`, two or more `[seconds, "what works here"]`. `replayed` holds YouTube's most replayed moments: a place to look, not proof. Sponsors and jokes spike too, and Shorts do not show it.
+4. **A person's yes:** `approved`, the date.
+
+Judge short and long videos separately.
+
 ## Measuring a video
 
 ```sh

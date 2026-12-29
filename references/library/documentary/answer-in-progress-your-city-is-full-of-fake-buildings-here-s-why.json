@@ -130,5 +130,13 @@
   ],
   "avoid": [
     "A sponsor in the first minute, before the story has started"
-  ]
+  ],
+  "replayed": {
+    "at": [
+      94,
+      355,
+      558
+    ],
+    "checked": "2026-12-29"
+  }
 }

@@ -120,5 +120,13 @@
   ],
   "avoid": [
     "A sponsor break just before the result"
-  ]
+  ],
+  "replayed": {
+    "at": [
+      247,
+      293,
+      468
+    ],
+    "checked": "2026-12-29"
+  }
 }

@@ -126,5 +126,13 @@
   ],
   "avoid": [
     "The same card treatment more than about six times"
-  ]
+  ],
+  "replayed": {
+    "at": [
+      4,
+      48,
+      61
+    ],
+    "checked": "2026-12-29"
+  }
 }

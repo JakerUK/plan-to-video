@@ -116,5 +116,13 @@
   ],
   "avoid": [
     "Explaining over a moment that should be felt first"
-  ]
+  ],
+  "replayed": {
+    "at": [
+      249,
+      327,
+      376
+    ],
+    "checked": "2026-12-29"
+  }
 }

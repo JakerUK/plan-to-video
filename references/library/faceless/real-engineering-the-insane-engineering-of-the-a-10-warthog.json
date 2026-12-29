@@ -130,5 +130,13 @@
   ],
   "avoid": [
     "Listing specifications without the reason for them"
-  ]
+  ],
+  "replayed": {
+    "at": [
+      513,
+      799,
+      948
+    ],
+    "checked": "2026-12-29"
+  }
 }

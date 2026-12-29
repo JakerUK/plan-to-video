@@ -123,5 +123,13 @@
   "avoid": [
     "Whole windows at a size where nothing can be read",
     "Five abilities in 25 seconds"
-  ]
+  ],
+  "replayed": {
+    "at": [
+      56,
+      62,
+      77
+    ],
+    "checked": "2026-12-29"
+  }
 }

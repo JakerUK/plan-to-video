@@ -139,5 +139,13 @@
   ],
   "avoid": [
     "Placing all the theory in one long block"
-  ]
+  ],
+  "replayed": {
+    "at": [
+      567,
+      1256,
+      1418
+    ],
+    "checked": "2026-12-29"
+  }
 }

@@ -1,7 +1,8 @@
 // The knowledge library: short notes, searched by keyword so only the relevant ones reach the model.
 // A note may say `types:` (kinds of video), `source:` (a link) and `status: trial`: new advice stays on trial until it
 // has been in enough videos that passed. See library/README.md.
-// Shared: library/*.md, docs/*.md and the script guide, split at their headings. Private: <home>/library/*.md.
+// Shared: every style in references/library, library/*.md, docs/*.md and the script guide, split at their headings.
+// Private: <home>/library/*.md.
 // ponytail: keyword scoring over a few hundred notes; embeddings if search starts missing things
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -25,21 +26,61 @@ function notes(root, home) {
     }));
 }
 
-export function search(query, root, home, limit = 3, chars = 1500) {
+// A style from references/library counts as proven only with all four. Views alone prove nothing.
+//   reach 3x its channel's usual, or `picked` (a link to an editing award or a respected editor's praise)
+//   pace measured and sound listened to; `why`, two or more [seconds, reason]; `approved`, the date a person said yes
+export function lacking(e) {
+  const out = [];
+  if (!(e.reach?.views >= 3 * e.reach?.usual) && !e.picked) out.push("outside proof");
+  if (e.measured?.changes_per_min == null) out.push("pace not measured");
+  if (!e.notes?.sound || /^not studied/i.test(e.notes.sound) || e.tags?.sound?.includes("not-studied")) out.push("sound not studied");
+  if (!(e.why?.length >= 2)) out.push("no timed reasons");
+  if (!e.approved) out.push("nobody has approved it");
+  return out;
+}
+
+const clock = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
+export function styles(root) {
+  const dir = join(root, "references", "library"), groups = JSON.parse(readFileSync(join(root, "references", "tags.json"), "utf8"));
+  return readdirSync(dir, { recursive: true }).filter((f) => f.endsWith(".json")).map((f) => {
+    const e = JSON.parse(readFileSync(join(dir, f), "utf8")), n = e.notes, missing = lacking(e);
+    const own = [e.category, ...Object.values(e.tags).flat()];
+    const also = Object.values(groups).flatMap((g) => Object.entries(g)).filter(([t]) => own.includes(t)).flatMap(([, words]) => words);
+    const text = [
+      missing.length ? `NOT PROVEN YET (${missing.join(", ")}): tell the person before leaning on it.` : `Proven. ${e.why.map(([t, r]) => `${clock(t)} ${r}`).join("; ")}`,
+      n.summary, `Opening: ${n.hook}`, `Pace: ${n.pacing}`, `Pictures: ${n.visuals}`, ...(missing.includes("sound not studied") ? [] : [`Sound: ${n.sound}`]),
+      `Borrow: ${e.borrow.join("; ")}`, `Avoid: ${e.avoid.join("; ")}`,
+      ...(e.replayed ? [`Most replayed near ${e.replayed.at.map(clock).join(", ")}: look there first`] : []),
+    ].join("\n");
+    return { id: `style/${f.replaceAll("\\", "/")}`, title: `${e.title} (${e.creator})`, tags: [...own, ...also].join(" "), text, words: [...Object.values(n), ...e.borrow].join(" "), source: e.url, from: `style: ${e.category}, ${e.tags.length[0]}`, category: e.category, length: e.tags.length[0], proven: !missing.length, style: true };
+  });
+}
+
+// Their own notes come first when they fit, then a craft note that answers the whole question, then styles, proven ones first. Give a category or length to browse.
+export function search(query, root, home, { limit = 4, chars = 1500, category, length } = {}) {
   const wanted = [...new Set(tokens(query))];
   const kept = join(home, "scores.json");
   const scores = existsSync(kept) ? JSON.parse(readFileSync(kept, "utf8")) : {};
-  return notes(root, home)
+  const library = styles(root), known = new Set(library.map((s) => s.source).filter(Boolean));
+  const browse = category || length;
+  const all = browse ? library.filter((s) => (!category || s.category === category) && (!length || s.length === length)) : [...library, ...notes(root, home).filter((n) => n.from.startsWith("yours") || !known.has(n.source))];
+  const found = all
     .map((n) => {
-      const title = tokens(n.title), tags = tokens(n.tags), body = new Set(tokens(n.text));
+      const title = tokens(n.title), tags = tokens(n.tags), body = new Set(tokens(n.words ?? n.text));
       const score = wanted.reduce((s, w) => s + (title.includes(w) ? 4 : 0) + (tags.includes(w) ? 4 : 0) + (body.has(w) ? 1 : 0), 0);
       // a record of helping or not moves a note a little, never enough to beat relevance
       const record = scores[n.id] ?? 0;
       const trial = n.trial && record < 3; // three good videos earn trust, for this person
-      return { ...n, score, trial, order: score + Math.max(-2, Math.min(2, record / 3)) - (trial ? 1 : 0) };
+      const exact = !n.style && wanted.length > 0 && wanted.every((w) => title.includes(w) || tags.includes(w));
+      return { ...n, score, trial, exact, order: score + Math.max(-2, Math.min(2, record / 3)) - (trial ? 1 : 0) + (n.proven ? 3 : 0) };
     })
-    .filter((n) => n.score > 1)
-    .sort((a, b) => b.order - a.order)
+    .filter((n) => browse || n.score > 1);
+  const best = Math.max(0, ...found.map((n) => n.score));
+  const mine = (n) => n.from.startsWith("yours") && n.score >= best / 2;
+  let room = browse ? limit : limit - 1; // leave space for a craft note beside the styles
+  return found
+    .sort((a, b) => mine(b) - mine(a) || b.exact - a.exact || b.order - a.order)
+    .filter((n) => !n.style || room-- > 0)
     .slice(0, limit)
     .map((n) => ({ ...n, text: n.text.length > chars ? `${n.text.slice(0, chars)} …` : n.text }));
 }

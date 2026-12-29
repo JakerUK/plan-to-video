@@ -122,5 +122,13 @@
   ],
   "avoid": [
     "Spending the biggest moment early with nothing to follow"
-  ]
+  ],
+  "replayed": {
+    "at": [
+      106,
+      222,
+      682
+    ],
+    "checked": "2026-12-29"
+  }
 }

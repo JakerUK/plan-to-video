@@ -121,5 +121,13 @@
   "avoid": [
     "Using clips without checking rights and fair use",
     "A list where items could swap places"
-  ]
+  ],
+  "replayed": {
+    "at": [
+      65,
+      288,
+      517
+    ],
+    "checked": "2026-12-29"
+  }
 }

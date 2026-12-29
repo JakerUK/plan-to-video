@@ -25,6 +25,7 @@ const json = (f) => JSON.parse(read(f));
 const write = (f, text) => (mkdirSync(dirname(f), { recursive: true }), writeFileSync(f, text));
 
 const STAGES = [["idea", "brief.md"], ["script", "script.md"], ["storyboard", "storyboard.md"], ["shots", "shots.md"], ["cut", "transcript.cuts.json"], ["finish", "final.mp4"], ["tweak", null]];
+const CATEGORIES = Object.keys(json(join(ROOT, "references", "tags.json")).category);
 const TOPICS = ["graphics"]; // guides that belong to no single stage
 
 // first use: a plain starting look, theirs to change
@@ -196,8 +197,9 @@ export const TOOLS = {
     write(file, content);
     return `saved ${file}`;
   }),
-  search: tool("Search the knowledge library (craft, story, editing, sound, look, music). Returns only the few matching notes.", { query: S }, ["query"], ({ query }) => {
-    const found = search(query, ROOT, HOME);
+  search: tool("Find video styles and craft notes (story, editing, sound, look, music) from what the person says they want. Their own liked styles come first. Returns only the few that fit, and says which styles are not proven yet.",
+    { query: { ...S, description: "what they want, in their words" }, category: { ...S, enum: CATEGORIES, description: "only styles of this kind" }, length: { ...S, enum: ["short-form", "mid-form", "long-form"], description: "only styles this long" } }, ["query"], ({ query, category, length }) => {
+    const found = search(query, ROOT, HOME, { category, length });
     found.forEach((n) => used.add(n.id));
     const notes = found.map((n) => `## ${n.title}  (${n.from}${n.trial ? ", on trial" : ""}${n.source ? `, ${n.source}` : ""})\n${n.text}`);
     const music = /\b(music|song|track|tune)\b/i.test(query) ? tracks(query, json(join(ROOT, "references", "sound.json")).music).filter((m) => m.use !== "ask").slice(0, 3).map((m) => `- ${m.title}, ${m.artist}: ${USE[m.use]} (${m.licence}). ${m.note} ${m.url}${m.credit ? `\n  Credit: ${m.credit}` : ""}`) : [];

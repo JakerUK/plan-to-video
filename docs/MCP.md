@@ -8,7 +8,7 @@ their AI  ->  mcp.mjs  ->  transcribe.py   words and where a voice is heard (Whi
                            draft.mjs       cut list -> video, one cached file per kept part (FFmpeg)
                            frames.mjs      contact sheet, so the AI sees its work
                            feedback.mjs    checks every render, notes what the person changes
-                           library.mjs     searches the notes, returns three at most
+                           library.mjs     searches styles and notes, returns four at most: theirs first, unproven ones marked
 ~/.plan-to-video/          style.json, voice.md, fonts/, music/, library/, scores: theirs, never in the repository
 <video folder>/transcript.cuts.json        the whole edit: cuts, shots, graphics, text, sfx, music, shape
 ```

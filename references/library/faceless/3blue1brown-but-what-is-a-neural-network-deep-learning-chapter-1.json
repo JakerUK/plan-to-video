@@ -134,5 +134,13 @@
   ],
   "avoid": [
     "Introducing symbols before there is a reason for them"
-  ]
+  ],
+  "replayed": {
+    "at": [
+      549,
+      627,
+      818
+    ],
+    "checked": "2026-12-29"
+  }
 }

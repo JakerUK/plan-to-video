@@ -122,5 +122,13 @@
   ],
   "avoid": [
     "Explaining terms the viewer does not need yet"
-  ]
+  ],
+  "replayed": {
+    "at": [
+      134,
+      256,
+      323
+    ],
+    "checked": "2026-12-29"
+  }
 }

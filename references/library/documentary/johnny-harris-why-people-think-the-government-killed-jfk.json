@@ -122,5 +122,13 @@
   ],
   "avoid": [
     "Hinting at a conclusion the evidence does not support"
-  ]
+  ],
+  "replayed": {
+    "at": [
+      288,
+      577,
+      1290
+    ],
+    "checked": "2026-12-29"
+  }
 }

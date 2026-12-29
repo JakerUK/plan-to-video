@@ -115,5 +115,13 @@
   ],
   "avoid": [
     "Leaving the best object until the middle"
-  ]
+  ],
+  "replayed": {
+    "at": [
+      91,
+      301,
+      381
+    ],
+    "checked": "2026-12-29"
+  }
 }

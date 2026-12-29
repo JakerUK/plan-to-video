@@ -127,5 +127,13 @@
   ],
   "avoid": [
     "This pace for news or anything urgent"
-  ]
+  ],
+  "replayed": {
+    "at": [
+      342,
+      484,
+      668
+    ],
+    "checked": "2026-12-29"
+  }
 }

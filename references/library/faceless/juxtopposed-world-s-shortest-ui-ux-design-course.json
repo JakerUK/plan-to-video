@@ -121,5 +121,13 @@
   ],
   "avoid": [
     "Copying the density without the jokes that give relief"
-  ]
+  ],
+  "replayed": {
+    "at": [
+      219,
+      289,
+      380
+    ],
+    "checked": "2026-12-29"
+  }
 }

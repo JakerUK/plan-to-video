@@ -114,5 +114,13 @@
   ],
   "avoid": [
     "A long technical section in the middle with no new question"
-  ]
+  ],
+  "replayed": {
+    "at": [
+      300,
+      455,
+      524
+    ],
+    "checked": "2026-12-29"
+  }
 }

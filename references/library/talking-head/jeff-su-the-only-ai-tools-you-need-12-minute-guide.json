@@ -89,5 +89,13 @@
   ],
   "avoid": [
     "Matching this density without this much screen footage"
-  ]
+  ],
+  "replayed": {
+    "at": [
+      315,
+      387,
+      695
+    ],
+    "checked": "2026-12-29"
+  }
 }

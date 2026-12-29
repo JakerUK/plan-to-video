@@ -118,5 +118,13 @@
   "avoid": [
     "Jokes about groups of people",
     "This speed for a first lesson"
-  ]
+  ],
+  "replayed": {
+    "at": [
+      18,
+      139,
+      256
+    ],
+    "checked": "2026-12-29"
+  }
 }

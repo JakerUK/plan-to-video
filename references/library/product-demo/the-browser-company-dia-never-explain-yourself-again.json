@@ -125,5 +125,13 @@
   "avoid": [
     "This much set-up in an advert people can skip",
     "Actors and sets when real use would do"
-  ]
+  ],
+  "replayed": {
+    "at": [
+      44,
+      55,
+      66
+    ],
+    "checked": "2026-12-29"
+  }
 }

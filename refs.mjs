@@ -83,6 +83,11 @@ function check(entries) {
     // optional: how it did against its own channel, and its shape as [percent, role, what happens]
     if (e.reach && !(e.reach.views > 0 && e.reach.usual > 0 && /^\d{4}-\d{2}-\d{2}$/.test(e.reach.checked))) bad("reach needs views, usual and the date checked");
     if (e.shape && !(Array.isArray(e.shape) && e.shape.every(([p, role, what], n) => p >= (e.shape[n - 1]?.[0] ?? 0) && p <= 100 && ROLES.includes(role) && what?.length <= 120))) bad("shape must be [percent, role, short note] in order");
+    // optional, for the quality gate in library.mjs
+    if (e.replayed && !(e.replayed.at?.every((t) => t >= 0 && t < e.measured.seconds) && /^\d{4}-\d{2}-\d{2}$/.test(e.replayed.checked))) bad("replayed needs times inside the video and the date checked");
+    if (e.why && !e.why.every(([t, r]) => t >= 0 && t < e.measured.seconds && r?.length >= 10 && r.length <= 160)) bad("why must be [seconds, reason] inside the video");
+    if (e.picked && !/^https:\/\/\S+$/.test(e.picked)) bad("picked must be a link to the award or praise");
+    if (e.approved && !/^\d{4}-\d{2}-\d{2}$/.test(e.approved)) bad("approved must be a date");
     for (const k of ["borrow", "avoid"]) if (!Array.isArray(e[k]) || !e[k].length) bad(`"${k}" needs at least one point`);
     if (/TODO/.test(JSON.stringify(e))) bad("still has TODO in it");
   }

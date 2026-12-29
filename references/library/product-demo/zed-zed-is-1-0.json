@@ -130,5 +130,13 @@
   "avoid": [
     "Whole editor windows with tiny code",
     "A long list of features in one breath"
-  ]
+  ],
+  "replayed": {
+    "at": [
+      69,
+      90,
+      112
+    ],
+    "checked": "2026-12-29"
+  }
 }
