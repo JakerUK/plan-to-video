@@ -1,0 +1,143 @@
+{
+ "title": "How to grow avocados with an avocado from the supermarket! creative explained",
+ "creator": "creative explained",
+ "url": "https://www.youtube.com/watch?v=pnANE6PfH90",
+ "category": "tutorial",
+ "tags": {
+  "length": [
+   "short-form"
+  ],
+  "orientation": [
+   "vertical"
+  ],
+  "voice": [
+   "on-camera"
+  ],
+  "pace": [
+   "fast"
+  ],
+  "purpose": [
+   "learning",
+   "entertaining"
+  ],
+  "topic": [
+   "food",
+   "science"
+  ],
+  "feel": [
+   "playful",
+   "bold",
+   "warm"
+  ],
+  "colour": [
+   "colourful",
+   "light",
+   "warm-tones"
+  ],
+  "camera": [
+   "handheld",
+   "jump-cuts"
+  ],
+  "graphics": [
+   "captions",
+   "object-in-hand"
+  ],
+  "transitions": [
+   "hard-cut",
+   "whip"
+  ],
+  "sound": [
+   "driving-music",
+   "many-effects"
+  ],
+  "hook": [
+   "question",
+   "reveal"
+  ],
+  "structure": [
+   "step-by-step"
+  ]
+ },
+ "measured": {
+  "width": null,
+  "height": null,
+  "words_per_min": null,
+  "loudness_lufs": null,
+  "palette": [],
+  "seconds": 106,
+  "changes_per_min": 4
+ },
+ "notes": {
+  "summary": "An energetic creator walks viewers through the full process of sprouting an avocado seed and growing it into a fruit-bearing tree.",
+  "hook": "The creator cuts an avocado directly off the branch and asks an enthusiastic question to instantly grab attention.",
+  "pacing": "Fast-paced jump cuts sync with animated body movements, compressing months of gardening into rapid, actionable stages.",
+  "visuals": "Bright outdoor sun, high-contrast greens, and macro close-ups of delicate root growth and leaf development.",
+  "text": "Clean white uppercase subtitles in rounded black pill boxes appear in sync with short speech phrases.",
+  "sound": "A bouncy instrumental hip-hop beat underscores the vocal delivery, punctuated by snappy foley effects and whooshes.",
+  "script": "Concise, imperative instructions deliver step-by-step advice with excited milestone check-ins."
+ },
+ "craft": {
+  "hook": "A rapid zoom onto an avocado being clipped from a branch with an energetic hook question.",
+  "pacing": "Rapid cuts every one to two seconds keeping progression brisk across months of growth.",
+  "cuts": "Hard cuts on physical gestures paired with occasional whip-zooms and camera punch-ins.",
+  "sfx": "Crisp foley clicks, water splashes, zips, whooshes, and pop sound effects accompany gestures.",
+  "music": "An upbeat instrumental groove running steadily underneath dialogue without overpowering.",
+  "animation": "Subtle scale pops on captions and quick kinetic zooms on dramatic milestones.",
+  "text": "Centered bold white sans-serif text within dark rounded boxes synced word-for-word.",
+  "broll": "Close-up practical demonstrations of seed peeling, root structures, potting, and mature trees.",
+  "colour": "Saturated natural daylight, lush greens, blue skies, and warm garden earth.",
+  "camera": "Handheld selfie-style wide-angle perspective pushed tight against plants and face."
+ },
+ "borrow": [
+  "Cut on physical actions like snapping, squeezing, and dropping to keep tutorials moving fast.",
+  "Shove key milestone results directly into the camera lens to create dramatic visual scale.",
+  "Pair everyday tactile gestures like zipping a bag with exaggerated sound design."
+ ],
+ "avoid": [
+  "Overusing digital chromatic glitches on practical nature content where natural textures matter."
+ ],
+ "effects": [
+  {
+   "at": 2,
+   "looks": "The entire frame blurs into an intense directional zoom toward the center before cutting to a tight portrait.",
+   "build": "Apply radial zoom blur for four frames ramping up quickly, then cut to a punched-in shot.",
+   "sound": "Quick air swoosh effect."
+  },
+  {
+   "at": 17,
+   "looks": "The screen splits momentarily into separated red and cyan colour layers with horizontal jitter.",
+   "build": "Duplicate video track, offset red and blue channels by 12 pixels horizontally for six frames.",
+   "sound": "Digital tape glitch buzz."
+  }
+ ],
+ "why": [
+  [
+   2,
+   "A fast whip-in zoom cut snaps into the host's face to establish high-energy delivery instantly."
+  ],
+  [
+   10,
+   "Macro slow-motion splash cut makes dropping the seed into water tactile and satisfying."
+  ],
+  [
+   17,
+   "A split-second chromatic glitch effect on the towel squeeze keeps a mundane task visually engaging."
+  ],
+  [
+   34,
+   "Dramatic reveal shot thrusting the root-dense seed up close to the camera delivers high visual impact."
+  ],
+  [
+   59,
+   "Snappy cut on the word 'boom' emphasizes the completed preparation step with punchy comedic timing."
+  ]
+ ],
+ "picked": "https://winners.webbyawards.com/2026/creators/creator-excellence/best-shortform-video/368760/how-to-grow-an-avocado-tree",
+ "studied": {
+  "by": "gemini-3.8-flash",
+  "checked_by": "gemini-3.6-flash",
+  "on": "2026-12-29",
+  "looked_closely": 180
+ },
+ "approved": "2026-12-29"
+}
