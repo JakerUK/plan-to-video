@@ -3,12 +3,16 @@
   "creator": "PlanetScale",
   "url": "https://www.youtube.com/watch?v=_p_b5dtQjqs",
   "category": "product-demo",
+  "style": "told-by-a-person",
   "tags": {
     "length": [
       "short-form"
     ],
     "orientation": [
       "horizontal"
+    ],
+    "voice": [
+      "not-studied"
     ],
     "pace": [
       "steady"

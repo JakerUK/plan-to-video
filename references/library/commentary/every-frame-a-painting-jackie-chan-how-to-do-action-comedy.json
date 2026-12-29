@@ -2,13 +2,16 @@
   "title": "Jackie Chan - How to Do Action Comedy",
   "creator": "Every Frame a Painting",
   "url": "https://www.youtube.com/watch?v=Z1PCtIaM_GQ",
-  "category": "faceless",
+  "category": "commentary",
   "tags": {
     "length": [
       "long-form"
     ],
     "orientation": [
       "horizontal"
+    ],
+    "voice": [
+      "voice-only"
     ],
     "pace": [
       "steady"

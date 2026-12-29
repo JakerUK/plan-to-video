@@ -3,12 +3,16 @@
   "creator": "Craft",
   "url": "https://www.youtube.com/watch?v=LOZ0QrdkesU",
   "category": "product-demo",
+  "style": "real-screen-tour",
   "tags": {
     "length": [
       "short-form"
     ],
     "orientation": [
       "horizontal"
+    ],
+    "voice": [
+      "not-studied"
     ],
     "pace": [
       "fast"

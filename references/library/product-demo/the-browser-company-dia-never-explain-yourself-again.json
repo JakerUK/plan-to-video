@@ -3,12 +3,16 @@
   "creator": "The Browser Company",
   "url": "https://www.youtube.com/watch?v=YVOw0TAO9ok",
   "category": "product-demo",
+  "style": "tiny-story",
   "tags": {
     "length": [
       "short-form"
     ],
     "orientation": [
       "horizontal"
+    ],
+    "voice": [
+      "not-studied"
     ],
     "pace": [
       "steady"

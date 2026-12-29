@@ -3,12 +3,16 @@
   "creator": "Framer",
   "url": "https://www.youtube.com/watch?v=pnEUKJiKVww",
   "category": "product-demo",
+  "style": "big-type-launch",
   "tags": {
     "length": [
       "short-form"
     ],
     "orientation": [
       "vertical"
+    ],
+    "voice": [
+      "not-studied"
     ],
     "pace": [
       "slow"

@@ -29,6 +29,7 @@ const write = (f, text) => (mkdirSync(dirname(f), { recursive: true }), writeFil
 
 const STAGES = [["idea", "brief.md"], ["script", "script.md"], ["storyboard", "plan.json"], ["shots", "shots.md"], ["cut", "transcript.cuts.json"], ["finish", "final.mp4"], ["tweak", null]];
 const CATEGORIES = Object.keys(json(join(ROOT, "references", "tags.json")).category);
+const STYLES = Object.entries(json(join(ROOT, "references", "styles.json"))).flatMap(([, v]) => (typeof v === "string" ? [] : Object.keys(v)));
 const TOPICS = ["graphics", "study"]; // guides that belong to no single stage
 
 // first use: a plain starting look, theirs to change
@@ -203,8 +204,8 @@ export const TOOLS = {
     return `saved ${file}`;
   }),
   search: tool("Find video styles and craft notes (story, editing, sound, look, music) from what the person says they want. Their own liked styles come first. Returns only the few that fit, and says which styles are not proven yet.",
-    { query: { ...S, description: "what they want, in their words" }, category: { ...S, enum: CATEGORIES, description: "only styles of this kind" }, length: { ...S, enum: ["short-form", "mid-form", "long-form"], description: "only styles this long" } }, ["query"], ({ query, category, length }) => {
-    const found = search(query, ROOT, HOME, { category, length });
+    { query: { ...S, description: "what they want, in their words" }, category: { ...S, enum: CATEGORIES, description: "only this kind of video" }, length: { ...S, enum: ["short-form", "long-form"], description: "short-form is three minutes or less" }, style: { ...S, enum: STYLES, description: "one named style" } }, ["query"], ({ query, category, length, style: look }) => {
+    const found = search(query, ROOT, HOME, { category, length, look });
     found.forEach((n) => used.add(n.id));
     const notes = found.map((n) => `## ${n.title}  (${n.from}${n.trial ? ", on trial" : ""}${n.source ? `, ${n.source}` : ""})\n${n.text}`);
     const music = /\b(music|song|track|tune)\b/i.test(query) ? tracks(query, json(join(ROOT, "references", "sound.json")).music).filter((m) => m.use !== "ask").slice(0, 3).map((m) => `- ${m.title}, ${m.artist}: ${USE[m.use]} (${m.licence}). ${m.note} ${m.url}${m.credit ? `\n  Credit: ${m.credit}` : ""}`) : [];

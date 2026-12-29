@@ -3,12 +3,16 @@
   "creator": "Lovable",
   "url": "https://www.youtube.com/watch?v=xDwR1_vrIg8",
   "category": "product-demo",
+  "style": "big-type-launch",
   "tags": {
     "length": [
       "short-form"
     ],
     "orientation": [
       "horizontal"
+    ],
+    "voice": [
+      "not-studied"
     ],
     "pace": [
       "fast"

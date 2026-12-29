@@ -3,12 +3,16 @@
   "creator": "Rive",
   "url": "https://www.youtube.com/watch?v=bi9KeInb5Nk",
   "category": "product-demo",
+  "style": "real-screen-tour",
   "tags": {
     "length": [
       "short-form"
     ],
     "orientation": [
       "horizontal"
+    ],
+    "voice": [
+      "not-studied"
     ],
     "pace": [
       "fast"

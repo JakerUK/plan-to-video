@@ -2,13 +2,16 @@
   "title": "world's shortest UI/UX design course",
   "creator": "Juxtopposed",
   "url": "https://www.youtube.com/watch?v=wIuVvCuiJhU",
-  "category": "faceless",
+  "category": "tutorial",
   "tags": {
     "length": [
-      "mid-form"
+      "long-form"
     ],
     "orientation": [
       "horizontal"
+    ],
+    "voice": [
+      "voice-only"
     ],
     "pace": [
       "fast"

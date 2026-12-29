@@ -3,12 +3,16 @@
   "creator": "The Browser Company",
   "url": "https://www.youtube.com/watch?v=-PgJFpLu7-w",
   "category": "product-demo",
+  "style": "one-move-phone",
   "tags": {
     "length": [
       "short-form"
     ],
     "orientation": [
       "vertical"
+    ],
+    "voice": [
+      "not-studied"
     ],
     "pace": [
       "slow"

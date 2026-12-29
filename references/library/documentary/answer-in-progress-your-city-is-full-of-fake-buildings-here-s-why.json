@@ -3,12 +3,16 @@
   "creator": "Answer in Progress",
   "url": "https://www.youtube.com/watch?v=BeJqgI6rw9k",
   "category": "documentary",
+  "style": "evidence-hunt",
   "tags": {
     "length": [
       "long-form"
     ],
     "orientation": [
       "horizontal"
+    ],
+    "voice": [
+      "on-camera"
     ],
     "pace": [
       "steady"

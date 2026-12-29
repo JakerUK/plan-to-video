@@ -3,12 +3,16 @@
   "creator": "Pitch",
   "url": "https://www.youtube.com/watch?v=8jyF0A_eOGY",
   "category": "product-demo",
+  "style": "one-move-phone",
   "tags": {
     "length": [
       "short-form"
     ],
     "orientation": [
       "horizontal"
+    ],
+    "voice": [
+      "not-studied"
     ],
     "pace": [
       "steady"

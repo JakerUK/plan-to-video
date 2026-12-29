@@ -2,13 +2,16 @@
   "title": "Segmented Displays",
   "creator": "Posy",
   "url": "https://www.youtube.com/watch?v=RTB5XhjbgZA",
-  "category": "faceless",
+  "category": "commentary",
   "tags": {
     "length": [
       "long-form"
     ],
     "orientation": [
       "horizontal"
+    ],
+    "voice": [
+      "voice-only"
     ],
     "pace": [
       "slow"

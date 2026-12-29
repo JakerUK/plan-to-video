@@ -3,12 +3,16 @@
   "creator": "Resend",
   "url": "https://www.youtube.com/watch?v=IVy0Yb8bHOc",
   "category": "product-demo",
+  "style": "told-by-a-person",
   "tags": {
     "length": [
       "short-form"
     ],
     "orientation": [
       "horizontal"
+    ],
+    "voice": [
+      "on-camera"
     ],
     "pace": [
       "steady"

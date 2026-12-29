@@ -11,7 +11,7 @@ const APART = 0.25; // seconds; changes closer than this are one cut
 const PARTS = 10;
 const RATE = 8000; // sound is read at this rate for the level curve
 const WINDOW = 0.05;
-const SHORT = 90, MID = 480; // seconds, as in refs.mjs
+const SHORT = 180; // seconds, as in refs.mjs: the longest a YouTube Short can be
 // the pace thresholds are a first guess from the few measured library entries
 const PACE = { cuts: [4, 15], words: [140, 190] }; // [slow below, fast from], per minute
 
@@ -70,11 +70,11 @@ function measure(file, transcript) {
     words_per_min: wpm,
     sound,
     tags: {
-      length: seconds <= SHORT ? "short-form" : seconds <= MID ? "mid-form" : "long-form",
+      length: seconds <= SHORT ? "short-form" : "long-form",
       orientation: width > height ? "horizontal" : width < height ? "vertical" : "square",
       pace: speed > 0 ? "fast" : speed < 0 ? "slow" : "steady",
     },
-    thresholds: { "short-form": `up to ${SHORT}s`, "mid-form": `up to ${MID}s`, pace: PACE, scene: SCENE },
+    thresholds: { "short-form": `up to ${SHORT}s`, pace: PACE, scene: SCENE },
   };
 }
 
@@ -165,7 +165,7 @@ function summary(m) {
     s && `Background below voice (estimate): ${s.background_below_voice_db === "unknown" ? "unknown" : `${s.background_below_voice_db} dB`}`,
     m.words_per_min != null && `Words a minute: ${m.words_per_min}`,
     `Tags: length ${m.tags.length}, orientation ${m.tags.orientation}, pace ${m.tags.pace} (a suggestion)`,
-    `  short-form up to ${SHORT}s, mid-form up to ${MID}s. Pace: slow below ${PACE.cuts[0]} cuts or ${PACE.words[0]} words a minute, fast from ${PACE.cuts[1]} or ${PACE.words[1]}; the two are weighed together`,
+    `  short-form up to ${SHORT}s, long-form after that. Pace: slow below ${PACE.cuts[0]} cuts or ${PACE.words[0]} words a minute, fast from ${PACE.cuts[1]} or ${PACE.words[1]}; the two are weighed together`,
     CAVEAT,
   ].filter(Boolean).join("\n");
 }

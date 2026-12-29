@@ -239,7 +239,7 @@ console.log("all good");
   assert.deepEqual(lacking({ ...good, reach: { views: 1e7, usual: 9e6 } }), ["outside proof"], "views alone are not proof");
   assert.deepEqual(lacking({ ...good, approved: undefined }), ["nobody has approved it"]);
   assert(search("documentary investigation dark cinematic", ".", "nowhere").some((n) => n.category === "documentary"), "styles are findable");
-  assert(search("", ".", "nowhere", { category: "talking-head" }).every((n) => n.category === "talking-head"), "browse by category");
+  assert(search("", ".", "nowhere", { category: "tutorial" }).every((n) => n.category === "tutorial"), "browse by category");
   assert(search("fast documentary", ".", "nowhere").filter((n) => n.style).every((n) => n.proven || n.text.startsWith("NOT PROVEN YET")), "unproven styles say so");
   console.log("mcp: ok");
 }
@@ -277,7 +277,7 @@ console.log("all good");
   assert.match(wrong({ beats: [beat(0, 3, { show: "some b-roll" }), beat(3, 6)] }), /too vague/);
   assert.match(wrong({ beats: [beat(0, 3, { text: "one two three four five six seven" }), beat(3, 6)] }), /7 words on screen/);
   assert.match(wrong({ beats: [beat(0, 6)] }), /hook has to land/);
-  assert.equal(limits("vlog", { limits: { hold: 30 } }).hold, 30, "their own limits win");
+  assert.equal(limits("podcast", { limits: { hold: 30 } }).hold, 30, "their own limits win");
   assert.match(drift({ ...plan, beats: [beat(0, 6, { picture: "graphic" })] }, { sfx: [1, 2, 3], shots: [], graphics: [] }, 6).join(), /3 sound effects.*edit has none/);
   const dir = mkdtempSync(join(tmpdir(), "plan-"));
   assert.throws(() => gate(dir), /Plan first/);

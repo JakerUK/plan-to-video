@@ -3,12 +3,16 @@
   "creator": "Pitch",
   "url": "https://www.youtube.com/watch?v=sFP0JFVk6vs",
   "category": "product-demo",
+  "style": "real-screen-tour",
   "tags": {
     "length": [
       "short-form"
     ],
     "orientation": [
       "horizontal"
+    ],
+    "voice": [
+      "not-studied"
     ],
     "pace": [
       "fast"

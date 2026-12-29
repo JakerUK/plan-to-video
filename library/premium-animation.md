@@ -1,6 +1,6 @@
 # What makes a short animation feel premium
 tags: animation motion graphics premium apple saas widget kinetic text map diagram 3d glass ui smooth
-types: motion-graphics product-demo documentary faceless
+types: animation product-demo documentary
 source: https://www.zanehoyer.com/
 status: trial
 

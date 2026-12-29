@@ -3,12 +3,16 @@
   "creator": "Things",
   "url": "https://www.youtube.com/watch?v=2R6o5t0VK_A",
   "category": "product-demo",
+  "style": "real-screen-tour",
   "tags": {
     "length": [
       "short-form"
     ],
     "orientation": [
       "horizontal"
+    ],
+    "voice": [
+      "not-studied"
     ],
     "pace": [
       "steady"

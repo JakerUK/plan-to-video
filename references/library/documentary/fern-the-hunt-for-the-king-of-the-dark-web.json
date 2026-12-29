@@ -2,13 +2,17 @@
   "title": "The Hunt for the King of the Dark Web",
   "creator": "fern",
   "url": "https://www.youtube.com/watch?v=gq01C2kjMiM",
-  "category": "faceless",
+  "category": "documentary",
+  "style": "staged-in-3d-and-maps",
   "tags": {
     "length": [
       "long-form"
     ],
     "orientation": [
       "horizontal"
+    ],
+    "voice": [
+      "voice-only"
     ],
     "pace": [
       "steady"

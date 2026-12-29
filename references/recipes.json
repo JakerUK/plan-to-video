@@ -536,7 +536,7 @@
  },
  {
   "id": "explainer",
-  "category": "faceless",
+  "category": "documentary",
   "format": "faceless",
   "match": [
    "explainer",
@@ -545,7 +545,8 @@
    "science",
    "concept",
    "educational",
-   "faceless"
+   "documentary",
+   "animation"
   ],
   "seconds": [
    45,
@@ -624,8 +625,8 @@
    "Any real pictures of the subject, with rights"
   ],
   "based_on": [
-   "faceless/primal-space-what-if-we-turned-on-voyager-1-s-camera",
-   "faceless/3blue1brown-but-what-is-a-neural-network-deep-learning-chapter-1"
+   "animation/primal-space-what-if-we-turned-on-voyager-1-s-camera",
+   "animation/3blue1brown-but-what-is-a-neural-network-deep-learning-chapter-1"
   ]
  },
  {
@@ -728,12 +729,12 @@
   ],
   "based_on": [
    "documentary/veritasium-why-it-was-almost-impossible-to-make-the-blue-led",
-   "faceless/lemmino-cicada-3301-an-internet-mystery"
+   "documentary/lemmino-cicada-3301-an-internet-mystery"
   ]
  },
  {
   "id": "list",
-  "category": "faceless",
+  "category": "documentary",
   "format": "faceless",
   "match": [
    "list",
@@ -815,12 +816,12 @@
    "A real picture or screen of each"
   ],
   "based_on": [
-   "talking-head/jeff-su-the-only-ai-tools-you-need-12-minute-guide"
+   "tutorial/jeff-su-the-only-ai-tools-you-need-12-minute-guide"
   ]
  },
  {
   "id": "talking-head",
-  "category": "talking-head",
+  "category": "tutorial",
   "format": "talking-head",
   "match": [
    "talking head",
@@ -829,7 +830,7 @@
    "my recording",
    "opinion",
    "advice",
-   "vlog",
+   "documentary",
    "commentary"
   ],
   "seconds": [
@@ -909,8 +910,8 @@
    "Screens or photos of anything you mention"
   ],
   "based_on": [
-   "talking-head/ali-abdaal-the-skills-behind-financial-freedom",
-   "talking-head/jeff-su-ai-agents-clearly-explained"
+   "tutorial/ali-abdaal-the-skills-behind-financial-freedom",
+   "tutorial/jeff-su-ai-agents-clearly-explained"
   ]
  }
 ]

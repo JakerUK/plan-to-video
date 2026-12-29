@@ -2,13 +2,17 @@
   "title": "What If We Turned On Voyager 1’s Camera?",
   "creator": "Primal Space",
   "url": "https://www.youtube.com/watch?v=yCkM6XEsrRo",
-  "category": "faceless",
+  "category": "animation",
+  "style": "3d-cutaway",
   "tags": {
     "length": [
       "long-form"
     ],
     "orientation": [
       "horizontal"
+    ],
+    "voice": [
+      "voice-only"
     ],
     "pace": [
       "steady"

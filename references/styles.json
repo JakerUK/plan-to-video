@@ -1,0 +1,22 @@
+{
+  "about": "Named looks inside each category. A style is added only when three or more videos in the library share it. Until then a video has no style, and its tags do the describing.",
+  "tutorial": {
+    "desk-lesson": "Someone teaches to camera, and one simple model or list is built up beside or between them"
+  },
+  "commentary": {},
+  "documentary": {
+    "evidence-hunt": "A mystery followed through real papers, places, objects and old footage",
+    "staged-in-3d-and-maps": "A narrated true story shown with modelled scenes, satellite pictures and maps"
+  },
+  "animation": {
+    "3d-cutaway": "A detailed model opened up or travelled through to show how something works or how big it is"
+  },
+  "podcast": {},
+  "product-demo": {
+    "real-screen-tour": "The product itself at work, close up, one feature after another",
+    "big-type-launch": "Bold phrases and shapes in time with music, with screens growing out of them",
+    "tiny-story": "A person or a chat has a problem, and the product is the ending",
+    "one-move-phone": "A phone, one gesture or one shot, over in about half a minute",
+    "told-by-a-person": "A presenter or customers make the case, with quick proof between"
+  }
+}

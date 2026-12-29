@@ -2,13 +2,16 @@
   "title": "Every app on Earth is now open source... whether it likes it or not",
   "creator": "Fireship",
   "url": "https://www.youtube.com/watch?v=wajoP_5Cpw8",
-  "category": "faceless",
+  "category": "commentary",
   "tags": {
     "length": [
-      "mid-form"
+      "long-form"
     ],
     "orientation": [
       "horizontal"
+    ],
+    "voice": [
+      "voice-only"
     ],
     "pace": [
       "fast"

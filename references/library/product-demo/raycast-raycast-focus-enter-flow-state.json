@@ -3,12 +3,16 @@
   "creator": "Raycast",
   "url": "https://www.youtube.com/watch?v=ykaj0pS4A1A",
   "category": "product-demo",
+  "style": "tiny-story",
   "tags": {
     "length": [
       "short-form"
     ],
     "orientation": [
       "horizontal"
+    ],
+    "voice": [
+      "not-studied"
     ],
     "pace": [
       "steady"

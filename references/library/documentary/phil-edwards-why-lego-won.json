@@ -2,13 +2,17 @@
   "title": "Why Lego won",
   "creator": "Phil Edwards",
   "url": "https://www.youtube.com/watch?v=pSdJBKhDmNo",
-  "category": "talking-head",
+  "category": "documentary",
+  "style": "evidence-hunt",
   "tags": {
     "length": [
       "long-form"
     ],
     "orientation": [
       "horizontal"
+    ],
+    "voice": [
+      "on-camera"
     ],
     "pace": [
       "steady"

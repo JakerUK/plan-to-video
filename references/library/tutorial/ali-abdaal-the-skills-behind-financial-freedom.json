@@ -2,13 +2,17 @@
   "title": "Skills for financial freedom (working title)",
   "creator": "Ali Abdaal",
   "url": null,
-  "category": "talking-head",
+  "category": "tutorial",
+  "style": "desk-lesson",
   "tags": {
     "length": [
       "long-form"
     ],
     "orientation": [
       "horizontal"
+    ],
+    "voice": [
+      "on-camera"
     ],
     "pace": [
       "fast"

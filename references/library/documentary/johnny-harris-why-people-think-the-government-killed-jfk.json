@@ -3,12 +3,16 @@
   "creator": "Johnny Harris",
   "url": "https://www.youtube.com/watch?v=2r5eKpptixo",
   "category": "documentary",
+  "style": "evidence-hunt",
   "tags": {
     "length": [
       "long-form"
     ],
     "orientation": [
       "horizontal"
+    ],
+    "voice": [
+      "on-camera"
     ],
     "pace": [
       "steady"

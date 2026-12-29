@@ -10,6 +10,9 @@
     "orientation": [
       "horizontal"
     ],
+    "voice": [
+      "on-camera"
+    ],
     "pace": [
       "steady"
     ],

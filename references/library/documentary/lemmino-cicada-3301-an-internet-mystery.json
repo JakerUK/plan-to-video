@@ -2,13 +2,17 @@
   "title": "Cicada 3301: An Internet Mystery",
   "creator": "LEMMiNO",
   "url": "https://www.youtube.com/watch?v=I2O7blSSzpI",
-  "category": "faceless",
+  "category": "documentary",
+  "style": "evidence-hunt",
   "tags": {
     "length": [
       "long-form"
     ],
     "orientation": [
       "horizontal"
+    ],
+    "voice": [
+      "voice-only"
     ],
     "pace": [
       "slow"

@@ -2,13 +2,17 @@
   "title": "I shrink 10x every 21s until I'm an atom - The Micro Universe",
   "creator": "Epic Spaceman",
   "url": "https://www.youtube.com/watch?v=rn9dkV4sVYQ",
-  "category": "documentary",
+  "category": "animation",
+  "style": "3d-cutaway",
   "tags": {
     "length": [
       "long-form"
     ],
     "orientation": [
       "horizontal"
+    ],
+    "voice": [
+      "on-camera"
     ],
     "pace": [
       "steady"

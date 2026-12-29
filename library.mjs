@@ -44,7 +44,7 @@ export function styles(root) {
   const dir = join(root, "references", "library"), groups = JSON.parse(readFileSync(join(root, "references", "tags.json"), "utf8"));
   return readdirSync(dir, { recursive: true }).filter((f) => f.endsWith(".json")).map((f) => {
     const e = JSON.parse(readFileSync(join(dir, f), "utf8")), n = e.notes, missing = lacking(e);
-    const own = [e.category, ...Object.values(e.tags).flat()];
+    const own = [e.category, e.style, ...Object.values(e.tags).flat()];
     const also = Object.values(groups).flatMap((g) => Object.entries(g)).filter(([t]) => own.includes(t)).flatMap(([, words]) => words);
     const text = [
       missing.length ? `NOT PROVEN YET (${missing.join(", ")}): tell the person before leaning on it.` : `Proven. ${e.why.map(([t, r]) => `${clock(t)} ${r}`).join("; ")}`,
@@ -52,18 +52,18 @@ export function styles(root) {
       `Borrow: ${e.borrow.join("; ")}`, `Avoid: ${e.avoid.join("; ")}`,
       ...(e.replayed ? [`Most replayed near ${e.replayed.at.map(clock).join(", ")}: look there first`] : []),
     ].join("\n");
-    return { id: `style/${f.replaceAll("\\", "/")}`, title: `${e.title} (${e.creator})`, tags: [...own, ...also].join(" "), text, words: [...Object.values(n), ...e.borrow].join(" "), source: e.url, from: `style: ${e.category}, ${e.tags.length[0]}`, category: e.category, length: e.tags.length[0], proven: !missing.length, style: true };
+    return { id: `style/${f.replaceAll("\\", "/")}`, title: `${e.title} (${e.creator})`, tags: [...own, ...also].join(" "), text, words: [...Object.values(n), ...e.borrow].join(" "), source: e.url, from: `style: ${e.tags.length[0]}, ${e.category}${e.style ? `, ${e.style}` : ""}`, category: e.category, look: e.style, length: e.tags.length[0], proven: !missing.length, style: true };
   });
 }
 
 // Their own notes come first when they fit, then a craft note that answers the whole question, then styles, proven ones first. Give a category or length to browse.
-export function search(query, root, home, { limit = 4, chars = 2600, category, length } = {}) {
+export function search(query, root, home, { limit = 4, chars = 2600, category, length, look } = {}) {
   const wanted = [...new Set(tokens(query))];
   const kept = join(home, "scores.json");
   const scores = existsSync(kept) ? JSON.parse(readFileSync(kept, "utf8")) : {};
   const library = styles(root), known = new Set(library.map((s) => s.source).filter(Boolean));
-  const browse = category || length;
-  const all = browse ? library.filter((s) => (!category || s.category === category) && (!length || s.length === length)) : [...library, ...notes(root, home).filter((n) => n.from.startsWith("yours") || !known.has(n.source))];
+  const browse = category || length || look;
+  const all = browse ? library.filter((s) => (!category || s.category === category) && (!length || s.length === length) && (!look || s.look === look)) : [...library, ...notes(root, home).filter((n) => n.from.startsWith("yours") || !known.has(n.source))];
   const found = all
     .map((n) => {
       const title = tokens(n.title), tags = tokens(n.tags), body = new Set(tokens(n.words ?? n.text));

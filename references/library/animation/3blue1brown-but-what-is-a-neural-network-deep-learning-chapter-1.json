@@ -2,13 +2,16 @@
   "title": "But what is a neural network? | Deep learning chapter 1",
   "creator": "3Blue1Brown",
   "url": "https://www.youtube.com/watch?v=aircAruvnKk",
-  "category": "faceless",
+  "category": "animation",
   "tags": {
     "length": [
       "long-form"
     ],
     "orientation": [
       "horizontal"
+    ],
+    "voice": [
+      "voice-only"
     ],
     "pace": [
       "steady"

@@ -3,12 +3,16 @@
   "creator": "Zed",
   "url": "https://www.youtube.com/watch?v=c6Bns1T77HM",
   "category": "product-demo",
+  "style": "told-by-a-person",
   "tags": {
     "length": [
-      "mid-form"
+      "short-form"
     ],
     "orientation": [
       "horizontal"
+    ],
+    "voice": [
+      "voice-only"
     ],
     "pace": [
       "steady"

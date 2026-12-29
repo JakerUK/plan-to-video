@@ -2,13 +2,17 @@
   "title": "The Insane Engineering of the A-10 Warthog",
   "creator": "Real Engineering",
   "url": "https://www.youtube.com/watch?v=wk6Qr6OO5Xo",
-  "category": "faceless",
+  "category": "documentary",
+  "style": "staged-in-3d-and-maps",
   "tags": {
     "length": [
       "long-form"
     ],
     "orientation": [
       "horizontal"
+    ],
+    "voice": [
+      "voice-only"
     ],
     "pace": [
       "steady"

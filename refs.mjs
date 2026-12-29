@@ -1,9 +1,9 @@
 // The reference library: tagged notes on videos worth learning from.
 //   node refs.mjs search "fast dark product launch" [--category product-demo] [--top 5] [--json]
 //   node refs.mjs brief "fast dark product launch" [--category product-demo]   what the best matches do, in one page
-//   node refs.mjs add video.mp4 --title "..." --creator "..." --category talking-head [--url https://...] [--transcript t.json]
+//   node refs.mjs add video.mp4 --title "..." --creator "..." --category tutorial [--url https://...] [--transcript t.json]
 //   node refs.mjs check      every entry is complete and uses known tags
-//   node refs.mjs tags       every tag, by group
+//   node refs.mjs tags       form, then category, then style, then every tag by group
 import assert from "node:assert";
 import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -14,6 +14,7 @@ import { CRAFT } from "./study.mjs";
 
 const LIB = new URL("references/library/", import.meta.url);
 const TAGS = JSON.parse(readFileSync(new URL("references/tags.json", import.meta.url), "utf8"));
+const STYLES = JSON.parse(readFileSync(new URL("references/styles.json", import.meta.url), "utf8"));
 const GROUPS = Object.keys(TAGS).filter((g) => g !== "category");
 const NOTES = ["summary", "hook", "pacing", "visuals", "text", "sound", "script"];
 const { positionals: [cmd, arg], values: opt } = parseArgs({
@@ -65,6 +66,7 @@ function check(entries) {
     const bad = (m) => problems.push(`${e.id}: ${m}`);
     if (!TAGS.category[e.category]) bad(`unknown category "${e.category}"`);
     if (e.id.split("/")[0] !== e.category) bad(`belongs in the folder ${e.category}/`);
+    if (e.style && !STYLES[e.category]?.[e.style]) bad(`unknown ${e.category} style "${e.style}"`);
     if (!e.title || !e.creator) bad("needs a title and creator");
     if (e.url !== null && !/^https:\/\/\S+$/.test(e.url ?? "")) bad("url must start with https://, or be null if unknown");
     if (e.url && urls.has(e.url)) bad(`same video as ${urls.get(e.url)}`);
@@ -93,6 +95,11 @@ function check(entries) {
     for (const k of ["borrow", "avoid"]) if (!Array.isArray(e[k]) || !e[k].length) bad(`"${k}" needs at least one point`);
     if (/TODO/.test(JSON.stringify(e))) bad("still has TODO in it");
   }
+  // a style earns its name when three videos share it
+  for (const c of Object.keys(TAGS.category)) for (const s of Object.keys(STYLES[c] ?? {})) {
+    const n = entries.filter((e) => e.category === c && e.style === s).length;
+    if (n < 3) problems.push(`styles.json: "${s}" has ${n} videos, and a style needs three`);
+  }
   return problems;
 }
 
@@ -120,7 +127,7 @@ function add(video) {
   const measured = { seconds, width: v.width, height: v.height, changes_per_min: cutsPerMin, words_per_min: speech ? Math.round((speech / seconds) * 60) : null, loudness_lufs: parseFloat(loud.slice(loud.lastIndexOf("Summary")).match(/I:\s+(-?[\d.]+)/)?.[1]) || null, palette };
   const todo = (g) => (TAGS[g] ? ["TODO"] : []);
   const tags = Object.fromEntries(GROUPS.map((g) => [g, todo(g)]));
-  tags.length = [seconds <= 90 ? "short-form" : seconds <= 480 ? "mid-form" : "long-form"];
+  tags.length = [seconds <= 180 ? "short-form" : "long-form"];
   tags.orientation = [v.width > v.height ? "horizontal" : v.width < v.height ? "vertical" : "square"];
   if (!audio) tags.sound = ["silent"];
   mkdirSync(new URL("./", file), { recursive: true });
@@ -162,5 +169,8 @@ else if (cmd === "check") {
   for (const e of entries) if (!e.url) console.log(`note: ${e.id} has no link yet`);
   console.log(`${entries.length} references, ${problems.length} problems`);
   process.exitCode = problems.length ? 1 : 0;
-} else if (cmd === "tags") for (const [g, t] of Object.entries(TAGS)) console.log(`${g}: ${Object.keys(t).join(", ")}`);
-else console.log("Use: node refs.mjs search | brief | add | check | tags");
+} else if (cmd === "tags") {
+  for (const c of Object.keys(TAGS.category)) console.log(`${c}: ${Object.keys(STYLES[c]).join(", ") || "no named style yet"}`);
+  console.log();
+  for (const [g, t] of Object.entries(TAGS)) console.log(`${g}: ${Object.keys(t).join(", ")}`);
+} else console.log("Use: node refs.mjs search | brief | add | check | tags");

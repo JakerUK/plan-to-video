@@ -18,8 +18,10 @@ jobs:
         with:
           node-version: 22
       - run: |
-          curl -s https://winners.webbyawards.com/robots.txt
-          node fill.mjs find
+          W=https://winners.webbyawards.com
+          curl -s $W/sitemap.xml | head -c 1500; echo
+          curl -s $W/winners/creators/creator-excellence/best-editing | tr '"' '\n' | grep -iE 'api|ajax|json|algolia' | sort -u | head -30
+          curl -s $W/2026/creators/creator-excellence/best-longform-video/363715/what-does-palantir-actually-do | grep -oE '.{80}(youtu|Webby Winner|Nominee).{80}' | head -20
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

@@ -3,12 +3,16 @@
   "creator": "Excalidraw",
   "url": "https://www.youtube.com/watch?v=AzODN_qw53k",
   "category": "product-demo",
+  "style": "real-screen-tour",
   "tags": {
     "length": [
       "short-form"
     ],
     "orientation": [
       "horizontal"
+    ],
+    "voice": [
+      "not-studied"
     ],
     "pace": [
       "steady"

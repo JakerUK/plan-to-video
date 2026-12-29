@@ -3,12 +3,16 @@
   "creator": "tldraw",
   "url": "https://www.youtube.com/watch?v=u1016UnJIgA",
   "category": "product-demo",
+  "style": "real-screen-tour",
   "tags": {
     "length": [
       "short-form"
     ],
     "orientation": [
       "horizontal"
+    ],
+    "voice": [
+      "not-studied"
     ],
     "pace": [
       "steady"
