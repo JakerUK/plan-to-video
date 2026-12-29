@@ -1,0 +1,19 @@
+name: fill library
+on:
+  push:
+    branches: ["claude/project-thread-wz8ui8"]
+    paths: [".github/workflows/fill.yml"]
+permissions:
+  contents: read
+jobs:
+  ready:
+    runs-on: ubuntu-latest
+    steps:
+      - name: the key is saved
+        env:
+          KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: test -n "$KEY"
+      - name: the key works
+        env:
+          KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: curl -sf -H "x-goog-api-key: $KEY" "https://generativelanguage.googleapis.com/v1beta/models?pageSize=200" | jq -r '.models[].name' | grep -i flash
