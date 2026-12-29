@@ -22,6 +22,8 @@ jobs:
           node-version: 22
       - run: |
           node fill.mjs agree
+          node fill.mjs night
+          npm test
       - if: always()
         run: |
           git config user.name "github-actions[bot]"

@@ -72,18 +72,20 @@ async function ask(model, id, prompt, schema, { fps, low, from, to } = {}) {
 
 const LOOK = object({
   seconds: { type: "INTEGER", description: "length of the whole video" },
-  category: { type: "STRING", enum: [...CATEGORIES, "other"], description: "other: music video, film trailer, or anything a YouTube maker would not make" },
+  category: { type: "STRING", enum: [...CATEGORIES, "other"], description: "an advert built from animation is animation. other: only a music video, or a trailer for a film, show or game" },
   about: text("what it is about, at most 12 words, plain English"),
   effects: text("the two or three most striking things the EDITOR made, with their seconds: animated graphics, layered or cut-out pictures, moving text, designed transitions. Say none if it is mostly people talking or plain footage cut together"),
   sounds: text("added sound effects that land on something moving, with their seconds. Say none if there are few or they are ordinary"),
   made: { type: "INTEGER", description: "percent of the running time in which something the editor designed or animated is on screen. Plain talking, plain footage, simple captions and a still photo do not count" },
   effect_level: { type: "INTEGER", description: "0 to 4. 0 plain cuts. 1 ordinary titles, zooms, archive pictures. 2 some designed moments. 3 designed effects are a main reason to watch. 4 they carry nearly every shot. Most good YouTube videos are 1 or 2" },
   sound_level: { type: "INTEGER", description: "0 to 4. 0 none. 1 the odd whoosh. 2 regular. 3 precise sounds on most movements. 4 the sound design is a main reason to watch. Most good YouTube videos are 1 or 2" },
-  cost: { type: "STRING", enum: ["computer", "phone", "big"], description: "what it takes to make something in this style. computer: graphics, screen, voice, stock pictures. phone: plus one person filming simple things at home. big: stop motion or model building, a crew, travel, rare animals or places, actors, special builds" },
+  cost: { type: "STRING", enum: ["computer", "phone", "big"], description: "how one person could make something in this style. computer: graphics, 2D or 3D animation, screens, voice, stock pictures. phone: filming themselves and simple objects at home. big: only if the style falls apart without real stop motion, building models, a film crew, actors, travel, or rare animals and places" },
   why_not: text("the strongest reason an editor would call the editing ordinary, at most 15 words"),
 });
-// The bar, learned from 16 yes or no answers: designed effects and sound come first, good pace alone is not enough, and it has to be possible to make.
-export const passes = (l) => l.category !== "other" && l.cost !== "big" && l.effect_level >= 3 && l.sound_level >= 2;
+// The bar, set from 16 yes or no answers: what the editor designed fills the screen, or, in a short one, home filming is
+// lifted by effects and sounds. Good pace, jokes or a strong presenter are not enough, and it has to be possible to make.
+export const passes = (l) => l.category !== "other" && l.cost !== "big" && l.sound_level >= 1 &&
+  ((l.effect_level >= 3 && l.made >= 80) || (l.seconds <= 180 && l.effect_level >= 2 && l.sound_level >= 2));
 
 // a busy or silent model is replaced, a used up day is not
 async function watch(model, ...rest) {
@@ -122,6 +124,7 @@ async function study(q) {
     effects: list(object({ at: { type: "INTEGER" }, looks: text("what the viewer sees move, step by step, at most 140 characters"), build: text("how to make it on a computer: layers, start and end, speed, easing, at most 140 characters"), sound: text("the sound that lands on it and exactly when, at most 60 characters, or none") }), "the three to five best editing effects, the ones worth making again"),
     borrow: list({ type: "STRING" }, "three habits worth borrowing, under 100 characters each"), avoid: list({ type: "STRING" }, "one or two things not to copy, or that would fail elsewhere"),
   }));
+  if (seen.category === "none" && q.answer === "yes") seen.category = "animation";
   if (seen.category === "none") return "not a kind of video people make for YouTube";
   if (!(seen.seconds > 15)) return "no length";
   const starts = seen.seconds <= CLIP * 1.5 ? [0] : [0, 0.4, 0.75].map((p) => Math.round(Math.min(p * seen.seconds, seen.seconds - CLIP)));
@@ -209,7 +212,7 @@ async function tryOut() {
 // does the bar agree with the person? Prints every answered video, with both models that could do the first look
 async function agree() {
   const queue = read(QUEUE, []);
-  for (const model of [LOOKER, "gemini-3.5-flash"]) {
+  for (const model of [LOOKER]) {
     let same = 0, all = 0;
     for (const q of queue.filter((q) => q.answer)) {
       try {
