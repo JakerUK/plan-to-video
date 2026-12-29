@@ -1,0 +1,138 @@
+// The window beside the chat: the last render, its layers on a timeline, and notes that go to whichever AI is open.
+// It never thinks for itself and needs no key: a note is a line in <video folder>/notes.json, and the notes tool hands it over.
+// Only this computer can reach it (127.0.0.1), and only with the secret in its address.
+import assert from "node:assert";
+import { execFile, execFileSync } from "node:child_process";
+import { randomBytes } from "node:crypto";
+import { closeSync, existsSync, openSync, readFileSync, readSync, renameSync, statSync, writeFileSync } from "node:fs";
+import { createServer } from "node:http";
+import { basename, dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { keeps, probe } from "./cut.mjs";
+import { layers } from "./draft.mjs";
+
+const json = (f) => JSON.parse(readFileSync(f, "utf8"));
+const save = (f, v) => (writeFileSync(`${f}.tmp`, JSON.stringify(v, null, 1)), renameSync(`${f}.tmp`, f));
+const PAGE = join(dirname(fileURLToPath(import.meta.url)), "studio.html");
+const LAYERS = ["captions", "text", "graphics", "shots", "camera", "sfx", "music"];
+export const clock = (t) => `${Math.floor(t / 60)}:${(Math.floor(t * 10) / 10 % 60).toFixed(1).padStart(4, "0")}`;
+
+export const latest = (dir) => ["final.mp4", "draft.mp4"].map((f) => join(dir, f)).filter(existsSync).sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs)[0];
+const all = (dir) => (existsSync(join(dir, "notes.json")) ? json(join(dir, "notes.json")) : []);
+export const fresh = (dir) => all(dir).filter((n) => n.state === "new");
+
+// what the render on screen was made from. Older renders have no layers.json, so it is worked out from the cut list
+const known = new Map();
+function edit(dir, file) {
+  const key = `${file}|${statSync(file).mtimeMs}`;
+  if (!known.has(key)) {
+    const saved = join(dir, "layers.json"), one = existsSync(saved) && json(saved)[basename(file)];
+    const { fps, duration } = probe(file);
+    let made = one;
+    if (!made) {
+      const c = json(join(dir, "transcript.cuts.json")), source = probe(resolve(dir, c.source));
+      made = layers(c, json(resolve(dir, c.transcript)).words, keeps(c.cuts, source.duration, source.fps));
+    }
+    known.clear();
+    known.set(key, { ...made, fps, seconds: duration });
+  }
+  return known.get(key);
+}
+export function state(dir) {
+  const file = latest(dir), notes = all(dir), title = existsSync(join(dir, "plan.json")) ? json(join(dir, "plan.json")).title : undefined;
+  const base = { title: title ?? basename(dir), notes };
+  if (!file) return base;
+  const { layers: rows, fps, seconds } = edit(dir, file);
+  return { ...base, video: basename(file), version: statSync(file).mtimeMs, fps, seconds, layers: rows };
+}
+
+const text = (v, most) => String(v ?? "").trim().slice(0, most);
+export function add(dir, n) {
+  const file = latest(dir);
+  assert(file, "nothing rendered yet");
+  const e = edit(dir, file), at = Math.min(Math.max(Number(n.at) || 0, 0), e.seconds), says = text(n.text, 1000);
+  assert(says, "the note is empty");
+  // finished time back to the recording, which is what edit wants
+  let left = at, original = e.kept.at(-1)[1];
+  for (const [a, b] of e.kept) { if (left <= b - a) { original = a + left; break; } left -= b - a; }
+  const item = LAYERS.includes(n.layer) ? e.layers[n.layer]?.[n.item] : undefined;
+  const area = Array.isArray(n.area) && n.area.length === 4 && n.area.every((x) => x >= 0 && x <= 1) ? n.area.map((x) => +x.toFixed(3)) : undefined;
+  const list = all(dir), note = { id: (list.at(-1)?.id ?? 0) + 1, at: +at.toFixed(2), original: +original.toFixed(2), ...(item ? { layer: n.layer, item: Number(n.item), label: item.label } : {}), ...(area ? { area } : {}), text: says, state: "new" };
+  save(join(dir, "notes.json"), [...list, note]);
+  return note;
+}
+
+// the frame they were looking at, with their circle on it
+function picture(dir, n) {
+  const file = latest(dir), [x, y, w, h] = n.area ?? [];
+  const draw = n.area ? `drawbox=x=iw*${x}:y=ih*${y}:w=iw*${w}:h=ih*${h}:color=0xa64dff:t=4,` : "";
+  return execFileSync("ffmpeg", ["-v", "error", "-ss", Math.max(0, n.at - 0.02).toFixed(3), "-i", file, "-vf", `${draw}scale=640:-2`, "-frames:v", "1", "-q:v", "5", "-f", "mjpeg", "-"], { maxBuffer: 1 << 26 }).toString("base64");
+}
+const line = (n) => `note ${n.id}, ${clock(n.at)} in the video (${n.original}s in the recording), ${n.layer ? `on ${n.layer}[${n.item}] "${n.label}"` : "on the whole picture"}${n.area ? ", see the box in the picture" : ""}: ${n.text}`;
+
+// hands over new notes, waiting for one if asked, and closes the ones that are done
+export async function notes(dir, { wait, done = [], patience = 45000 } = {}) {
+  if (done.length) {
+    const list = all(dir);
+    for (const d of done) {
+      const n = list.find((x) => x.id === d.id);
+      assert(n, `no note ${d.id}`);
+      Object.assign(n, { state: "done", reply: text(d.reply, 300) });
+    }
+    save(join(dir, "notes.json"), list);
+  }
+  const until = Date.now() + patience;
+  while (wait && !fresh(dir).length && Date.now() < until) await new Promise((r) => setTimeout(r, 400));
+  const found = fresh(dir);
+  if (!found.length) {
+    const open = all(dir).filter((n) => n.state === "read");
+    return `${open.length ? `Still open:\n${open.map(line).join("\n")}` : "No new notes."}${wait ? "\nThey may still be watching: call notes with wait again. After ten quiet waits, stop, and ask them to say \"check my notes\"." : ""}`;
+  }
+  save(join(dir, "notes.json"), all(dir).map((n) => (found.some((f) => f.id === n.id) ? { ...n, state: "read" } : n)));
+  return { text: `${found.map(line).join("\n")}\nMake each change with edit, render, look at it with frames, then call notes with done (id and a short reply) and wait.`, images: latest(dir) ? found.slice(0, 4).map((n) => picture(dir, n)) : [] };
+}
+
+const windows = new Map();
+export async function open(dir, show = !process.env.PLAN_TO_VIDEO_QUIET) {
+  if (!windows.has(dir)) {
+    const key = randomBytes(16).toString("hex");
+    const server = createServer((q, r) => answer(dir, key, server.address().port, q, r));
+    await new Promise((ok, no) => server.once("error", no).listen(0, "127.0.0.1", ok));
+    server.unref();
+    windows.set(dir, `http://127.0.0.1:${server.address().port}/${key}/`);
+  }
+  const url = windows.get(dir), [cmd, ...args] = { win32: ["rundll32", "url.dll,FileProtocolHandler"], darwin: ["open"] }[process.platform] ?? ["xdg-open"];
+  if (show) execFile(cmd, [...args, url], () => {}); // if it does not open, they have the address
+  return url;
+}
+
+async function answer(dir, key, port, q, r) {
+  const say = (code, body, type = "application/json") => r.writeHead(code, { "content-type": type, "cache-control": "no-store", "x-content-type-options": "nosniff", "referrer-policy": "no-referrer" }).end(typeof body === "string" ? body : JSON.stringify(body));
+  try {
+    const here = `127.0.0.1:${port}`, path = new URL(q.url, `http://${here}`).pathname;
+    // another website open in the same browser must not get in
+    if (q.headers.host !== here || !path.startsWith(`/${key}/`) || (q.headers.origin && q.headers.origin !== `http://${here}`)) return say(403, { error: "not allowed" });
+    const what = path.slice(key.length + 2);
+    if (q.method === "GET" && !what) return say(200, readFileSync(PAGE, "utf8"), "text/html; charset=utf-8");
+    if (q.method === "GET" && what === "state") return say(200, state(dir));
+    if (q.method === "GET" && what === "video") return film(latest(dir), q, r);
+    if (q.method === "POST" && what === "notes") {
+      let body = "";
+      for await (const part of q) if ((body += part).length > 10000) return say(413, { error: "too long" });
+      return say(200, add(dir, JSON.parse(body)));
+    }
+    say(404, { error: "nothing here" });
+  } catch (e) {
+    r.headersSent ? r.end() : say(400, { error: e.message });
+  }
+}
+// small pieces, and the file is never held open: a new render has to be able to replace it
+function film(file, q, r) {
+  assert(file, "nothing rendered yet");
+  const size = statSync(file).size, [, a, b] = q.headers.range?.match(/^bytes=(\d+)-(\d*)$/) ?? [, 0, ""];
+  const start = +a, end = Math.min(b ? +b : size - 1, size - 1, start + (1 << 21) - 1);
+  if (start > end) return r.writeHead(416, { "content-range": `bytes */${size}` }).end();
+  const piece = Buffer.alloc(end - start + 1), f = openSync(file, "r");
+  try { readSync(f, piece, 0, piece.length, start); } finally { closeSync(f); }
+  r.writeHead(206, { "content-type": "video/mp4", "accept-ranges": "bytes", "cache-control": "no-store", "content-range": `bytes ${start}-${end}/${size}`, "content-length": piece.length }).end(piece);
+}

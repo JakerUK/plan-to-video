@@ -6,7 +6,7 @@ on:
     inputs:
       job:
         type: choice
-        options: [night, agree, find]
+        options: [night, agree, find, limits]
 permissions:
   contents: write
 concurrency: fill

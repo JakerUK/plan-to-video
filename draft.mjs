@@ -114,6 +114,22 @@ export function part([a, b], words, { shots = [], text = [], sfx = [], graphics 
   };
 }
 
+// everything on screen and in the ear as named clips, in finished-video time, for the studio window
+export function layers(edit, words, kept) {
+  const to = retime(kept), clip = (label, from, until) => ({ label: String(label), start: +to(from).toFixed(3), end: +to(until).toFixed(3) });
+  const said = ([a, b]) => words.filter((w) => w.start < b && w.end > a).slice(0, 6).map((w) => w.word).join(" ");
+  const music = edit.music?.file ?? edit.music;
+  return { kept, layers: {
+    captions: kept.flatMap((k) => part(k, words, { most: edit.shape === "tall" ? 24 : 42 }, to).captions.map((c) => clip(c.text, k[0] + c.start, k[0] + c.end))),
+    text: (edit.text ?? []).map((t) => clip(t.text, t.start, t.end)),
+    graphics: (edit.graphics ?? []).map((g) => clip(g.title ?? g.text ?? g.sub ?? g.kind, g.start, g.end)),
+    shots: (edit.shots ?? []).map((s) => clip(s.title || basename(s.file), s.start, s.end)),
+    camera: kept.map((k) => clip(said(k) || "pause", ...k)),
+    sfx: (edit.sfx ?? []).map((x) => ({ ...clip(x.name, x.at, x.at), end: +(to(x.at) + 0.3).toFixed(3) })),
+    music: music && music !== "none" ? [clip(basename(music), kept[0][0], kept.at(-1)[1])] : [],
+  } };
+}
+
 // the space a screen recording gets inside its window: as large as fits, never clipped
 export function windowBox(ratio, shape) {
   const [x, y, w, h] = shape === "tall" ? [70, 330, 940, 1000] : [242, 112, 1436, 808];
@@ -273,7 +289,11 @@ async function main(args) {
   const audio = m
     ? ["-stream_loop", "-1", "-i", m.file, "-filter_complex", `[0:a]${loud}[voice];[1:a]aresample=48000,volume=${(m.lufs - loudness(m.file)).toFixed(1)}dB,afade=t=in:d=1.5,afade=t=out:st=${Math.max(0, total - 3).toFixed(2)}:d=3[music];[voice][music]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.84:level=0[a]`, "-map", "0:v", "-map", "[a]"]
     : ["-af", loud];
-  await ffmpeg(["-v", "error", "-y", "-f", "concat", "-i", join(cache, "list.txt"), ...audio, "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", output]);
+  await ffmpeg(["-v", "error", "-y", "-f", "concat", "-i", join(cache, "list.txt"), ...audio, "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", join(cache, "whole.mp4")]);
+  // swapped in whole, so a studio window playing the last one never sees half a file
+  const board = join(dir, "layers.json"), old = existsSync(board) ? JSON.parse(readFileSync(board, "utf8")) : {};
+  writeFileSync(board, JSON.stringify({ ...old, [basename(output)]: layers({ ...edit, shape, music: edit.music ?? style.music }, words, kept) }));
+  renameSync(join(cache, "whole.mp4"), output);
   if (m?.credit) console.log(`Music credit for the description: ${m.credit}`);
   if (art.made) console.log(`${art.made} graphics drawn`);
   console.log(`${output}: ${names.length} parts, ${made} rendered, ${names.length - made} reused`);

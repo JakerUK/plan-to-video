@@ -17,6 +17,7 @@ import { KINDS, valid } from "./graphics.mjs";
 import { USE, find as tracks } from "./sound.mjs";
 import { search } from "./library.mjs";
 import { CRAFT, LOOKS, folder as studied, keep, measure, moment, name as nameShots, report, sheet } from "./study.mjs";
+import { fresh, notes, open as openStudio } from "./studio.mjs";
 import { FIELDS, approve, brief, drift, gate, isApproved, outline, save as savePlan } from "./plan.mjs";
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
@@ -326,6 +327,9 @@ export const TOOLS = {
     const { words } = json(resolve(dir, json(join(dir, "transcript.cuts.json")).transcript));
     return frames(dir, at?.map((t) => when(words, t)));
   }),
+  studio: tool("Open the studio window on their screen: the last render, its layers on a timeline, and a place to write notes on any moment. Call notes with wait next.", folder, ["folder"], async ({ folder }) => `Opened on their screen. If it did not appear, give them this address: ${await openStudio(need(folder))}\nThey can play it, circle something and write what to change. Call notes with wait now.`),
+  notes: tool("What they wrote in the studio window: the moment, the layer and a picture of what they circled. wait: stay until they write one. done: close notes you have dealt with, so the window shows it.",
+    { ...folder, wait: { type: "boolean" }, done: many({ id: { type: "integer" }, reply: { ...S, description: "what you changed, in a few plain words" } }, ["id", "reply"]) }, ["folder"], ({ folder, wait, done }) => notes(need(folder), { wait, done, patience: PATIENCE })),
 };
 
 export async function handle({ id, method, params }) {
@@ -339,7 +343,10 @@ export async function handle({ id, method, params }) {
     try {
       assert(Object.hasOwn(TOOLS, params.name), `no tool called ${params.name}`);
       const out = await TOOLS[params.name].call(params.arguments ?? {});
-      return ok({ content: out?.image ? [{ type: "text", text: out.text }, { type: "image", data: out.image, mimeType: "image/jpeg" }] : [{ type: "text", text: String(out) }] });
+      const pictures = out?.images ?? (out?.image ? [out.image] : []), dir = params.arguments?.folder;
+      // a note written while they are busy with something else still reaches them
+      const waiting = dir && params.name !== "notes" && existsSync(dir) ? fresh(resolve(dir)).length : 0;
+      return ok({ content: [{ type: "text", text: `${out?.text ?? out}${waiting ? `\n${waiting} new in the studio window: call notes.` : ""}` }, ...pictures.map((data) => ({ type: "image", data, mimeType: "image/jpeg" }))] });
     } catch (e) {
       return ok({ content: [{ type: "text", text: e.message }], isError: true });
     }

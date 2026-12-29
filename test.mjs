@@ -356,3 +356,29 @@ console.log("all good");
   assert.match(readable({ cuts: [], graphics: [{ kind: "title", text: "six words that take some time", start: 1, end: 2 }] }, 10)[0], /to read/);
   console.log("graphics: ok");
 }
+
+// studio.mjs: a note lands on the right second of the recording and the right layer, reaches the AI once, and strangers stay out
+{
+  const { layers } = await import("./draft.mjs");
+  const { add, fresh, notes, open } = await import("./studio.mjs");
+  const dir = mkdtempSync(join(tmpdir(), "studio-")), kept = [[1, 3], [6, 10]];
+  execFileSync("ffmpeg", ["-v", "error", "-f", "lavfi", "-i", "color=s=320x180:r=30:d=6", "-f", "lavfi", "-i", "sine=d=6", join(dir, "draft.mp4")]);
+  const made = layers({ graphics: [{ kind: "title", text: "Hello", start: 2, end: 7 }], music: "calm.mp3" }, [{ word: "Hi.", start: 1, end: 1.5 }], kept);
+  assert.deepEqual(made.layers.graphics, [{ label: "Hello", start: 1, end: 3 }]);
+  assert.equal(made.layers.music[0].end, 6);
+  writeFileSync(join(dir, "layers.json"), JSON.stringify({ "draft.mp4": made }));
+  const url = await open(dir, false), post = (headers, to = url) => fetch(`${to}notes`, { method: "POST", headers, body: JSON.stringify({ at: 2.5, layer: "graphics", item: 0, area: [0.1, 0.1, 0.5, 0.5], text: "bigger" }) });
+  assert.equal((await post({ origin: "https://example.com" })).status, 403);
+  assert.equal((await post({}, url.replace(/\/\w+\/$/, "/guess/"))).status, 403);
+  assert.equal(fresh(dir).length, 0);
+  const sent = await post({});
+  assert.equal(sent.status, 200, await sent.text());
+  const got = await notes(dir, { wait: true });
+  assert.match(got.text, /6.5s in the recording.*graphics\[0\] "Hello".*bigger/);
+  assert.equal(got.images.length, 1);
+  assert.match(await notes(dir, { done: [{ id: 1, reply: "Done" }] }), /No new notes/);
+  assert.throws(() => add(dir, { at: 1, text: " " }), /empty/);
+  assert.equal((await fetch(`${url}video`, { headers: { range: "bytes=0-9" } })).headers.get("content-length"), "10");
+  rmSync(dir, { recursive: true, force: true });
+  console.log("studio: ok");
+}
