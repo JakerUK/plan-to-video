@@ -26,7 +26,7 @@ export const tighten = (words, silences) =>
     return { ...w, start, end };
   });
 
-export function propose({ words: raw, silences, duration, pace = "calm" }) {
+export function propose({ words: raw, silences, duration, pace = "calm", noises = [] }) {
   assert(PACES[pace], `pace must be one of ${Object.keys(PACES).join(", ")}`);
   const [min, leave] = PACES[pace];
   const words = tighten(raw, silences);
@@ -98,6 +98,31 @@ export function propose({ words: raw, silences, duration, pace = "calm" }) {
     } else if (two === "you know" || two === "i mean") add(maybe, onset(i), onset(i + 2), "filler", i, i + 2, "often meant: listen first");
   }
 
+  // a voice with no word: often an um the transcript dropped, sometimes a laugh or a soft word, so never cut unasked
+  for (const [a, b] of noises) add(maybe, a, b, "sound", 0, 0, "a sound with no word: probably an um");
+
+  // a whole sentence said again much later, even if a word or two changed: the usual way a take is redone
+  const sentences = [];
+  words.forEach((w, i) => {
+    if (!i || /[.?!]$/.test(words[i - 1].word) || w.start - words[i - 1].end > 1) sentences.push({ from: i, to: i });
+    sentences.at(-1).to = i + 1;
+  });
+  for (const s of sentences) s.set = new Set(said.slice(s.from, s.to).filter(Boolean));
+  sentences.forEach((s, i) => {
+    if (s.to - s.from < 5 || cuts.some((c) => words[s.from].start >= c.start - 0.1 && words[s.from].start < c.end)) return;
+    const later = sentences.slice(i + 1).findLast((l) => {
+      if (l.to - l.from < 5 || words[l.from].start - words[s.from].start > 240) return false;
+      const both = [...s.set].filter((w) => l.set.has(w)).length;
+      return (2 * both) / (s.set.size + l.set.size) >= 0.75;
+    });
+    if (!later) return;
+    const start = onset(s.from), end = onset(s.to);
+    // a whole sentence is a cleaner cut than a run of matching words that starts halfway through it
+    for (let k = maybe.length - 1; k >= 0; k--) if (maybe[k].reason === "retake" && maybe[k].start < end && maybe[k].end > start) maybe.splice(k, 1);
+    add(maybe, start, end, "retake", s.from, s.to, "this sentence comes again later: normally the last take is kept");
+    if (maybe.at(-1)?.start === r2(start)) maybe.at(-1).again = r2(words[later.from].start);
+  });
+
   const byTime = (x, y) => x.start - y.start;
   return { cuts: cuts.sort(byTime), maybe: maybe.sort(byTime) };
 }
@@ -122,7 +147,7 @@ export const retime = (kept) => (t) => kept.reduce((sum, [a, b]) => sum + Math.m
 
 export function remap(words, cuts, kept) {
   const to = retime(kept);
-  const spoken = cuts.filter((c) => c.reason !== "silence"); // removing a pause never removes a word
+  const spoken = cuts.filter((c) => c.reason !== "silence" && c.reason !== "sound"); // removing a pause never removes a word
   return words.flatMap((w) => {
     const mid = (w.start + w.end) / 2;
     if (spoken.some((c) => mid >= c.start && mid < c.end)) return [];
@@ -157,6 +182,11 @@ export function silence(file, noise) {
   const ends = [...log.matchAll(/silence_end: ([\d.]+)/g)].map((m) => +m[1]);
   return { noise, silences: starts.map((a, i) => [a, ends[i] ?? probe(file).duration]) };
 }
+
+// The gaps between stretches of voice, when the transcript has them; loudness otherwise.
+export const gaps = (speech, duration) =>
+  [[0, 0], ...speech, [duration, duration]].slice(1).map((s, i, all) => [i ? all[i - 1][1] : 0, s[0]]).filter(([a, b]) => b - a >= 0.2);
+const quiet = (source, t, duration, noise) => (t.speech ? { noise, silences: gaps(t.speech, duration) } : silence(source, noise));
 
 // Always a new file. 10 ms fades at each join stop clicks.
 export function render(source, output, kept, fps) {
@@ -194,10 +224,11 @@ const same = (a, b) => resolve(a) === resolve(b) || (existsSync(a) && existsSync
 const total = (list) => r2(list.reduce((s, [a, b]) => s + b - a, 0));
 
 function plan(source, transcript, pace, file) {
-  const { words } = json(transcript);
+  const t = json(transcript);
+  const { words } = t;
   const { duration, fps } = probe(source);
-  const { noise, silences } = silence(source);
-  const found = propose({ words, silences, duration, pace });
+  const { noise, silences } = quiet(source, t, duration);
+  const found = propose({ words, silences, duration, pace, noises: t.noises });
   const out = (name) => join(dirname(file), name).replaceAll("\\", "/");
   const name = basename(source, extname(source));
   save(file, {
@@ -218,13 +249,13 @@ function apply(file) {
   const { duration, fps } = probe(c.source);
   const kept = keeps(c.cuts, duration, fps || 100);
   render(c.source, c.output, kept, fps);
-  const words = tighten(t.words, silence(c.source, c.noise_db).silences);
+  const words = tighten(t.words, quiet(c.source, t, duration, c.noise_db).silences);
   const segments = (t.segments ?? []).flatMap((s) => {
     const inside = words.filter((w) => (w.start + w.end) / 2 >= s.start && (w.start + w.end) / 2 < s.end);
     const left = remap(inside, c.cuts, kept);
     return left.length ? [{ start: left[0].start, end: left.at(-1).end, text: left.map((w) => w.word).join(" ") }] : [];
   });
-  save(c.transcript_out, { ...t, source: c.output, duration: total(kept), segments, words: remap(words, c.cuts, kept) });
+  save(c.transcript_out, { ...t, source: c.output, duration: total(kept), speech: undefined, segments, words: remap(words, c.cuts, kept) });
   console.log(`${c.output}: ${total(kept)}s (was ${r2(duration)}s), ${kept.length - 1} joins\n${c.transcript_out}: use it as the plan's transcript, with "source" set to the new video`);
 }
 

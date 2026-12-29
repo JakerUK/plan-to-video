@@ -84,3 +84,45 @@ Most feedback is an edit to `plan.json`. Change the style file for colours, type
 - Sounds must be CC0, with title, author, licence and source in `sounds.json`. The build refuses others.
 - Ask before downloading or installing anything.
 - Never change the source recording, and never commit footage, transcripts or renders.
+
+## Fast path: a talking-head YouTube video
+For a long 16:9 video in a settled look (the person's own `~/.plan-to-video/style.json`), skip the draft rounds. `build.mjs` and its speaker cut-out are not needed; copy `examples/flat-youtube/make.py`.
+
+**Ask once, in one message, then build:**
+1. Where is the talking recording, and is it already cut? Where are the screen recordings?
+2. Same look as last time? If not, what changes?
+3. Anything to hide in the recordings, or to say differently on screen (prices, names, slips)?
+4. Who is it for, and what should they do at the end?
+
+**Before building (this is where the time went):**
+1. Transcribe. Look at a frame every 10 s of the talking video: a take can be mirrored or black at the start. Flip only the odd take, never the whole video.
+2. Look at every recording. Match each to its words: order (cut and reorder it if the speech differs), length, what would be clipped, keys, emails, private history.
+3. List what is spoken about but not recorded (steps, warnings, setup screens) and ask for those clips now, not after the render.
+4. Send the shot list (time, webcam / recording / animation) and get one yes.
+
+**Build:** one full render (about 3 minutes for 6 minutes of video). The encoder needs even frame sizes. To fix only subtitles, edit `subs.ass` and rerun the final ffmpeg join, not the whole script.
+
+**Check:** a few frames from the finished file at each recording and animation, and the loudness. Say you have not heard it.
+
+**Read requests strictly.** "No zoom, no 3D" means none. When a sentence can be read as a complaint or a wish, ask.
+
+## Before recording: script, storyboard, b-roll
+Do these in order and get a yes after each. Use the `write-script` skill for the script itself.
+
+**1. Script.** Ask what the video is for and whether there is a video whose story they like.
+- One story that flows: each section raises a question the viewer has, then answers it. Do not restart the story at the product name; lead into it from the problem and its value.
+- Plain words. Ears and eyes should each carry about 70 to 80%: it works listening only or watching only, without the voice just describing the screen.
+- Give setup steps as much care as the opening: every click, warning box and key, in the order it happens.
+- Change only the part they ask about and keep the rest word for word.
+- Check prices, limits and names against the source before they are spoken.
+
+**2. Storyboard.** One picture per beat with the time, what is on screen and the on-screen words. Mark each beat webcam, screen recording or animation.
+
+**3. B-roll list.** A table: file name, what to record, seconds, the script line it covers.
+- Names are `b01_short_name`, `b02_...` in the order they are spoken. One action per clip, in the order the script says it.
+- Record a few seconds longer than needed. Include each setup step and warning box.
+- Before recording: hide the taskbar and cookie boxes, close private windows, use a throwaway key, clear history lists. Keep the thing being shown large on screen.
+
+**4. Webcam and audio.** Webcam files `w01_section`, audio `a01_section` (same numbers), in one folder; the user can sync and cut them. Keep the same mirror setting in every take, light the face from the front, and leave a second of quiet at each end. Ask for one cut file.
+
+**5. Edit:** the fast path above.

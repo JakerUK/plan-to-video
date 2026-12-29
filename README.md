@@ -48,6 +48,18 @@ flowchart TD
 
 You can help without writing code: [add a video worth learning from](CONTRIBUTING.md), or report a result that looks cheap.
 
+## Use it as an MCP server
+
+After "Set up" below, add it to any AI app that runs local MCP servers. In Claude Code:
+
+```sh
+claude mcp add --scope user plan-to-video -- node <full path>/mcp.mjs
+```
+
+It can cut silences, ums and repeated takes, add captions, animated graphics, screen recordings in a window, blurred private areas, sound effects, quiet music and colour, in wide or tall. It looks at its own frames before showing you. How it works: [docs/MCP.md](docs/MCP.md).
+
+Then say what your video is about. Your look and voice are saved in `~/.plan-to-video/`, never in this project.
+
 ## Set up
 
 You need [Node 22.19+](https://nodejs.org), [Python 3.10+](https://python.org), [FFmpeg](https://ffmpeg.org/download.html) and an AI agent that can read files and run commands.

@@ -10,7 +10,7 @@ const json = (f) => JSON.parse(readFileSync(new URL(f, import.meta.url), "utf8")
 const TAGS = json("references/tags.json");
 export const { music, effects } = json("references/sound.json");
 // how you may use a track, best first
-const USE = { credit: "FREE WITH CREDIT", subscription: "NEEDS A SUBSCRIPTION", ask: "DO NOT USE WITHOUT PERMISSION" };
+export const USE = { credit: "FREE WITH CREDIT", subscription: "NEEDS A SUBSCRIPTION", ask: "DO NOT USE WITHOUT PERMISSION" };
 const FITS = { ...TAGS.category, ...TAGS.purpose };
 
 const words = (s) => String(s).toLowerCase().match(/[a-z0-9]{3,}/g) ?? [];

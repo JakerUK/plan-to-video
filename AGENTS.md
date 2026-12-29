@@ -7,6 +7,7 @@ This project turns a plan into a finished video. It works with any AI agent that
 ## Pick the guide that fits
 | The user wants | Read |
 |---|---|
+| A YouTube talking video, one stage per chat | the `plan-to-video` MCP server (`mcp.mjs`, `stages/README.md`) |
 | A video made or changed | `.claude/skills/make-video/SKILL.md` |
 | A script, a structure, or to know why a video drags | `.claude/skills/write-script/SKILL.md` |
 | A look, or "make it like this" | `.claude/skills/make-style/SKILL.md` |

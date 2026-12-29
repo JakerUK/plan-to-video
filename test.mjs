@@ -210,3 +210,93 @@ assert.equal(top("zzzz"), "");
 assert.match(node("refs.mjs", "brief", "sleek app launch on black"), /BORROW\n- Push in/);
 assert(node("refs.mjs", "brief", "energetic saas product demo").split(/\s+/).length < 900, "the brief must stay about one page");
 console.log("all good");
+
+// draft.mjs: caption lines break on sentences and length, and a part only holds its own words and shots
+{
+  const { lines, part } = await import("./draft.mjs");
+  const { gaps } = await import("./cut.mjs");
+  const w = (word, start) => ({ word, start, end: start + 0.3 });
+  assert.deepStrictEqual(lines([w("Hi.", 0), w("This", 0.4), w("works", 0.8)]).map((l) => l.text), ["Hi.", "This works"]);
+  const p = part([10, 15], [w("out", 2), w("in", 11)], { shots: [{ file: "b.mp4", start: 8, end: 12, in: 1 }] });
+  assert.deepStrictEqual(p.captions.map((l) => [l.text, l.start]), [["in", 1]]);
+  assert.deepStrictEqual(p.shots, [{ file: "b.mp4", start: 0, end: 2, from: 3 }]);
+  assert.deepStrictEqual(gaps([[1, 2], [2.05, 3]], 5), [[0, 1], [3, 5]]);
+  console.log("draft: ok");
+}
+
+// mcp.mjs: the protocol answers, files stay inside the video folder, search finds the right note
+{
+  const { handle, inside, TOOLS } = await import("./mcp.mjs");
+  const { search } = await import("./library.mjs");
+  assert.equal((await handle({ id: 1, method: "tools/list" })).result.tools.length, Object.keys(TOOLS).length);
+  assert.throws(() => inside("video", "../secret.md"), /outside/);
+  assert.throws(() => inside("video", "a.exe"), /only/);
+  assert((await handle({ id: 2, method: "tools/call", params: { name: "constructor" } })).result.isError);
+  assert.equal(search("opening hook", ".", "nowhere")[0].title, "The first fifteen seconds");
+  console.log("mcp: ok");
+}
+
+// feedback.mjs: a clipped word is caught, and a fixed name is remembered
+{
+  const { faults, rename } = await import("./feedback.mjs");
+  const words = [{ word: "hello", start: 1, end: 2 }];
+  assert.match(faults([{ start: 1.5, end: 3 }], words, null, 5)[0], /inside the word/);
+  assert.deepStrictEqual(faults([{ start: 3, end: 4 }], words, null, 5), []);
+  const home = mkdtempSync(join(tmpdir(), "fb-"));
+  const heard = [{ word: "Wisper." }];
+  rename(home, heard, [{ from: "wisper", to: "Wispr" }]);
+  assert.equal(heard[0].word, "Wispr.");
+  assert.equal(rename(home, [{ word: "wisper" }]), 1);
+  rmSync(home, { recursive: true, force: true });
+  console.log("feedback: ok");
+}
+
+// draft.mjs: text holds across a join without fading twice, sounds land in their own part, grades take numbers only
+{
+  const { part, grade, sound } = await import("./draft.mjs");
+  const p = part([10, 15], [], { text: [{ text: "Hi", start: 8, end: 12 }], sfx: [{ name: "pop", at: 11 }, { name: "pop", at: 20 }] });
+  assert.deepStrictEqual([p.text[0].fadeIn, p.text[0].start, p.sfx.length, p.sfx[0].at], [0, 0, 1, 1]);
+  assert.equal(grade({ gamma: "1,movie=x" }), "");
+  assert.throws(() => grade("neon"));
+  assert.throws(() => sound("nope"));
+  console.log("edit extras: ok");
+}
+
+// quoted words become a cut that ends where the kept speech begins
+{
+  const { find } = await import("./mcp.mjs");
+  const w = ["so", "that's", "So,", "that's", "eight"].map((word, i) => ({ word, start: i, end: i + 0.5 }));
+  assert.deepStrictEqual(find(w, { words: "so that's", near: 0 }), { start: 0, end: 1.92, words: "so that's" });
+  assert.throws(() => find(w, { words: "nine", near: 0 }), /not in/);
+  console.log("drop: ok");
+}
+
+// graphics fill in a person's style, refuse what will not fit, and b-roll plays on through a cut in the voice
+{
+  const { valid, theme, page } = await import("./graphics.mjs");
+  const { lines, part, windowBox } = await import("./draft.mjs");
+  const { propose, retime } = await import("./cut.mjs");
+  const { when } = await import("./mcp.mjs");
+  const { readable } = await import("./feedback.mjs");
+  assert.throws(() => valid({ kind: "list", items: [] }), /1 to 5 items/);
+  assert.throws(() => valid({ kind: "title", text: "x".repeat(80) }), /shorter/);
+  const S = theme({ colors: { anchor: "#A64DFF" }, background: "dots" }, "nowhere");
+  const { html, frames } = page([{ kind: "title", text: "<script>", length: 60 }], S);
+  assert(html.includes("&lt;script&gt;") && html.includes("#A64DFF"));
+  assert(frames[0] < 200, "a still graphic is drawn once and looped, not drawn for a minute");
+  const kept = [[0, 10], [20, 30]];
+  const after = part([20, 30], [], { shots: [{ file: "b.mp4", start: 5, end: 25, in: 1 }] }, retime(kept)).shots[0];
+  assert.deepStrictEqual([after.start, after.end, after.from], [0, 5, 6]);
+  const box = windowBox(16 / 9, "wide");
+  assert(Math.abs(box.w / box.h - 16 / 9) < 0.01);
+  const w = (text, at) => text.split(" ").map((word, i) => ({ word, start: at + i * 0.3, end: at + i * 0.3 + 0.25 }));
+  const short = lines(w("Here is the first try at it now", 0), 24).map((l) => l.text);
+  assert.equal(short.length, 2);
+  assert(Math.abs(short[0].length - short[1].length) < 8, "caption lines are balanced");
+  const words = [...w("We built this one for you.", 1), ...w("Something else is said in here today.", 60), ...w("And we built this one for you.", 90)];
+  assert.equal(propose({ words, silences: [], duration: 100 }).maybe.find((m) => m.again)?.again, 90);
+  assert.equal(when(words, "60 said in here"), 60.85);
+  assert.throws(() => when(words, "soon"), /not a time/);
+  assert.match(readable({ cuts: [], graphics: [{ kind: "title", text: "six words that take some time", start: 1, end: 2 }] }, 10)[0], /to read/);
+  console.log("graphics: ok");
+}
