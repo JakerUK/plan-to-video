@@ -148,6 +148,7 @@ async function study(q) {
   const line = "one line, at most 100 characters, concrete, plain English; none if there is none";
   const whole = await map(q.id), clips = whole.seconds > 15 ? choose(whole) : [];
   if (!clips.length) return "no length";
+  console.log(`${q.title}: ${whole.seconds}s, ${clips.map((c) => `${c.kind} ${c.from}-${c.to}`).join(", ")}`);
   const second = (x) => { const c = clips[x.clip - 1]; return c && x.at >= 0 && x.at <= c.to - c.from + 1 ? Math.round(c.from + x.at) : null; };
   const place = { clip: { type: "INTEGER" }, at: { type: "NUMBER", description: "seconds from the start of that clip" } };
   await wait(GAP);
