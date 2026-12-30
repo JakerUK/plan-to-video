@@ -266,7 +266,7 @@ console.log("all good");
 
 // plan.mjs: a plan is whole, exact and inside the guardrails, and nothing is edited without a yes to that very plan
 {
-  const { approve, brief, drift, gate, isApproved, limits, problems, save, taste } = await import("./plan.mjs");
+  const { amounts, approve, brief, drift, gate, isApproved, limits, problems, save, taste } = await import("./plan.mjs");
   for (const c of Object.keys(json("references/tags.json").category)) assert.match(brief(c), /Guardrails for/, c);
   const beat = (start, end, x = {}) => ({ start, end, say: "Look at this", picture: "screen", show: "the Export button, cropped", text: "none", motion: "still", move: "none", sound: "none", music: "none", out: "cut", why: "proves it works", ...x });
   const plan = { category: "commentary", goal: "try it", sections: [{ name: "Hook", start: 0, end: 6, job: "show the result" }], beats: [beat(0, 3), beat(3, 6)] };
@@ -283,6 +283,13 @@ console.log("all good");
   assert.doesNotMatch(wrong({ beats: [beat(0, 3), beat(3, 40, { picture: "face" })] }), /changes of picture/, "calm is allowed");
   const said = taste({ beats: [beat(0, 2, { move: "page zoom" }), beat(2, 4, { move: "flight", big: "the reveal" }), beat(4, 6, { move: "page zoom" }), beat(6, 8, { move: "none" })] }).join("\n");
   assert.match(said, /0:02 flight, because the reveal[^]*"page zoom" 2 times, at 0:00, 0:04[^]*No calm next to: 0:02 flight[^]*Calm for 25%/);
+  // the middle is the default, and a person can go up or down
+  assert.match(brief("podcast"), /Just right[^]*- zooms: a quick jump/);
+  assert.match(brief("podcast", { amount: { zooms: "lot" } }), /- zooms: they want a lot[^]*- sounds: one on each/);
+  for (const [n, say] of [[4, "low side"], [30, "middle"], [58, "high side"]]) assert.match(taste({ category: "commentary", beats: Array.from({ length: n }, (_, i) => beat((i * 120) / n, ((i + 1) * 120) / n)) }).join(), new RegExp(`Cuts: \\d+ a minute, (on|in) the ${say}`));
+  assert(limits("podcast", { amount: "lot" }).pace[1] > limits("podcast").pace[1]);
+  assert.deepEqual(amounts("lot", { zooms: "little" }).zooms, "little");
+  assert.throws(() => amounts({ zooms: "tons" }), /amount is/);
   assert.match(drift(plan, { graphics: [1, 2, 3].map(() => ({ kind: "list" })) }, 6).join(), /same "list" graphic 3 times/);
   assert.equal(limits("podcast", { limits: { hold: 30 } }).hold, 30, "their own limits win");
   assert.match(drift({ ...plan, beats: [beat(0, 6, { picture: "graphic" })] }, { sfx: [1, 2, 3], shots: [], graphics: [] }, 6).join(), /3 sound effects.*edit has none/);

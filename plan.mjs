@@ -18,10 +18,35 @@ const BIG = "only on the few standout moments: why the story needs it here", pla
 const count = (s) => String(s ?? "").split(/\s+/).filter(Boolean).length;
 const clock = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
 
+// How much of each thing: 0 too little, 1 just right (the default), 2 too much. Theirs for every video, then for this one.
+export const LEVELS = ["little", "right", "lot"], AMOUNT = ["a little on purpose", "just right", "a lot on purpose"];
+export const BALANCE = RULES.balance;
+export function amounts(...asked) {
+  const out = {};
+  for (const a of asked.filter(Boolean)) for (const [part, level] of Object.entries(typeof a === "string" ? { all: a } : a)) {
+    assert(LEVELS.includes(level) && (part === "all" || Object.hasOwn(BALANCE.parts, part)), `amount is ${LEVELS.join(", ")}, for all or one of ${Object.keys(BALANCE.parts).join(", ")}`);
+    if (part === "all") for (const k of Object.keys(BALANCE.parts)) out[k] = level;
+    else out[part] = level;
+  }
+  return out;
+}
+const level = (style, part) => Math.max(0, LEVELS.indexOf(amounts("right", style.amount)[part]));
+// what the middle looks like: for this genre, then thing by thing
+export function balance(category, style = {}) {
+  const [is, ...of] = BALANCE.styles[category] ?? [], three = (x) => `${x[1]} (too little: ${x[0]}; too much: ${x[2]})`;
+  return [
+    "Just right: keep everything that makes the style that style, do each a little less often, and keep it quick. Big picture first: how often, how quick.",
+    is && `What makes ${category} work: ${is}. Just right: ${three(of)}.`,
+    ...Object.entries(BALANCE.parts).map(([k, x]) => { const n = level(style, k); return n === 1 ? `- ${k}: ${three(x)}.` : `- ${k}: they want ${AMOUNT[n]}. Just right is ${x[1]}. Go ${n ? "well past" : "well under"} that, but stop before ${n ? "it hides the point" : "the style is gone"}.`; }),
+  ].filter(Boolean).join("\n");
+}
+
 // everyone's limits, then the category's, then this person's own
 export function limits(category, style = {}) {
   assert(Object.hasOwn(RULES.styles, category), `category is one of ${Object.keys(RULES.styles).join(", ")}`);
   const { do: a, never: b, ...all } = RULES.all, { do: c, never: d, ...kind } = RULES.styles[category];
+  // somebody who asks for a lot gets the room for it
+  for (const [part, key] of [["cuts", "pace"], ["sounds", "sfx"]]) if (level(style, part) === 2) kind[key] = key === "pace" ? [kind.pace[0], kind.pace[1] * 1.5] : kind.sfx * 1.5;
   return { ...all, ...kind, ...style.limits, do: [...a, ...c], never: [...b, ...d], rules: style.rules ?? [] };
 }
 export function brief(category, style) {
@@ -29,6 +54,7 @@ export function brief(category, style) {
   return [
     `Guardrails for ${category}${l.untested ? " (not yet tested against a studied video)" : ""}: ${l.pace.join(" to ")} cuts a minute as a rule (calmer is fine), no picture over ${l.hold}s (${l.hold * 2}s to camera), at most ${l.sfx} effects a minute and ${l.text_words} words on screen at once, the hook lands by ${l.hook_by}s, music ${l.music_below_voice} dB or more under the voice.`,
     `Do: ${l.do.join("; ")}.`, `Never: ${l.never.join("; ")}.`,
+    balance(category, style),
     l.rules.length ? `Theirs, and these win: ${l.rules.join(" ")}` : "",
     `Every beat: start, end, ${Object.entries(FIELDS).map(([k, v]) => `${k} (${v})`).join(", ")}. And big (${BIG}).`,
   ].filter(Boolean).join("\n");
@@ -74,13 +100,22 @@ export function problems(p, style = {}) {
 // special things are only special when they are rare: what stands out, what repeats, and how much room there is around it.
 // A principle to judge by, never a limit: a repeat can be exactly right.
 const same = (b) => b.move.trim().toLowerCase();
-export function taste(p) {
+export function taste(p, style = {}) {
   const moves = {}, out = [], all = p.beats, calm = all.filter(plain).reduce((n, b) => n + b.end - b.start, 0);
   for (const b of all) if (!plain(b)) (moves[same(b)] ??= []).push(clock(b.start));
   const big = all.filter((b) => b.big), tight = all.filter((b, i) => b.big && [all[i - 1], all[i + 1]].some((x) => x && !plain(x)));
   out.push(big.length ? `Standout moments: ${big.map((b) => `${clock(b.start)} ${plain(b) ? "a plain hold" : b.move}, because ${b.big}`).join("; ")}.` : "Standout moments: none named.");
   for (const [m, at] of Object.entries(moves).sort((a, b) => b[1].length - a[1].length)) if (at.length > 1) out.push(`Repeated: "${m}" ${at.length} times, at ${at.join(", ")}.`);
   if (tight.length) out.push(`No calm next to: ${tight.map((b) => `${clock(b.start)} ${b.move}`).join(", ")}.`);
+  // the big picture: how often, against the middle for this kind of video
+  const minutes = all.at(-1).end / 60, l = p.category && minutes >= 0.33 && limits(p.category, { ...style, amount: undefined });
+  if (l) {
+    const [low, high] = l.pace, [few, many] = BALANCE.zooms_per_min, heard = (b) => !NONE.test(b.sound ?? "none"), zoom = (b) => /\b(zoom|punch|push|jump)(s|es|ed|ing)?\b/i.test(`${b.motion} ${b.move}`);
+    for (const [part, n, a, z] of [["cuts", all.length - 1, low + (high - low) / 4, low + (high - low) * 0.8], ["zooms", all.filter(zoom).length, few, many], ["sounds", all.filter(heard).length, l.sfx / 4, l.sfx * 0.8]]) {
+      const rate = n / minutes, is = rate < a ? 0 : rate > z ? 2 : 1, want = level(style, part);
+      out.push(`${part[0].toUpperCase()}${part.slice(1)}: ${Math.round(rate)} a minute, ${["on the low side", "in the middle", "on the high side"][is]} (middle is about ${Math.round(a)} to ${Math.round(z)})${want === 1 ? "" : `; they asked for ${LEVELS[want] === "lot" ? "a lot" : "a little"}`}.`);
+    }
+  }
   return [...out, `Calm for ${Math.round((100 * calm) / all.at(-1).end)}% of the time.`];
 }
 
@@ -112,7 +147,7 @@ export function save(dir, p, style) {
   if (found.length) return `NOT SAVED, ${found.length} to fix:\n${found.slice(0, 25).join("\n")}${found.length > 25 ? `\nand ${found.length - 25} more` : ""}`;
   writeFileSync(join(dir, FILE), JSON.stringify(plan, null, 1));
   writeFileSync(join(dir, BOARD), board(plan, style));
-  return `${outline(plan)}\n${taste(plan).join("\n")}\nSimple is elegant, and brilliance is only brilliance when it is rare. Look at the list above with that in mind: a repeat that means something is fine, one that is only habit is worth calming. Keep the chosen style: calm how often and how fast it moves, do not strip it out.\nSaved plan.json, and ${join(dir, BOARD)} for them to open. Show them the macro plan above and that file. Wait for a yes, then call plan with approve.`;
+  return `${outline(plan)}\n${taste(plan, style).join("\n")}\nThe middle is the aim unless they asked for more or less. It is a guide, not a rule: a repeat that means something is fine, one that is only habit is worth taking out. Never strip out what makes the style that style.\nSaved plan.json, and ${join(dir, BOARD)} for them to open. Show them the macro plan above and that file. Wait for a yes, then call plan with approve.`;
 }
 export function approve(dir) {
   assert(existsSync(join(dir, FILE)), "no plan yet");
@@ -151,6 +186,6 @@ export function board(p, style = {}) {
 <h1>${esc(p.title ?? "Storyboard")}</h1><p>${clock(end)}, ${esc(p.category)}${p.reference ? `, like ${esc(p.reference)}` : ""}. ${esc(p.goal)}</p>
 <nav class="strip">${p.sections.map((s, i) => `<a href="#s${i}" style="flex:${(s.end - s.start).toFixed(2)}">${esc(s.name)}</a>`).join("")}</nav>
 <div class="time" role="img" aria-label="Calm, moving and standout beats in order">${p.beats.map((b) => `<i class="${b.big ? "big" : plain(b) ? "" : "move"}" title="${clock(b.start)} ${esc(plain(b) ? "calm" : b.move)}" style="flex:${(b.end - b.start).toFixed(2)}"></i>`).join("")}</div><p>Dark is calm, grey is a designed animation, colour is a standout moment.</p>
-<ul class="taste">${taste(p).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+<ul class="taste">${taste(p, style).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
 ${p.sections.map((s, i) => `<h2 id="s${i}">${esc(s.name)}</h2><p>${clock(s.start)} to ${clock(s.end)}. ${esc(s.job)}</p><div class="beats">${beats(s).map(([b, n]) => `<article${b.big ? ' class="big"' : ""}>${sketch(b, k, p.shape === "tall")}<b>${n}. ${clock(b.start)}, ${+(b.end - b.start).toFixed(1)}s</b><dl>${row("Say", b.say)}<dt>See</dt><dd>${esc(b.show)}</dd>${row("Text", b.text)}${row("Moves", b.motion)}${b.big ? row("Stands out", b.big) : ""}${row("Sound", b.sound)}${row("Music", b.music)}${row("Leaves", b.out)}${row("Why", b.why)}</dl></article>`).join("")}</div>`).join("")}</html>`;
 }

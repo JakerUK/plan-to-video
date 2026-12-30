@@ -10,7 +10,7 @@ Take one frame per idea and answer honestly. One "no" means it is not finished.
 3. **Fill:** does the subject use the frame, or float in empty space? Empty space should look chosen.
 4. **Truth:** is there something real on screen (footage, a product, a number from the speaker), or only decoration?
 5. **Match:** does the picture add to the words, or just repeat them?
-6. **Rare:** put the frames side by side. Can you point to the few moments that stand out? If the same trick keeps coming back, or everything stands out, keep the best one and calm the rest.
+6. **Just right:** put the frames side by side. Can you point to the few moments that stand out? If the same trick keeps coming back, or everything stands out, keep the best one and calm the rest.
 7. **Neighbour test:** would this frame look out of place inside the references it came from?
 
 ## Product demos

@@ -38,7 +38,7 @@ Build it with its real templates. Never redraw it with edit or graphics: that lo
 These win over the guide:
 - Show them the lines, order and plan, and wait for their yes before the full build.
 - Ask before anything is installed or downloaded.${k.setup ? ` Setup: ${k.setup}` : ""}
-- Keep the style's look. Calm only how often and how fast it moves: a zoom is a quick jump on a word that matters, then a hold. Never slow and soft, never in, out, in, out. Big moments stay rare.
+- Aim for just right, unless they ask for more or less. ${k.balance ? `For this style that is: ${k.balance.right} Too little: ${k.balance.little} Too much: ${k.balance.lot}` : "Keep everything that makes it this style, do each a little less often, and keep it quick."} A zoom is a quick jump on a word that matters, then a hold.
 - Its own look settings may be set to what they answer. Never change its scripts, and never post or upload.
 
 ${readFileSync(within(k.dir, k.guide), "utf8").replace(/^---[\s\S]*?\n---\r?\n/, "")}`;

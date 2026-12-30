@@ -36,7 +36,8 @@ their AI  ->  mcp.mjs  ->  transcribe.py   words and where a voice is heard (Whi
 
 ## Style keys the server reads
 `colors`, `font`, `captionFont`, `graphicFont`, `weight`, `radius`, `animation` light|medium|heavy (light only fades),
-`background` plain|dots, `screen` full|window (how recordings are shown), `grade`, `music` {file, lufs, credit}, `rules`, `limits` (any key from references/guardrails.json, such as {"hold": 20}).
+`background` plain|dots, `screen` full|window (how recordings are shown), `grade`, `music` {file, lufs, credit}, `rules`, `limits` (any key from references/guardrails.json, such as {"hold": 20}),
+`amount` little|right|lot, or by part, such as {"zooms": "lot"} (right is the default; a video's mix.json wins).
 
 ## Checking it
 `npm test` is quick and needs no video. `npm run smoke` runs the server on a made-up ten second clip and leaves two pictures.

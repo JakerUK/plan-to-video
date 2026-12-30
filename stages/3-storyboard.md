@@ -8,11 +8,9 @@ Read `script.md` and `style` (its `rules` are binding).
 2. **Macro first.** Give them the sections in one short list: name, seconds, what each is for. Get that right before the detail.
 3. `plan` with `sections` and `beats`. Every second says what is seen, written, heard and moving, how it leaves, and why.
    Name the real thing: "the Export button, cropped, pressed once", never "some b-roll". Write "none" or "still" where true.
-   Simple is elegant, and brilliance is only brilliance when it is rare. Choose the few moments the story needs to stand out
-   and say why in `big`; let the rest breathe. This works inside the style they chose, never instead of it: keep its look,
-   type and moves, and calm how often and how fast they come. A zoom is a quick jump on a word that matters, then a hold; or in,
-   further in, then out and stay. Slow pushes on every line feel soft and dull.
-   Never in, out, in, out.
+   **Aim for just right.** Every style has a too little and a too much, and the guardrails say what each looks like. The
+   middle is the default. If they ask for more or less, of everything or one thing, pass `amount`.
+   Choose the few moments the story needs to stand out, say why in `big`, and let the rest breathe.
    Name designed animations in `move`. It lists repeats as a prompt to think, not a rule: a meant repeat is fine.
 4. If it says NOT SAVED, fix the plan. Do not argue with a guardrail: if they want to break one, put it in `limits` in their style.
 5. Show them the macro plan and `storyboard.html`. **Wait for a yes.** Then `plan` with `approve: true`. Never approve for them.

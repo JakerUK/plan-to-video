@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { kits, sayKit } from "./kits.mjs";
 import { lacking } from "./library.mjs";
+import { amounts } from "./plan.mjs";
 
 const ROOT = fileURLToPath(new URL(".", import.meta.url));
 const json = (f) => JSON.parse(readFileSync(f, "utf8"));
@@ -46,9 +47,10 @@ export function checkMix(mix, home = house()) {
     base: need(mix.base),
     borrow: (mix.borrow ?? []).map(({ part, from }) => (assert(Object.hasOwn(PARTS, part), `part is one of ${Object.keys(PARTS).join(", ")}`), { part, from: need(from) })),
     likes: (mix.likes ?? []).slice(0, 12).map(({ from, note }) => { assert(text(note, 200), "say what they like about it"); return { ...(from ? { from: need(from, videos.some((e) => e.url === from)) } : {}), note: text(note, 200) }; }),
+    ...(mix.amount && { amount: amounts(mix.amount) }),
   };
 }
-export const saveMix = (dir, mix, home) => { const ok = checkMix(mix, home); writeFileSync(join(dir, "mix.json"), JSON.stringify(ok, null, 1)); return ok; };
+export const saveMix = (dir, mix, home) => { const ok = checkMix({ amount: readMix(dir)?.amount, ...mix }, home); writeFileSync(join(dir, "mix.json"), JSON.stringify(ok, null, 1)); return ok; };
 export const readMix = (dir) => (existsSync(join(dir, "mix.json")) ? json(join(dir, "mix.json")) : null);
 export const sayMix = (m) => [`${plain(m.base)} as the base`, ...m.borrow.map((b) => `${b.part} from ${plain(b.from)}`), ...(m.likes.length ? [`${m.likes.length} liked detail${m.likes.length > 1 ? "s" : ""}`] : [])].join(", ");
 
