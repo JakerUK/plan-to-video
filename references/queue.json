@@ -17,6 +17,10 @@
    "sound_level": 2,
    "cost": "big",
    "why_not": "Mostly features raw macro footage of insects with basic lower third text titles."
+  },
+  "judged": {
+   "yes": false,
+   "reason": "The video relies primarily on live-action macro footage rather than designed digital editing and motion graphic effects."
   }
  },
  {
@@ -94,6 +98,10 @@
    "sound_level": 2,
    "cost": "computer",
    "why_not": "Mostly talking head shots interspersed with recurring 3D solar system comparison graphics."
+  },
+  "judged": {
+   "yes": false,
+   "reason": "Lacks fast-paced designed editing effects and punchy sound design, functioning more as a slow-paced 3D cinematic explainer."
   }
  },
  {
@@ -395,7 +403,19 @@
   "creator": "Trevor Carlee",
   "award": "https://winners.webbyawards.com/2025/video-film/general-video-film/animation/332304/deadpool-and-wolverine-trailer--in-lego",
   "place": "Nominee, animation, 2025",
-  "answer": "no"
+  "answer": "no",
+  "look": {
+   "seconds": 226,
+   "category": "animation",
+   "about": "Lego recreation of Deadpool and Wolverine trailer.",
+   "effects": "CGI animation of Lego characters, matching original trailer cuts at 0:21 and 1:19",
+   "sounds": "Lego brick sounds, sword swooshes, impacts at 0:38 and 1:56",
+   "made": 100,
+   "effect_level": 4,
+   "sound_level": 4,
+   "cost": "big",
+   "why_not": "Requires 3D animation skills to recreate a live action movie trailer."
+  }
  },
  {
   "id": "imBlPXbAv6E",
