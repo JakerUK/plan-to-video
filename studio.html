@@ -366,7 +366,7 @@ const TABS = {
 };
 const HEART = '<path d="M12 20s-8-5-8-11a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z"/>';
 const waves = {}, loud = {};
-const HUES = { included: "#a0a0a5", interface: "#4aa3ff", meme: "#ffb020", game: "#5ccc7a", motion: "#c07bff" };
+const PACKS = { included: "#a0a0a5", interface: "#4aa3ff", meme: "#ffb020", game: "#5ccc7a", motion: "#c07bff" };
 let group = "included";
 // the shape of a library sound, read once by the browser and kept
 const heard = (name) => (waves[name] ??= (async () => {
@@ -474,7 +474,7 @@ async function shelf(again) {
     return c;
   };
   // one tile a sound: its shape in its group's colour, tap to hear, plus to use
-  const sound = ({ name: n, group, when }) => el("div", { className: "tile snd", title: when ?? "" }, wave(n, HUES[group]), el("div", { className: "line" }, el("small", { textContent: n.replaceAll("-", " ") }), icon(PLUS, "Add " + n + " at the playhead", false, () => (S.rev ? change({ op: "sfx", name: n, at: now() }) : toast("Make a draft first")))));
+  const sound = ({ name: n, group, when }) => el("div", { className: "tile snd", title: when ?? "" }, wave(n, PACKS[group]), el("div", { className: "line" }, el("small", { textContent: n.replaceAll("-", " ") }), icon(PLUS, "Add " + n + " at the playhead", false, () => (S.rev ? change({ op: "sfx", name: n, at: now() }) : toast("Make a draft first")))));
   // a search looks through every group; otherwise one group at a time, so only its sounds are read
   const found = () => L.sounds.filter((s) => (q ? has(s.name, s.group, s.kind, s.feel, s.when) : s.group === group));
   $("shelf").replaceChildren(...(tab === "Styles" ? gallery(has) : tab === "Sounds" ? [el("div", { className: "tiles" }, ...found().map(sound))] : [adds(tab)]));
@@ -551,7 +551,7 @@ function facets() {
   if (box.hidden) return;
   if (tab === "Sounds") {
     const all = [...new Set(L.sounds.map((s) => s.group))];
-    return box.replaceChildren(el("div", { className: "chips" }, ...all.map((g) => { const b = button(g[0].toUpperCase() + g.slice(1), () => { group = g; $("find").value = ""; shelf(); }); b.setAttribute("aria-pressed", g === group); b.style.borderBottom = "3px solid " + HUES[g]; return b; })));
+    return box.replaceChildren(el("div", { className: "chips" }, ...all.map((g) => { const b = button(g[0].toUpperCase() + g.slice(1), () => { group = g; $("find").value = ""; shelf(); }); b.setAttribute("aria-pressed", g === group); b.style.borderBottom = "3px solid " + PACKS[g]; return b; })));
   }
   const chip = (label, on, click, off) => { const b = button(label, () => { click(); shelf(); }, { disabled: off }); b.setAttribute("aria-pressed", on); return b; };
   const one = (key, value, label, off) => chip(label, want[key] === value, () => (want[key] = want[key] === value ? null : value), off);

@@ -570,3 +570,9 @@ console.log("all good");
   rmSync(dir, { recursive: true, force: true });
   console.log("text by hand: ok");
 }
+// the studio page's script parses: one name declared twice left every control on the page dead
+{
+  const { Script } = await import("node:vm");
+  new Script(`(async () => {${readFileSync(join(import.meta.dirname, "studio.html"), "utf8").match(/<script[^>]*>([\s\S]*)<\/script>/)[1]}\n})`);
+  console.log("studio page parses: ok");
+}
