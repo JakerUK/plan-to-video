@@ -10,7 +10,8 @@ Read `script.md` and `style` (its `rules` are binding).
    Name the real thing: "the Export button, cropped, pressed once", never "some b-roll". Write "none" or "still" where true.
    Simple is elegant, and brilliance is only brilliance when it is rare. Choose the few moments the story needs to stand out
    and say why in `big`; let the rest breathe. This works inside the style they chose, never instead of it: keep its look,
-   type and moves, and calm how often and how fast they come. A zoom goes in and holds; or in, further in, then out and stays.
+   type and moves, and calm how often and how fast they come. A zoom is a quick jump on a word that matters, then a hold; or in,
+   further in, then out and stay. Slow pushes on every line feel soft and dull.
    Never in, out, in, out.
    Name designed animations in `move`. It lists repeats as a prompt to think, not a rule: a meant repeat is fine.
 4. If it says NOT SAVED, fix the plan. Do not argue with a guardrail: if they want to break one, put it in `limits` in their style.
