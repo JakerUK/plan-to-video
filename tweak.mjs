@@ -108,7 +108,14 @@ export function change(c, kept, a) {
   }
   if (a.op === "text") {
     assert(String(a.text ?? "").trim(), "type the words first");
-    return { text: [...(c.text ?? []), { text: String(a.text).slice(0, 120), start: real(a.at), end: real(Number(a.at) + 2) }] };
+    return { text: [...(c.text ?? []), { text: String(a.text).slice(0, 120), start: real(a.at), end: real(Number(a.at) + 2), ...(a.place === "middle" ? { place: "middle" } : {}), ...(a.accent ? { accent: true } : {}) }] };
+  }
+  // a ready-made animated graphic from a few words: the renderer checks them
+  if (a.op === "graphic") {
+    const words = String(a.words ?? "").trim().slice(0, 160), items = words.split(",").map((t) => ({ text: t.trim() })).filter((x) => x.text);
+    assert(words, "type the words first");
+    const what = a.kind === "count" ? { value: Number(words.replace(/[, ]/g, "")) } : ["list", "keys"].includes(a.kind) ? { items } : { text: words };
+    return { graphics: [...(c.graphics ?? []), { kind: String(a.kind), ...what, start: real(a.at), end: real(Number(a.at) + 3) }].sort((x, y) => x.start - y.start) };
   }
   if (a.op === "sfx") return { sfx: [...(c.sfx ?? []), { name: String(a.name), at: heard(a.at), ...(LOUD[a.name] ? { volume: LOUD[a.name] } : {}) }] };
   if (a.op === "word") return { fix: [{ from: String(a.from), to: String(a.to).slice(0, 60) }] };

@@ -17,10 +17,10 @@ input[type=range]{-webkit-appearance:none;appearance:none;height:20px;padding:0;
 .app{height:100%;display:grid;grid-template:"top top top" 34px "left view side" minmax(0,1fr) "time time time" clamp(200px,var(--th,clamp(250px,42vh,300px)),calc(100vh - 260px))/clamp(190px,var(--lw,296px),38vw) minmax(0,1fr) clamp(200px,var(--rw,288px),38vw)}
 /* the lines between panels drag to resize */
 .grip{z-index:6;touch-action:none}.grip:hover,.grip:active{background:#0a84ff66}#gl{grid-area:left;justify-self:end;width:6px;margin-right:-3px;cursor:col-resize}#gr{grid-area:side;justify-self:start;width:6px;margin-left:-3px;cursor:col-resize}#gt{grid-area:time;align-self:start;height:6px;margin-top:-3px;cursor:row-resize}
-header{grid-area:top;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 10px;background:var(--bar);border-bottom:1px solid var(--line)}header h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40vw}header .go{justify-self:end}
+header{grid-area:top;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 10px;background:var(--bar);border-bottom:1px solid var(--line)}header h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40vw}header .line{justify-self:end;gap:10px}#steps{display:flex;gap:2px;align-items:center}#steps button{height:22px;min-width:22px;padding:0 7px;border-radius:11px;color:var(--mut)}#steps [aria-current=step]{background:var(--on);color:var(--ink)}#turn{color:var(--mut);white-space:nowrap}#turn.ai{color:var(--blue)}
 section,aside{display:flex;flex-direction:column;background:var(--pan);overflow:hidden}
 #left{grid-area:left;border-right:1px solid var(--line)}#view{grid-area:view;background:var(--desk)}#side{grid-area:side;border-left:1px solid var(--line)}#time{grid-area:time;border-top:1px solid var(--line)}
-.tabs{display:flex;flex:none;background:var(--in);border-bottom:1px solid var(--line)}.tabs button{height:27px;padding:0 12px;border-radius:0;color:var(--mut)}.tabs button:hover{background:none;color:var(--ink)}.tabs [aria-pressed=true],.tabs [aria-selected=true],.tabs h2{background:var(--pan);color:var(--ink)}.tabs h2{display:flex;align-items:center;height:27px;padding:0 12px}.tabs.sub{background:var(--pan)}.tabs.sub [aria-selected=true]{box-shadow:inset 0 -1px 0 var(--blue)}
+.tabs{display:flex;flex:none;background:var(--in);border-bottom:1px solid var(--line)}.tabs button{height:27px;padding:0 12px;border-radius:0;color:var(--mut)}.tabs button:hover{background:none;color:var(--ink)}.tabs [aria-pressed=true],.tabs [aria-selected=true],.tabs h2{background:var(--pan);color:var(--ink)}.tabs h2{display:flex;align-items:center;height:27px;padding:0 12px}.tabs.sub{background:var(--pan)}.tabs.sub button{padding:0 8px}.tabs.sub [aria-selected=true]{box-shadow:inset 0 -1px 0 var(--blue)}
 hr{border:0;width:1px;height:18px;background:var(--on);margin:0 6px;flex:none}
 .filters{flex:none;padding:8px;display:flex;flex-direction:column;gap:6px;border-bottom:1px solid var(--line)}.filters:not(:has(input:not([type=file]):not([hidden]),#facets:not([hidden]))){display:none}
 .list{overflow:auto;flex:1;scrollbar-width:thin}
@@ -32,6 +32,11 @@ canvas{width:100%;height:24px;flex:1}.files{display:grid;grid-template-columns:1
 fieldset{border:0;margin:0;padding:0;display:flex;gap:6px}fieldset button{flex:1;height:44px;border:1px solid var(--on)}fieldset i{border:1.5px solid currentColor;border-radius:2px;width:28px;height:16px}fieldset [data-shape=tall] i{width:14px;height:24px}
 #facets{display:flex;flex-direction:column;gap:6px}.switch{display:flex;gap:4px}.switch button{flex:1;border:1px solid var(--on)}.switch button:last-child{flex:none;width:30px;padding:0}#facets .chips button{border:1px solid var(--on);height:22px;padding:0 8px;border-radius:5px}.tags{max-height:96px;overflow:auto;scrollbar-width:thin}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;padding:8px;border-bottom:1px solid var(--line)}.tile{position:relative;display:flex;flex-direction:column;gap:3px}.tile small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tile .swatch{aspect-ratio:16/9;font-size:18px}.tile .thumb{cursor:pointer}.tile em{position:absolute;left:4px;top:4px;font-style:normal;font-size:10px;padding:0 5px;border-radius:4px;background:var(--blue);color:#fff;pointer-events:none}.acts{position:absolute;right:3px;top:3px;display:flex;gap:2px}.acts button{width:22px;height:22px;padding:0;background:#1c1c1ecc}.acts svg{width:13px;height:13px}
+.voice .lane i,.wave{position:absolute;top:0;height:20px}.voice .lane i{background:#ffffff0a;border-radius:3px;overflow:hidden}.wave{left:0;width:100%;pointer-events:none}.lane button .wave{z-index:-1;top:1px}
+.lane button.new::before{content:"";position:absolute;right:3px;top:3px;width:6px;height:6px;border-radius:50%;background:#ffd60a}
+.tile>button{position:absolute;inset:0;height:auto;width:100%;z-index:1;border-radius:3px}.demo{overflow:hidden}.demo b{position:absolute;width:auto;height:auto;font-size:15px;text-shadow:0 0 4px #000,0 0 4px #000}.demo.top b{top:6px}.demo.accent b{color:var(--blue)}.demo[class*=g-]{background:#101012}.demo[class*=g-] img{display:none}
+.tile:hover .demo img{animation:1.2s ease-in-out infinite alternate}.tile:hover .demo b{animation:rise 1.2s ease-out infinite}.tile:hover .punch img{animation-name:punch}.tile:hover .close img{animation-name:close}.tile:hover .tilt img{animation-name:tilt}.tile:hover .dim img{animation-name:dim}.tile:hover .fin img{animation-name:dim0}.tile:hover .fout img{animation-name:out0}
+@keyframes rise{from{transform:translateY(8px);opacity:0}30%{transform:none;opacity:1}}@keyframes punch{to{transform:scale(1.15)}}@keyframes close{to{transform:scale(1.4)}}@keyframes tilt{to{transform:rotate(-4deg) scale(1.12)}}@keyframes dim{to{opacity:.55}}@keyframes dim0{from{opacity:0}to{opacity:1}}@keyframes out0{from{opacity:1}to{opacity:0}}
 #grade{display:grid;grid-template-columns:repeat(3,1fr)}#grade button{height:auto;padding:2px}#grade img{width:100%;display:block;border-radius:3px}
 details summary{color:var(--mut);cursor:default}details[open]{display:flex;flex-direction:column;gap:6px}
 .lane button i{position:absolute;top:0;bottom:0;z-index:-1;pointer-events:none}.row.pic{height:42px}.row.pic .lane,.row.pic .lane button{height:36px}.row.pic .lane button{align-items:flex-end;text-shadow:0 0 3px #000,0 0 3px #000}
@@ -66,7 +71,7 @@ video{width:100%;height:100%;display:block;pointer-events:none}
 </style></head><body>
 <div class="app">
 <i class="grip" id="gl" title="Drag to resize, double-click to reset"></i><i class="grip" id="gr" title="Drag to resize, double-click to reset"></i><i class="grip" id="gt" title="Drag to resize, double-click to reset"></i>
-<header><small>On your PC</small><h1 id="title">Video studio</h1><button id="full" class="go">Export</button></header>
+<header><nav id="steps" aria-label="Steps"></nav><h1 id="title">Video studio</h1><div class="line"><span id="turn"></span><button id="full" class="go">Export</button></div></header>
 
 <section id="left"><div class="tabs" id="mode"><button data-mode="Plan" aria-pressed="false">1. Plan</button><button data-mode="Edit" aria-pressed="true">2. Edit</button></div><div class="tabs sub" id="tabs" role="tablist"></div>
 <div class="filters"><div id="facets" hidden></div><div class="line"><input id="find" type="search" aria-label="Search"><button id="import" title="Import a style file" aria-label="Import a style file" hidden></button></div><input id="file" type="file" accept=".json" hidden><input id="media" type="file" accept="video/*,audio/*,image/*" multiple hidden></div>
@@ -155,7 +160,7 @@ function tools() {
 const lock = new Set(JSON.parse(localStorage.getItem("locked") ?? "[]"));
 function rows() {
   $("rows").replaceChildren(...Object.keys(NAMES).map((k) => {
-    const lane = el("div", { className: "lane" }, ...S.layers[k].map((c, i) => { const b = el("button", { textContent: c.label, title: c.label }); b.style.cssText = `left:${X(c.start)};width:${X(c.end - c.start)};--h:${HUES[k]}`; b.dataset.k = k; b.dataset.i = i; return b; }));
+    const lane = el("div", { className: "lane" }, ...S.layers[k].map((c, i) => { const b = el("button", { textContent: c.label, title: c.label }); b.style.cssText = `left:${X(c.start)};width:${X(c.end - c.start)};--h:${HUES[k]}`; b.dataset.k = k; b.dataset.i = i; if (changed.has(`${k} ${i}`)) b.classList.add("new"); return b; }));
     if (["text", "graphics", "shots", "camera"].includes(k)) for (const b of lane.children) b.append(el("b", { className: "l" }), el("b", { className: "r" }));
     const off = S.hidden?.includes(k), locked = lock.has(k), pic = k === "camera" ? " pic" : "";
     const ends = [];
@@ -172,6 +177,8 @@ function rows() {
     if (ends.length > 1) row.style.height = `${ends.length * 24 + 4}px`;
     return row;
   }));
+  const voice = S.layers.camera.map((c, i) => { const v = el("i", { title: "Your voice" }); v.style.cssText = `left:${X(c.start)};width:${X(c.end - c.start)}`; v.dataset.i = i; return v; });
+  $("rows").children[Object.keys(NAMES).indexOf("camera")].after(el("div", { className: "row voice" }, el("div", { className: "name" }, el("span", { textContent: "Voice" })), el("div", { className: "lane" }, ...voice)));
   ruler();
   pick(sel);
 }
@@ -198,8 +205,22 @@ function paint() {
     }
   }
 }
+function waveforms() {
+  const wide = $("marks").clientWidth;
+  if (!wide) return;
+  const put = (box, from, until) => { const c = el("canvas", { className: "wave", width: Math.min(4000, Math.max(3, Math.round(((until - from) / S.seconds) * wide))), height: 20 }); box.querySelector("canvas")?.remove(); box.append(c); return c; };
+  for (const i of $("rows").querySelectorAll(".voice i")) {
+    const clip = S.layers.camera[i.dataset.i], c = put(i, clip.start, clip.end);
+    track("voice").then((all) => draw(c, all, clip.from * 100, clip.until * 100, "#8fd0a0"));
+  }
+  for (const b of $("rows").querySelectorAll('[data-k=sfx],[data-k=music]')) {
+    const k = b.dataset.k, clip = S.layers[k][b.dataset.i], c = put(b, clip.start, clip.end);
+    (k === "sfx" ? heard(S.sfx[b.dataset.i].name) : track("music")).then((all) => draw(c, all, 0, all.length, "#ffffffb0"), () => {});
+  }
+}
 function ruler() {
   paint();
+  waveforms();
   const every = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600].find((s) => ($("marks").clientWidth / S.seconds) * s > 56) ?? 600;
   $("marks").replaceChildren(...Array.from({ length: Math.ceil(S.seconds / every) }, (_, i) => { const e = el("span", { textContent: `${Math.floor(i * every / 60)}:${String(i * every % 60).padStart(2, "0")}` }); e.style.left = X(i * every); return e; }),
     ...S.notes.filter((n) => n.state !== "done").map((n) => { const e = el("i"); e.style.left = X(n.at); return e; }));
@@ -303,10 +324,29 @@ function inspect() {
 const hear = (name) => new Audio(`sfx/${name}`).play().catch(() => toast("Could not play that sound"));
 const TABS = {
   Plan: ["Brief", "Styles", "Shots", "Footage"],
-  Edit: ["Sounds"],
+  Edit: ["Sounds", "Text", "Graphics", "Effects", "Transitions"],
 };
 const HEART = '<path d="M12 20s-8-5-8-11a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z"/>';
-const waves = {};
+const waves = {}, loud = {};
+// the shape of a library sound, read once by the browser and kept
+const heard = (name) => (waves[name] ??= (async () => {
+  const data = (await new OfflineAudioContext(1, 1, 44100).decodeAudioData(await (await fetch(`sfx/${name}`)).arrayBuffer())).getChannelData(0);
+  const step = Math.max(1, Math.floor(data.length / 90)), out = Array.from({ length: 90 }, (_, i) => data.subarray(i * step, (i + 1) * step).reduce((m, v) => Math.max(m, Math.abs(v)), 0)), top = Math.max(...out) || 1;
+  return out.map((v) => (v / top) * 100);
+})());
+// bars for the stretch from..to of a list of heights
+function draw(c, all, from = 0, to = all.length, colour = "#a0a0a5") {
+  const g = c.getContext("2d"), bars = Math.floor(c.width / 3), step = (to - from) / bars, mid = c.height / 2;
+  g.clearRect(0, 0, c.width, c.height);
+  g.fillStyle = colour;
+  for (let i = 0; i < bars; i++) {
+    let v = 0;
+    for (let j = Math.floor(from + i * step); j < Math.max(from + i * step + 1, from + (i + 1) * step) && j < all.length; j++) v = Math.max(v, all[j] ?? 0);
+    const h = Math.max(1, (v / 100) * (c.height - 2));
+    g.fillRect(i * 3, mid - h / 2, 2, h);
+  }
+}
+const track = (which) => (loud[which] ??= fetch(`peaks/${which}`).then((r) => (r.ok ? r.json() : [])));
 const liked = new Set(JSON.parse(localStorage.getItem("liked") ?? "[]"));
 function tabs() {
   if (!TABS[mode].includes(tab)) tab = TABS[mode][0];
@@ -387,20 +427,34 @@ async function shelf(again) {
   if (mode === "Plan" && tab !== "Styles") return P && $("shelf").replaceChildren(...planList());
   const card = (...kids) => el("article", { className: "card" }, ...kids);
   const heart = (key) => { const b = icon(svg(HEART), liked.has(key) ? "Unlike" : "Like", liked.has(key), () => { liked.has(key) ? liked.delete(key) : liked.add(key); localStorage.setItem("liked", JSON.stringify([...liked])); shelf(); }); b.className = "heart"; return b; };
-  // the shape of each sound, read once and kept
-  const peaks = async (name) => {
-    const data = (await new OfflineAudioContext(1, 1, 44100).decodeAudioData(await (await fetch(`sfx/${name}`)).arrayBuffer())).getChannelData(0);
-    const step = Math.floor(data.length / 60), out = Array.from({ length: 60 }, (_, i) => data.subarray(i * step, (i + 1) * step).reduce((m, v) => Math.max(m, Math.abs(v)), 0));
-    return out.map((v) => v / (Math.max(...out) || 1));
-  };
   const wave = (name) => {
     const c = el("canvas", { width: 180, height: 48, title: "Hear it", onclick: () => hear(name) });
-    (waves[name] ??= peaks(name)).then((p) => { const g = c.getContext("2d"); g.fillStyle = "#a0a0a5"; p.forEach((v, i) => g.fillRect(i * 3, 24 - v * 23, 2, Math.max(2, v * 46))); }, () => {});
+    heard(name).then((p) => draw(c, p), () => {});
     return c;
   };
   const sound = (n) => card(el("small", { textContent: n.replaceAll("-", " ") }), el("div", { className: "line" }, icon(PLAY, "Hear it", false, () => hear(n)), wave(n), icon(PLUS, "Add at the playhead", false, () => (S.rev ? change({ op: "sfx", name: n, at: now() }) : toast("Make a draft first")))));
-  $("shelf").replaceChildren(...(tab === "Styles" ? gallery(has) : L.sounds.filter((n) => has(n)).map(sound)));
+  $("shelf").replaceChildren(...(tab === "Styles" ? gallery(has) : tab === "Sounds" ? L.sounds.filter((n) => has(n)).map(sound) : [adds(tab)]));
 }
+// text, graphics, effects and transitions: what the renderer can already do, one tap each
+const ask2 = (question) => prompt(question)?.trim();
+const onClip = (set) => {
+  const to = sel && ["text", "graphics", "shots", "camera"].includes(sel[0]) ? sel : front();
+  if (!to) return toast("Put the playhead on a clip first");
+  pick(to);
+  adjust(...to, set ? { set } : { reset: true });
+};
+const words = (place, accent) => () => { const text = ask2("Words to show at the playhead"); if (text) change({ op: "text", text, place, accent, at: now() }); };
+const graphic = (kind, question) => () => { const text = ask2(question); if (text) change({ op: "graphic", kind, words: text, at: now() }); };
+const ADDS = {
+  Text: [["Title", "top", words("top")], ["Big middle", "middle", words("middle")], ["Highlight", "middle accent", words("middle", true)]],
+  Graphics: [["Title card", "g-title", graphic("title", "Title")], ["Quote", "g-say", graphic("say", "The line to show big")], ["List", "g-list", graphic("list", "Up to five points, with commas between")], ["Number", "g-count", graphic("count", "The number to count up to")], ["Keys", "g-keys", graphic("keys", "Keys to press, with commas between")]],
+  Effects: [["Punch in", "punch", () => onClip({ scale: 115 })], ["Close up", "close", () => onClip({ scale: 140 })], ["Tilt", "tilt", () => onClip({ rotate: -4, scale: 112 })], ["Dim", "dim", () => onClip({ opacity: 55 })], ["Remove", "none", () => onClip()]],
+  Transitions: [["From black", "fin", () => onClip({ fadeIn: 0.4 })], ["To black", "fout", () => onClip({ fadeOut: 0.4 })], ["Plain cut", "none", () => onClip({ fadeIn: 0, fadeOut: 0 })]],
+};
+const adds = (kind) => el("div", { className: "tiles" }, ...ADDS[kind].map(([name, demo, click]) => {
+  const show = el("span", { className: `thumb demo ${demo}` }, ...(S.video ? [el("img", { src: "look/none", alt: "" })] : []), el("b", { textContent: demo.startsWith("g-") || kind === "Text" ? { "g-list": "• • •", "g-count": "123", "g-keys": "⌘ K", "g-say": "“ ”" }[demo] ?? "Aa" : "" }));
+  return el("article", { className: "tile" }, button("", () => (S.rev ? click() : toast("Make a draft first")), { title: name, ariaLabel: name }), show, el("small", { textContent: name }));
+}));
 // style references as pictures: the person's own first, then the library, narrowed by one tap
 const want = { length: null, category: null, tags: new Set(), more: false };
 const videoId = (url) => url?.match(/(?:v=|youtu\.be\/|shorts\/)([\w-]{11})/)?.[1];
@@ -640,16 +694,38 @@ function log() {
     return el("li", {}, b);
   }));
 }
+const STEPS = [["Brief", "Plan", "Brief"], ["Storyboard", "Plan", "Shots"], ["Footage", "Plan", "Footage"], ["AI edit", "Plan", "Footage"], ["Review", "Edit", "Sounds"], ["Export", "Edit", "Sounds"]];
+let changed = new Set();
+const mark = (s, k, i) => JSON.stringify([k, s.layers[k][i], s.adjust?.[k]?.[i]]);
+function steps() {
+  const done = [!!(P?.brief.what || P?.beats.length || S.video), !!(P?.approved || S.video), !!(P?.files.length || S.video), !!S.video, S.video === "final.mp4", S.video === "final.mp4"];
+  const at = done.includes(false) ? done.indexOf(false) : 5;
+  $("steps").replaceChildren(...STEPS.map(([name, to, open], i) => {
+    const b = button(i === at ? `${i + 1} ${name}` : done[i] ? "✓" : String(i + 1), () => { tab = open; show(to); shelf(); }, { title: `${i + 1}. ${name}`, ariaLabel: `Step ${i + 1}: ${name}` });
+    b.setAttribute("aria-current", i === at ? "step" : "false");
+    return b;
+  }));
+  const ai = S.notes.some((n) => n.state !== "done");
+  $("turn").textContent = ai ? "AI's turn" : changed.size ? `Your turn · AI changed ${changed.size}` : "Your turn";
+  $("turn").className = ai ? "ai" : "";
+}
 async function load() {
   const next = await (await fetch("state")).json(), was = S, key = JSON.stringify(next);
   if (key === seen) return;
   seen = key;
   S = next;
+  // a new picture that was not made here by hand is the AI's: mark what is different
+  if (!busy && was.layers && S.layers && S.version !== was.version) {
+    const before = new Set(Object.keys(was.layers).flatMap((k) => was.layers[k].map((_, i) => mark(was, k, i))));
+    changed = new Set(Object.keys(S.layers).flatMap((k) => S.layers[k].map((_, i) => [k, i])).filter(([k, i]) => !before.has(mark(S, k, i))).map(([k, i]) => `${k} ${i}`));
+  } else if (busy) changed = new Set();
+  if (S.version !== was.version) for (const which in loud) delete loud[which];
   $("title").textContent = document.title = S.title;
   $("head").hidden = !S.video;
   // with nothing to edit yet, start where the work starts
   show(!was.title && !S.video ? "Plan" : mode);
   if (S.planRev !== planned) (planned = S.planRev), await readPlan();
+  steps();
   for (const b of $("shape").children) b.setAttribute("aria-pressed", b.dataset.shape === (S.shape ?? "wide"));
   for (const b of $("grade").children) {
     b.setAttribute("aria-pressed", b.dataset.grade === (S.grade ?? "none"));

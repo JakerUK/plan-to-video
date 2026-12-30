@@ -6,6 +6,7 @@ import { execFile, execFileSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { closeSync, existsSync, openSync, readFileSync, readSync, renameSync, statSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
+import { homedir } from "node:os";
 import { basename, dirname, extname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { keeps, probe } from "./cut.mjs";
@@ -112,6 +113,23 @@ function frames(file) {
 }
 const TYPES = { ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".mp3": "audio/mpeg", ".m4a": "audio/mp4", ".wav": "audio/wav", ".webm": "video/webm" };
 
+// how loud a sound file is, a hundred numbers a second from 0 to 100, for drawing its waveform
+const heights = new Map();
+function peaks(file) {
+  const key = `${file}|${statSync(file).mtimeMs}`;
+  if (!heights.has(key)) {
+    const made = new Promise((ok, no) => execFile("ffmpeg", ["-v", "error", "-i", file, "-vn", "-ac", "1", "-ar", "4000", "-f", "s16le", "-"], { encoding: "buffer", maxBuffer: 1 << 28, timeout: 120000 }, (e, out) => {
+      if (e) return no(e);
+      const all = Array.from({ length: Math.floor(out.length / 80) }, (_, i) => { let most = 0; for (let j = 0; j < 80; j += 2) most = Math.max(most, Math.abs(out.readInt16LE(i * 80 + j))); return most; });
+      const top = all.reduce((a, b) => Math.max(a, b), 1);
+      ok(all.map((v) => Math.round((v / top) * 100)));
+    }));
+    made.catch(() => heights.delete(key));
+    heights.set(key, made);
+  }
+  return heights.get(key);
+}
+
 const windows = new Map();
 export async function open(dir, show = !process.env.PLAN_TO_VIDEO_QUIET) {
   if (!windows.has(dir)) {
@@ -140,6 +158,12 @@ async function answer(dir, key, port, q, r) {
     if (q.method === "GET" && what === "frames") {
       const { n, out } = await frames(latest(dir));
       return r.writeHead(200, { "content-type": "image/jpeg", "cache-control": "max-age=31536000", "x-frames": n }).end(out);
+    }
+    if (q.method === "GET" && what.startsWith("peaks/")) {
+      const cuts = json(join(dir, "transcript.cuts.json"));
+      const home = process.env.PLAN_TO_VIDEO_HOME || join(homedir(), ".plan-to-video");
+      const music = () => { const name = cuts.music?.file ?? cuts.music ?? (existsSync(join(home, "style.json")) ? json(join(home, "style.json")).music : null); return [resolve(dir, String(name?.file ?? name)), join(home, "music", basename(String(name?.file ?? name)))].find(existsSync); };
+      return say(200, await peaks(what === "peaks/music" ? music() : resolve(dir, cuts.source)));
     }
     // one real camera frame in each colour, made by the same filter the render uses
     if (q.method === "GET" && what.startsWith("look/")) {
