@@ -13,8 +13,9 @@ their AI  ->  mcp.mjs  ->  transcribe.py   words and where a voice is heard (Whi
                            listen.mjs      finds sound effects between the words
                            feedback.mjs    checks every render, notes what the person changes
                            studio.mjs      the window beside the chat (studio.html): plays the render, shows its layers, takes notes
+                           kits.mjs        their own styles with real templates: hands over the guide, runs the kit's scripts, shows its pictures
                            library.mjs     searches styles and notes, returns four at most: theirs first, unproven ones marked
-~/.plan-to-video/          style.json, voice.md, fonts/, music/, library/, scores: theirs, never in the repository
+~/.plan-to-video/          style.json, voice.md, fonts/, music/, library/, styles/<id>/ (style.json, kit/, preview.mp4, poster.jpg), scores: theirs, never in the repository
 <video folder>/transcript.cuts.json        the whole edit: cuts, shots, graphics, text, sfx, music, shape
 ```
 

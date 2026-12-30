@@ -2,10 +2,11 @@
 // A note may say `types:` (kinds of video), `source:` (a link) and `status: trial`: new advice stays on trial until it
 // has been in enough videos that passed. See library/README.md.
 // Shared: every style in references/library, library/*.md, docs/*.md and the script guide, split at their headings.
-// Private: <home>/library/*.md.
+// Private: <home>/library/*.md, and the styles with their own templates (kits.mjs).
 // ponytail: keyword scoring over a few hundred notes; embeddings if search starts missing things
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { kits, sayKit } from "./kits.mjs";
 
 const STOP = new Set("a an and the to of in on for is it my me i how do does with what make video".split(" "));
 const tokens = (s) => (s.toLowerCase().match(/[a-z0-9]+/g) ?? []).filter((w) => !STOP.has(w)).map((w) => w.replace(/(ing|es|s)$/, ""));
@@ -15,7 +16,8 @@ function notes(root, home) {
   const files = folders.flatMap(([dir, from]) => (existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(".md")).map((f) => [join(dir, f), from, f]) : []));
   const script = join(root, ".claude", "skills", "write-script", "SKILL.md");
   if (existsSync(script)) files.push([script, "shared", "write-script.md"]);
-  return files.filter(([, , name]) => name !== "README.md").flatMap(([file, from, name]) =>
+  const own = kits(home).map((k) => ({ id: `yours/${k.id}`, title: k.name, tags: `${k.genre} ${k.category} ${k.parts.join(" ")}`, text: `${sayKit(k)} It has real templates: build it with in_style, id "${k.id}".`, from: `yours: a style they can build in` }));
+  return [...own, ...files.filter(([, , name]) => name !== "README.md").flatMap(([file, from, name]) =>
     readFileSync(file, "utf8").replace(/^---[\s\S]*?\n---\r?\n/, "").split(/^(?=##? )/m).flatMap((part) => {
       const [head, ...rest] = part.split(/\r?\n/);
       const META = /^(tags|types|source|status):\s*/;
@@ -23,7 +25,7 @@ function notes(root, home) {
       const tags = `${meta.tags ?? ""} ${meta.types ?? ""}`;
       const text = rest.filter((l) => !META.test(l)).join("\n").trim();
       return text.length > 40 ? [{ id: `${from}/${name}#${head.replace(/^#+ /, "")}`, title: head.replace(/^#+ /, ""), tags: `${tags} ${name.slice(0, -3)}`, text, source: meta.source, trial: meta.status === "trial", from: `${from}: ${name}` }] : [];
-    }));
+    }))];
 }
 
 // A style from references/library counts as proven only with all four. Views alone prove nothing.

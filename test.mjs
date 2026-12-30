@@ -362,6 +362,30 @@ console.log("all good");
   console.log("mix: ok");
 }
 
+// a style with its own templates: found, explained and run through the MCP, and only what is inside it can run
+{
+  const { command, guide, kit, page } = await import("./kits.mjs");
+  const { genres, saveMix, direction } = await import("./mix.mjs");
+  const { search } = await import("./library.mjs");
+  const home = mkdtempSync(join(tmpdir(), "kit-")), dir = join(home, "styles", "wall");
+  mkdirSync(join(dir, "kit"), { recursive: true });
+  writeFileSync(join(home, "out.mjs"), "");
+  writeFileSync(join(dir, "kit", "GUIDE.md"), "---\nname: wall\n---\nRun DO plan.");
+  writeFileSync(join(dir, "kit", "make.mjs"), "console.log(process.cwd(), ...process.argv.slice(2))");
+  writeFileSync(join(dir, "style.json"), JSON.stringify({ name: "Paper wall", about: "A speaker in front of papers.", genre: "Documentary", category: "documentary", needs: "a filmed interview.", parts: ["paper wall"], guide: "kit/GUIDE.md", run: "kit/make.mjs" }));
+  const k = kit(home, "wall"), [cmd, args] = command(k, ["plan", "a b; exit"], "python");
+  assert.match(execFileSync(cmd, args, { cwd: home, encoding: "utf8" }), /plan a b; exit/);
+  assert(/real templates/.test(guide(k)) && /Run DO plan/.test(guide(k)) && !/name: wall/.test(guide(k)));
+  for (const bad of ["kit/../../../out.mjs", "kit/GUIDE.md", "kit/none.mjs"]) assert.throws(() => command(k, [bad], "python"));
+  assert.throws(() => page(k, "../../out.mjs"), /outside/);
+  assert.throws(() => kit(home, "../wall"), /no style called/);
+  assert.equal(genres(home).find((g) => g.id === "mine/wall").genre, "Documentary");
+  assert.match(direction(saveMix(home, { base: "mine/wall" }, home), home), /in_style with id "wall"/);
+  assert.equal(search("paper wall", new URL(".", import.meta.url).pathname.replace(/^\/(\w:)/, "$1"), home)[0].title, "Paper wall");
+  rmSync(home, { recursive: true, force: true });
+  console.log("kits: ok");
+}
+
 // quoted words become a cut that ends where the kept speech begins
 {
   const { find } = await import("./mcp.mjs");

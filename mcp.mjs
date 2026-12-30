@@ -16,6 +16,7 @@ import { frames } from "./frames.mjs";
 import { KINDS, valid } from "./graphics.mjs";
 import { USE, find as tracks } from "./sound.mjs";
 import { direction, PARTS, readMix, saveMix, sayMix } from "./mix.mjs";
+import { command, guide as kitGuide, kit, kits, page, picture, sayKit } from "./kits.mjs";
 import { search } from "./library.mjs";
 import { CRAFT, LOOKS, folder as studied, keep, measure, moment, name as nameShots, report, sheet } from "./study.mjs";
 import { fresh, notes, open as openStudio } from "./studio.mjs";
@@ -53,7 +54,7 @@ export function inside(folder, name) {
 const run = (cmd, args, cwd) =>
   new Promise((done, fail) =>
     execFile(cmd, args, { cwd, maxBuffer: 1 << 26, env: { ...process.env, PLAN_TO_VIDEO_HOME: HOME, PYTHONIOENCODING: "utf-8" } }, (e, out, err) =>
-      e ? fail(new Error((err || e.message).slice(-1500))) : done(out.trim())));
+      e ? fail(new Error(`${out}\n${err || e.message}`.trim().slice(-1500))) : done(out.trim())));
 const python = () => [join(ROOT, ".venv", "Scripts", "python.exe"), join(ROOT, ".venv", "bin", "python")].find(existsSync) ?? "python";
 const node = (script, args, cwd) => run(process.execPath, [join(ROOT, script), ...args], cwd);
 const need = (folder) => (assert(folder && existsSync(folder), `no such video folder: ${folder}`), resolve(folder));
@@ -257,6 +258,15 @@ export const TOOLS = {
         if (found.sound) await run(python(), [join(ROOT, "beats.py"), video, found.cuts.at.join(",")], dir).then((out) => write(facts, JSON.stringify(Object.assign(found, { beat: JSON.parse(out.split("\n").at(-1)) }), null, 2)), () => (quiet += "No beat reading: librosa is not installed. "));
         return `${quiet}${report(found)}\nNext: sheet 1.`;
       });
+    }),
+  in_style: tool("Make a video in one of their own styles, with its real templates, motion and sounds. Alone: lists them. With id: its guide, read that first. With run: one step of it. With see: a picture it made.",
+    { ...folder, id: { ...S, description: "the style, like dossier" }, run: { type: "array", items: S, description: "the step and its options, like [\"plan\", \".\"]" }, read: { ...S, description: "another file of the style, like kit/reference/look.md" }, see: { ...S, description: "a picture in the video folder" } }, [], async ({ folder, id, run: step, read: file, see }) => {
+      if (see) return { text: see, image: picture(need(folder), see) };
+      if (!id) return kits(home()).map((k) => `${k.id}: ${k.name}. ${sayKit(k)}`).join("\n") || "They have none yet. Each one is a folder in ~/.plan-to-video/styles.";
+      const k = kit(home(), id);
+      if (!step?.length) return file ? page(k, file) : kitGuide(k);
+      const dir = need(folder);
+      return patient(`${dir}|${id}|${step.join(" ")}`, `${k.name}, ${step[0]}`, async () => (await run(...command(k, step, python()), dir)).slice(-8000) || "done");
     }),
   keep_style: tool("Keep a studied video as a style. mine: private, on their computer, for videos they like. shared: the open library, only for proven videos, and only if they agreed.",
     { video: S, to: { ...S, enum: ["mine", "shared"] }, title: S, creator: S, url: S, category: { ...S, enum: CATEGORIES }, liked_for: { ...S, description: "mine: what they said they like" },

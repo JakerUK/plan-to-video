@@ -3,6 +3,8 @@ Read `script.md` and `style` (its `rules` are binding).
 1. Agree the style as a mix, in one short question: one genre as the base, parts to borrow from others, details they like.
    Set it with `plan` and `mix`, unless `project` says they already chose. It returns the guardrails and what that genre's
    videos share. Work from that pattern, never from one video.
+   If the base is a style with its own templates (`in_style` lists them), build with those: read its guide with `in_style`,
+   follow it in place of the later stages, and show them its plan before the full build.
 2. **Macro first.** Give them the sections in one short list: name, seconds, what each is for. Get that right before the detail.
 3. `plan` with `sections` and `beats`. Every second says what is seen, written, heard and moving, how it leaves, and why.
    Name the real thing: "the Export button, cropped, pressed once", never "some b-roll". Write "none" or "still" where true.
