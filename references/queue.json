@@ -395,7 +395,19 @@
   "creator": "Trevor Carlee",
   "award": "https://winners.webbyawards.com/2025/video-film/general-video-film/animation/332304/deadpool-and-wolverine-trailer--in-lego",
   "place": "Nominee, animation, 2025",
-  "answer": "no"
+  "answer": "no",
+  "look": {
+   "seconds": 226,
+   "category": "animation",
+   "about": "Lego recreation of Deadpool and Wolverine trailer.",
+   "effects": "CGI animation of Lego characters, matching original trailer cuts at 0:21 and 1:19",
+   "sounds": "Lego brick sounds, sword swooshes, impacts at 0:38 and 1:56",
+   "made": 100,
+   "effect_level": 4,
+   "sound_level": 4,
+   "cost": "big",
+   "why_not": "Requires 3D animation skills to recreate a live action movie trailer."
+  }
  },
  {
   "id": "imBlPXbAv6E",
@@ -799,6 +811,102 @@
    "sound_level": 0,
    "cost": "computer",
    "why_not": "mostly screen recordings of web browsing and chat windows with simple highlights"
+  }
+ },
+ {
+  "id": "bt8BwJs2JWI",
+  "title": "Can I remake those SH*TTY mobile games in 1 HOUR?",
+  "creator": "Code Bullet",
+  "place": "Video from the channel's own list",
+  "group": "tech and gaming challenge",
+  "reach": {
+   "views": 6104246,
+   "usual": 2136913,
+   "checked": "2026-12-30"
+  },
+  "look": {
+   "seconds": 1391,
+   "category": "commentary",
+   "about": "A creator attempts to recreate three mobile games in sixty minutes each.",
+   "effects": "Animated character avatar, custom title cards for game segments, screen recording overlays with zoom and crop, 0:08",
+   "sounds": "Whooshes, comedic thuds, keyboard typing sounds, 0:18",
+   "made": 65,
+   "effect_level": 3,
+   "sound_level": 2,
+   "cost": "computer",
+   "why_not": "The game creation footage is mostly unedited screen recording with occasional avatar insertions."
+  }
+ },
+ {
+  "id": "ionHGazw2Z8",
+  "title": "storing a selfie in a diamond",
+  "creator": "Jabrils",
+  "place": "Short from the channel's own list",
+  "group": "tech and gaming challenge",
+  "reach": {
+   "views": 14501,
+   "usual": 4435,
+   "checked": "2026-12-30"
+  },
+  "look": {
+   "seconds": 32,
+   "category": "product-demo",
+   "about": "A creator showcases a lab grown diamond storing his selfie.",
+   "effects": "Animated captions word by word at 00:00. Inserted photo of wedding ring at 00:05. Diagram at 00:11. Inserted ad at 00:18. Hologram selfie at 00:20.",
+   "sounds": "Whoosh and click sounds on cuts and text animations.",
+   "made": 50,
+   "effect_level": 2,
+   "sound_level": 2,
+   "cost": "computer",
+   "why_not": "The video relies primarily on standard webcam footage and talking head delivery."
+  }
+ },
+ {
+  "id": "Uw_inKvBn6c",
+  "title": "AI CEOs have lost their minds",
+  "creator": "Jabrils",
+  "place": "Video from the channel's own list",
+  "group": "tech and gaming challenge",
+  "reach": {
+   "views": 133445,
+   "usual": 12577,
+   "checked": "2026-12-30"
+  },
+  "look": {
+   "seconds": 1256,
+   "category": "other",
+   "about": "Coding an evolution simulator entirely using AI prompts.",
+   "effects": "Animated graphics, moving text, and picture-in-picture windows throughout.",
+   "sounds": "Added whooshes, UI sounds, and explosions landing on screen actions.",
+   "made": 50,
+   "effect_level": 3,
+   "sound_level": 2,
+   "cost": "computer",
+   "why_not": "It mostly relies on a webcam talking head and screen recordings."
+  }
+ },
+ {
+  "id": "FvOxLYzHIoM",
+  "title": "i almost won a film festival",
+  "creator": "DougDoug",
+  "place": "Short from the channel's own list",
+  "group": "tech and gaming challenge",
+  "reach": {
+   "views": 5390600,
+   "usual": 1648022,
+   "checked": "2026-12-30"
+  },
+  "look": {
+   "seconds": 60,
+   "category": "commentary",
+   "about": "Submitting an unwatchable AI gameplay video to the Sundance Film Festival.",
+   "effects": "karaoke-style word-by-word captions throughout, zooms and panning on screenshots (0:07-0:11, 0:15-0:22), screen recording timeline cuts (0:27-0:32)",
+   "sounds": "whooshes on text and image transitions (0:01-0:05), laughter sound effect (0:32)",
+   "made": 80,
+   "effect_level": 2,
+   "sound_level": 2,
+   "cost": "computer",
+   "why_not": "It relies heavily on standard webcam footage and talking head shots with basic captions."
   }
  }
 ]

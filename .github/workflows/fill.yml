@@ -6,7 +6,7 @@ on:
     inputs:
       job:
         type: choice
-        options: [night, agree, find, try]
+        options: [night, agree, find, group, try]
       id:
         description: for try, a video already in the library
       cheap:
