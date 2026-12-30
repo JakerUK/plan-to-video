@@ -46,6 +46,7 @@ details summary{color:var(--mut);cursor:default}details[open]{display:flex;flex-
 .room{flex:1;display:grid;place-items:center;padding:14px;container-type:size}
 .stage{position:relative;touch-action:none;cursor:crosshair;width:min(100cqw,calc(100cqh * var(--r,1.7778)));aspect-ratio:var(--r,1.7778);box-shadow:0 0 0 1px #0006}
 video{width:100%;height:100%;display:block;pointer-events:none}
+#film{position:absolute;inset:0;overflow:hidden;background:#050507;container-type:size;pointer-events:none}.ly,#film video,#film img{position:absolute;inset:0;width:100%;height:100%}.screen{position:absolute;inset:0;overflow:hidden}.screen i{position:absolute;backdrop-filter:blur(20px)}.standin{display:grid;place-items:center;text-align:center;padding:8%;background:#101012;color:#fff;font:700 6cqh sans-serif}.title,.caption{position:absolute;white-space:pre;font-weight:700;line-height:1.1;-webkit-text-stroke:.14em #000;paint-order:stroke fill}.caption{left:50%;transform:translateX(-50%);bottom:4%}.caption.middle{bottom:auto;top:50%;transform:translate(-50%,-50%)}.caption.top{bottom:auto;top:4%}
 .gizmo{z-index:3;position:absolute;border:1px solid var(--blue);box-shadow:0 0 0 1px #0008;cursor:move;touch-action:none}.gizmo i{position:absolute;background:#fff;border:1px solid var(--blue)}.gizmo .nw,.gizmo .ne,.gizmo .sw,.gizmo .se{width:10px;height:10px}.gizmo .nw{left:0;top:0;cursor:nwse-resize}.gizmo .se{right:0;bottom:0;cursor:nwse-resize}.gizmo .ne{right:0;top:0;cursor:nesw-resize}.gizmo .sw{left:0;bottom:0;cursor:nesw-resize}.gizmo .l,.gizmo .r{width:5px;height:28px;top:calc(50% - 14px);cursor:ew-resize}.gizmo .t,.gizmo .b{height:5px;width:28px;left:calc(50% - 14px);cursor:ns-resize}.gizmo .l{left:0}.gizmo .r{right:0}.gizmo .t{top:0}.gizmo .b{bottom:0}.warn{color:#ffd60a}.mix{padding:8px;display:flex;flex-direction:column;gap:6px}.mix.chips{flex-direction:row}.mix button{border:1px solid var(--on);height:auto;min-height:22px;padding:2px 8px;border-radius:5px;text-transform:capitalize}.mix button small{margin-left:4px;color:var(--mut)}.mix button[aria-pressed=true]{border-color:var(--blue)}.likes button{text-transform:none}#shelf h2{padding:8px 8px 0;margin:0}.collage{display:flex;overflow:hidden;aspect-ratio:16/9}.collage img{flex:1;min-width:0;height:100%;object-fit:cover}.tile.on .collage{outline:2px solid var(--blue)}.ghost{position:absolute;inset:0;width:100%;height:100%;display:none;pointer-events:none}.gizmo.peek .ghost{display:block;opacity:var(--o)}.stage.peeking video{filter:brightness(.35)}.gizmo.peek[data-words]:not([data-words=""])::after{content:attr(data-words);position:absolute;left:0;right:0;top:var(--at,48%);text-align:center;transform:translateY(-50%);font:700 2.2em var(--f,sans-serif);color:#fff;text-shadow:0 2px 6px #000;opacity:var(--o);pointer-events:none}.gizmo.flat .l,.gizmo.flat .r,.gizmo.flat .t,.gizmo.flat .b{display:none}
 .ring{position:absolute;border:1px solid var(--blue);outline:1px solid #0008;pointer-events:none}
 .transport{display:flex;align-items:center;justify-content:center;gap:4px;height:34px;flex:none;background:var(--pan);border-top:1px solid var(--line)}output{font-variant-numeric:tabular-nums;color:var(--mut);min-width:100px;padding-left:8px}
@@ -79,7 +80,7 @@ video{width:100%;height:100%;display:block;pointer-events:none}
 <div class="list" id="shelf"></div></section>
 
 <section id="view"><p id="none">No video yet</p><div id="board" class="board" hidden></div>
-<div class="room" hidden><div class="stage" id="stage"><video id="film" playsinline preload="auto"></video></div></div>
+<div class="room" hidden><div class="stage" id="stage"><div id="film"></div></div></div>
 <div class="transport" hidden><button id="back" title="One frame back" aria-label="One frame back"></button><button id="play" title="Play or pause (Space)" aria-label="Play or pause"></button><button id="fwd" title="One frame forward" aria-label="One frame forward"></button><output id="clock"></output></div></section>
 
 <aside id="side"><div class="tabs" id="panes"><button data-pane="adjust" aria-pressed="true">Adjust</button><button data-pane="ai" aria-pressed="false">Ask AI</button></div>
@@ -92,7 +93,8 @@ video{width:100%;height:100%;display:block;pointer-events:none}
 <div id="toast" role="status" hidden></div>
 
 <script type="module">
-const $ = (i) => document.getElementById(i), film = $("film");
+const { live } = await import("./live.js");
+const $ = (i) => document.getElementById(i), film = live($("film"), (words) => toast(words));
 const NAMES = { text: "Text", graphics: "Graphics", shots: "Screen", camera: "Webcam", captions: "Subtitles", sfx: "Sounds", music: "Music" }, HUES = { text: 280, graphics: 320, captions: 40, shots: 160, camera: 210, sfx: 100, music: 260 };
 const el = (tag, set = {}, ...kids) => { const e = Object.assign(document.createElement(tag), set); e.append(...kids); return e; };
 const button = (textContent, onclick, set = {}) => el("button", { textContent, onclick, ...set });
@@ -114,11 +116,13 @@ function toast(words, stay) { clearTimeout(hush); $("toast").textContent = words
 const post = async (path, body) => { const r = await fetch(path, { method: "POST", body: JSON.stringify(body) }), out = await r.json(); if (!r.ok) throw new Error(out.error); return out; };
 // a change made by hand: no AI, so no tokens
 async function change(a) {
-  if (busy) return toast("Still updating the last change: try again in a moment", true);
-  busy = true; tools(); toast("Updating your video…", true);
-  try { await post("tweak", { rev: S.rev, ...a }); if (!["move", "set", "line", "subtitles", "hide", "look", "style", "adjust", "undo", "redo", "word"].includes(a.op)) sel = null; range = null; highlight(); await load(); if (a.op === "style") await shelf(true); toast("Done"); }
+  while (busy) await busy;
+  let free;
+  busy = new Promise((done) => (free = done));
+  if (a.op === "full") toast("Exporting your video…", true);
+  try { await post("tweak", { rev: S.rev, ...a }); if (!["move", "set", "line", "subtitles", "hide", "look", "style", "adjust", "undo", "redo", "word"].includes(a.op)) sel = null; range = null; highlight(); await load(); if (a.op === "style") await shelf(true); if (a.op === "full") toast("Exported"); }
   catch (e) { toast(e.message); }
-  busy = false; tools(); inspect();
+  busy = null; free(); tools(); inspect();
 }
 const BAR = [
   ["undo", "Undo (Ctrl+Z)", '<path d="M9 7 4 12l5 5M4 12h11a5 5 0 0 1 0 10" transform="translate(0 -3)"/>'],
@@ -145,7 +149,7 @@ function pane(name) {
 }
 $("panes").onclick = (e) => e.target.dataset.pane && pane(e.target.dataset.pane);
 function tools() {
-  const no = busy || !S.rev;
+  const no = !S.rev;
   for (const id of ["undo", "redo", "addText", "shape", "grade", "full"]) $(id).disabled = no;
   const free = !no && sel && !lock.has(sel[0]);
   $("cut").disabled = no || !range;
@@ -191,9 +195,9 @@ function rows() {
 // real frames along the picture clips, cut from one strip made once for each render
 let film_ = { version: 0, n: 0, url: "" };
 async function thumbs() {
-  if (film_.version === S.version) return;
-  film_ = { version: S.version, n: 0, url: "" };
-  const r = await fetch(`frames?v=${S.version}`);
+  if (film_.version === S.drawn) return;
+  film_ = { version: S.drawn, n: 0, url: "" };
+  const r = await fetch(`frames?v=${S.drawn}`);
   if (!r.ok) return;
   Object.assign(film_, { n: +r.headers.get("x-frames"), url: URL.createObjectURL(await r.blob()) });
   paint();
@@ -251,34 +255,14 @@ const gizmo = el("div", { className: "gizmo", hidden: true, title: "Drag to move
 $("stage").append(gizmo);
 const size = () => (S.shape === "tall" ? [1080, 1920] : [1920, 1080]);
 let held = null;
-const movable = () => !!S.video && !!sel && film.paused && !$("adjust").hidden && !busy && !lock.has(sel[0]) && ["text", "graphics", "shots", "camera"].includes(sel[0]) && now() >= clip().start && now() < clip().end;
-// a change shows at once, drawn in the outline, while the real picture renders: the words, or the piece of picture itself
-const ghost = el("canvas", { className: "ghost" });
-gizmo.prepend(ghost);
-function unpeek() { gizmo.classList.remove("peek"); $("stage").classList.remove("peeking"); }
-function peek(p) {
-  const [layer, item] = sel, words = layer === "text" ? S.text[item].text : layer === "graphics" ? clip().label : "";
-  gizmo.classList.add("peek");
-  $("stage").classList.toggle("peeking", !words);
-  gizmo.dataset.words = words;
-  gizmo.style.setProperty("--at", { top: "18%", middle: "48%", bottom: "80%" }[S.text?.[item]?.place ?? "top"]);
-  gizmo.style.setProperty("--o", (p.opacity ?? 100) / 100);
-  // the picture is taken from where the clip is now; the outline is already where it will be
-  const was = placed(layer, item), k = (was.scale ?? 100) / 100, [W, H] = size(), w = film.videoWidth, h = film.videoHeight;
-  const { cropL = 0, cropT = 0, cropR = 0, cropB = 0 } = p;
-  ghost.width = words ? 0 : Math.round((w * (100 - cropL - cropR)) / 200);
-  ghost.height = words ? 0 : Math.round((h * (100 - cropT - cropB)) / 200);
-  if (!words && w) ghost.getContext("2d").drawImage(film, w * (0.5 + (was.x ?? 0) / W - k / 2 + (k * cropL) / 100), h * (0.5 + (was.y ?? 0) / H - k / 2 + (k * cropT) / 100), (w * k * (100 - cropL - cropR)) / 100, (h * k * (100 - cropT - cropB)) / 100, 0, 0, ghost.width, ghost.height);
-}
+const movable = () => !!S.video && !!sel && film.paused && !$("adjust").hidden && !lock.has(sel[0]) && ["text", "graphics", "shots", "camera"].includes(sel[0]) && now() >= clip().start && now() < clip().end;
 function frame(to) {
-  if (busy && gizmo.classList.contains("peek")) return;
-  unpeek();
   gizmo.hidden = !movable();
   if (gizmo.hidden) return;
   const [W, H] = size(), p = to ?? placed(...sel), k = (p.scale ?? 100) / 100, { cropL = 0, cropT = 0, cropR = 0, cropB = 0 } = p;
   Object.assign(gizmo.style, { left: `${50 + ((p.x ?? 0) / W) * 100 - k * 50 + k * cropL}%`, top: `${50 + ((p.y ?? 0) / H) * 100 - k * 50 + k * cropT}%`, width: `${k * (100 - cropL - cropR)}%`, height: `${k * (100 - cropT - cropB)}%`, transform: `rotate(${p.rotate ?? 0}deg)` });
   gizmo.classList.toggle("flat", sel[0] === "text");
-  if (to) peek(p);
+  if (to) film.nudge(...sel, p);
 }
 gizmo.onpointerdown = (e) => {
   e.stopPropagation();
@@ -333,7 +317,7 @@ const bigger = (value, set) => {
 // a list is never redrawn under someone who is typing in it: the words and the cursor would be lost
 const typingIn = (box) => box.contains(document.activeElement) && document.activeElement.matches("textarea,input:not([type])");
 function sliders(layer, item) {
-  const now = placed(layer, item), no = busy || lock.has(layer);
+  const now = placed(layer, item), no = lock.has(layer);
   return [...SLIDERS.filter(([key]) => layer !== "graphics" || key !== "scale").map(([key, label, min, max, step, usual, unit]) => {
     const value = now[key] ?? usual, shown = el("small", { textContent: value + unit });
     const input = el("input", { type: "range", id: `adj-${key}`, min, max, step, value, disabled: no, ariaLabel: label, oninput: () => { shown.textContent = input.value + unit; frame({ ...now, [key]: +input.value }); }, onchange: async () => { const v = +input.value; await adjust(layer, item, { set: { [key]: v } }); if (key.startsWith("fade")) fading(layer, item, key === "fadeIn", v); } });
@@ -346,7 +330,7 @@ function fading(layer, item, start, seconds) {
   if (!c) return;
   const from = start ? c.start : Math.max(c.start, c.end - seconds - 0.5);
   const play = () => { film.currentTime = from; film.play(); setTimeout(() => film.pause(), (Math.max(seconds, 0.5) + 0.5) * 1000); };
-  film.readyState > 1 ? play() : film.addEventListener("loadeddata", play, { once: true });
+  play();
 }
 // the few things worth changing by hand for the selected clip
 function inspect() {
@@ -864,6 +848,7 @@ async function load() {
     const before = new Set(Object.keys(was.layers).flatMap((k) => was.layers[k].map((_, i) => mark(was, k, i))));
     changed = new Set(Object.keys(S.layers).flatMap((k) => S.layers[k].map((_, i) => [k, i])).filter(([k, i]) => !before.has(mark(S, k, i))).map(([k, i]) => `${k} ${i}`));
   } else if (busy) changed = new Set();
+  if (S.drawn !== was.drawn && was.drawn) seen = "";
   if (S.version !== was.version) for (const which in loud) delete loud[which];
   $("title").textContent = document.title = S.title;
   $("head").hidden = !S.video;
@@ -878,15 +863,14 @@ async function load() {
   }
   log(); about(); tools();
   if (!S.video) return;
-  if (S.version === was.version) return drag ? undefined : (ruler(), inspect());
-  // a new version: same place, new picture
-  const at = film.currentTime;
-  clear(); range = null; highlight();
-  film.addEventListener("loadeddata", () => { unpeek(); frame(); }, { once: true });
-  film.src = `video?v=${S.version}`;
-  film.currentTime = Math.min(at, S.seconds - 0.04);
+  if (S.drawn !== was.drawn) thumbs(); // the timeline pictures come from the render that follows behind
+  if (S.version === was.version && S.drawn === was.drawn) return drag ? undefined : (ruler(), inspect());
+  // a new edit: the same place, played from its parts
+  const next_ = await (await fetch("scene")).json();
+  if (next_.error) return toast(next_.error);
+  if (S.version !== was.version) (clear(), (range = null), highlight());
+  film.show(next_);
   rows();
-  thumbs();
 }
 new ResizeObserver(() => S.seconds && (ruler(), tick(), highlight())).observe($("tl"));
 let lost = false;

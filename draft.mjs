@@ -167,7 +167,6 @@ export function part([a, b], words, { shots = [], text = [], graphics = [], fram
 
 // everything on screen and in the ear as named clips, in finished-video time, for the studio window
 export function layers(edit, words, kept) {
-  words = respell(words, edit.respell);
   const to = retime(kept), clip = (label, from, until) => ({ label: String(label), start: +to(from).toFixed(3), end: +to(until).toFixed(3) });
   const said = ([a, b]) => words.filter((w) => w.start < b && w.end > a).slice(0, 6).map((w) => w.word).join(" ");
   const music = edit.music?.file ?? edit.music;
@@ -254,45 +253,24 @@ async function alone(lock) {
 // ffmpeg keeps a frame whose time is before the limit: a time rounded up drops or adds one, and the sound slips against it
 const down = (t) => (Math.floor(t * 1e6 + 1e-3) / 1e6).toFixed(6);
 
-async function main(args) {
-  const full = args.includes("--full");
-  const file = args.find((x) => !x.startsWith("--"));
-  assert(file, "usage: node draft.mjs transcript.cuts.json [--full]");
-  const dir = dirname(resolve(file));
-  await alone(join(dir, ".rendering"));
-  const edit = JSON.parse(readFileSync(file, "utf8"));
+// what the render and the live view both start from, so they cannot disagree
+const measured = new Map();
+// asked of each file once: the live view lays the timeline out after every change
+const once = (f, what, find) => {
+  const key = `${what}|${f}|${statSync(f).mtimeMs}`;
+  if (!measured.has(key)) measured.set(key, find(f));
+  return measured.get(key);
+};
+const measure = (f) => once(f, "size", () => execFileSync("ffprobe", ["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0", f], { encoding: "utf8" }).trim().split(",").map(Number));
+function prepare(edit, at) {
   // a track hidden in the studio window stays on the timeline but is left out of the picture and sound
   const off = new Set(edit.hidden ?? []);
   const on = { ...edit, ...Object.fromEntries(["shots", "text", "graphics", "sfx"].filter((k) => off.has(k)).map((k) => [k, []])), ...(off.has("music") ? { music: "none" } : {}) };
-  const at = (p) => resolve(p).replaceAll("\\", "/"); // paths in the cut list are relative to where you run, as cut.mjs writes them
-  const words = respell(JSON.parse(readFileSync(edit.transcript, "utf8")).words, edit.respell);
-  const { duration, fps } = probe(edit.source);
+  const words = respell(JSON.parse(readFileSync(at(edit.transcript), "utf8")).words, edit.respell);
+  const { duration, fps } = once(at(edit.source), "source", probe), [W, H] = measure(at(edit.source));
   assert(fps, "the source has no picture");
-  const measure = (f) => execFileSync("ffprobe", ["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0", f], { encoding: "utf8" }).trim().split(",").map(Number);
-  const [W, H] = measure(edit.source);
-  const shape = edit.shape ?? (H > W ? "tall" : "wide"), tall = shape === "tall";
+  const shape = edit.shape ?? (H > W ? "tall" : "wide");
   assert(FRAME[shape], "shape is wide or tall");
-  const height = tall ? (full ? 1920 : 854) : full ? H - (H % 2) : 480;
-  const width = tall ? (full ? 1080 : 480) : Math.round((W * height) / H / 2) * 2;
-  const cache = join(dir, full ? "parts-full" : "parts");
-  mkdirSync(cache, { recursive: true });
-  const style = look();
-  const home = process.env.PLAN_TO_VIDEO_HOME || join(homedir(), ".plan-to-video");
-  const picture = edit.grade ?? style.grade;
-  // a hidden webcam track leaves a dark background behind everything else
-  const colour = [grade(picture), (edit.hidden ?? []).includes("camera") ? "drawbox=c=0x050507:t=fill" : ""].filter(Boolean).join(",");
-  if (picture?.lut) cpSync(join(home, "luts", basename(picture.lut)), join(cache, basename(picture.lut).replace(/[^\w.-]/g, "")));
-  const gpu = nvenc();
-  const codec = gpu
-    ? ["-c:v", "h264_nvenc", "-preset", full ? "p5" : "p1", "-cq", full ? "20" : "32", "-b:v", "0"]
-    : ["-c:v", "libx264", "-preset", full ? "medium" : "ultrafast", "-crf", full ? "18" : "28"];
-  // a draft is scrubbed: a keyframe twice a second lets the picture follow the mouse
-  if (!full) codec.push("-g", String(Math.round(fps / 2)));
-  const jobs = [];
-  // a font that is not installed can sit in <home>/fonts (copied here: ffmpeg filters cannot take a Windows drive path easily)
-  const own = join(process.env.PLAN_TO_VIDEO_HOME || join(homedir(), ".plan-to-video"), "fonts");
-  const fonts = existsSync(own);
-  if (fonts) cpSync(own, join(cache, "fonts"), { recursive: true });
   const kept = keeps(edit.cuts, duration, fps, edit.speed);
   const to = retime(kept);
   // graphics and the windows round screen recordings are drawn first, in finished-video time
@@ -314,6 +292,69 @@ async function main(args) {
     ...shots.filter((s) => s.box).map((s) => ({ kind: "window", title: s.title ?? "", box: s.box, length: long(s) })),
   ];
   drawn.forEach((g) => assert(g.length > 0.3, `"${g.title ?? g.text ?? g.kind}" sits in a part that is cut out: move it`));
+  return { off, on, words, duration, fps, W, H, shape, kept, to, shots, drawn };
+}
+
+// the named clips on the studio window's timeline, worked out from the edit itself
+export function timeline(dir) {
+  const at = (p) => resolve(dir, p), edit = JSON.parse(readFileSync(join(dir, "transcript.cuts.json"), "utf8"));
+  const { words, duration, fps, shape, kept, to } = prepare(edit, at);
+  return { ...layers({ ...edit, shape, music: edit.music ?? look().music }, words, kept), fps, seconds: to(duration) };
+}
+
+// everything the studio window needs to play the edit live, in finished-video time. Nothing is rendered here
+export async function scene(dir) {
+  const at = (p) => resolve(dir, p), edit = JSON.parse(readFileSync(join(dir, "transcript.cuts.json"), "utf8"));
+  const { off, on, words, duration, fps, shape, kept, to, shots, drawn } = prepare(edit, at);
+  const home = process.env.PLAN_TO_VIDEO_HOME || join(homedir(), ".plan-to-video"), style = look();
+  const art = drawn.length ? await graphics(drawn, { style: style.all, home, shape, cache: join(dir, "graphics"), dry: true }) : { files: [] };
+  const span = (x) => ({ start: to(x.start), end: to(x.end), adjust: tidy(x.adjust) });
+  let w = (on.graphics ?? []).length;
+  const spans = kept.map(([a, b, rate = 1], i) => ({ a, b, rate, at: to(a), join: off.has("camera") ? undefined : joins(kept, i, edit.transitions).join }));
+  const most = shape === "tall" ? 24 : 42, m = tune(on.music ?? style.music, dir, home), picture = edit.grade ?? style.grade;
+  return {
+    shape, fps, seconds: to(duration), frame: FRAME[shape], face: Math.min(1, Math.max(0, Number(edit.face ?? 0.5))), source: at(edit.source), camera: !off.has("camera"),
+    grade: typeof picture === "string" ? GRADES[picture] : picture ?? {}, spans,
+    frames: off.has("camera") ? [] : (on.frames ?? []).map(span).filter((f) => f.adjust),
+    shots: shots.map((s) => ({ file: at(s.file), ...span(s), in: s.in ?? 0, box: s.box, crop: s.crop, hide: s.hide, back: s.box ? art.files[w++] : undefined })),
+    graphics: (on.graphics ?? []).map((g, i) => ({ file: art.files[i], words: g.title ?? g.text ?? g.sub ?? g.items?.map((x) => x.text).join(" · ") ?? String(g.value ?? g.kind), ...span(g) })),
+    text: (on.text ?? []).map((t) => ({ ...dress(t), text: t.text, place: t.place, accent: t.accent, ...span(t) })),
+    captions: off.has("captions") ? [] : kept.flatMap((k) => part(k, words, { most }, to).captions.map((c) => ({ text: c.text, start: to(k[0]) + c.start, end: to(k[0]) + c.end }))),
+    look: { font: style.font, colour: style.all?.colors?.ink, accent: style.all?.colors?.anchor, subs: edit.subtitles ? dress(edit.subtitles) : {} },
+    sfx: cues(on.sfx ?? [], kept, to), music: m && { file: m.file, gain: m.lufs - loudness(m.file) },
+  };
+}
+
+async function main(args) {
+  const full = args.includes("--full");
+  const file = args.find((x) => !x.startsWith("--"));
+  assert(file, "usage: node draft.mjs transcript.cuts.json [--full]");
+  const dir = dirname(resolve(file));
+  await alone(join(dir, ".rendering"));
+  const edit = JSON.parse(readFileSync(file, "utf8"));
+  const at = (p) => resolve(p).replaceAll("\\", "/"); // paths in the cut list are relative to where you run, as cut.mjs writes them
+  const { off, on, words, duration, fps, W, H, shape, kept, to, shots, drawn } = prepare(edit, at), tall = shape === "tall";
+  const height = tall ? (full ? 1920 : 854) : full ? H - (H % 2) : 480;
+  const width = tall ? (full ? 1080 : 480) : Math.round((W * height) / H / 2) * 2;
+  const cache = join(dir, full ? "parts-full" : "parts");
+  mkdirSync(cache, { recursive: true });
+  const style = look();
+  const home = process.env.PLAN_TO_VIDEO_HOME || join(homedir(), ".plan-to-video");
+  const picture = edit.grade ?? style.grade;
+  // a hidden webcam track leaves a dark background behind everything else
+  const colour = [grade(picture), (edit.hidden ?? []).includes("camera") ? "drawbox=c=0x050507:t=fill" : ""].filter(Boolean).join(",");
+  if (picture?.lut) cpSync(join(home, "luts", basename(picture.lut)), join(cache, basename(picture.lut).replace(/[^\w.-]/g, "")));
+  const gpu = nvenc();
+  const codec = gpu
+    ? ["-c:v", "h264_nvenc", "-preset", full ? "p5" : "p1", "-cq", full ? "20" : "32", "-b:v", "0"]
+    : ["-c:v", "libx264", "-preset", full ? "medium" : "ultrafast", "-crf", full ? "18" : "28"];
+  // a draft is scrubbed: a keyframe twice a second lets the picture follow the mouse
+  if (!full) codec.push("-g", String(Math.round(fps / 2)));
+  const jobs = [];
+  // a font that is not installed can sit in <home>/fonts (copied here: ffmpeg filters cannot take a Windows drive path easily)
+  const own = join(process.env.PLAN_TO_VIDEO_HOME || join(homedir(), ".plan-to-video"), "fonts");
+  const fonts = existsSync(own);
+  if (fonts) cpSync(own, join(cache, "fonts"), { recursive: true });
   const art = drawn.length ? await graphics(drawn, { style: style.all, home, shape, cache: join(dir, "graphics") }) : { files: [], made: 0 };
   const cards = (on.graphics ?? []).map((g, i) => ({ ...g, file: art.files[i] }));
   let w = cards.length;
@@ -439,9 +480,7 @@ async function main(args) {
   }
   const audio = [...inputs, "-filter_complex", mix.join(";"), "-map", "0:v", "-map", m ? "[a]" : "[voice]"];
   await ffmpeg(["-v", "error", "-y", "-f", "concat", "-i", join(cache, "list.txt"), ...audio, "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", join(cache, "whole.mp4")]);
-  // swapped in whole, so a studio window playing the last one never sees half a file
-  const board = join(dir, "layers.json"), old = existsSync(board) ? JSON.parse(readFileSync(board, "utf8")) : {};
-  writeFileSync(board, JSON.stringify({ ...old, [basename(output)]: layers({ ...edit, shape, music: edit.music ?? style.music }, words, kept) }));
+  // swapped in whole, so nothing playing the last one ever sees half a file
   renameSync(join(cache, "whole.mp4"), output);
   if (m?.credit) console.log(`Music credit for the description: ${m.credit}`);
   if (art.made) console.log(`${art.made} graphics drawn`);

@@ -35,9 +35,10 @@ const ff = (...a) => execFileSync("ffmpeg", ["-v", "error", ...a], { maxBuffer: 
 const video = async () => join(dir, (await state()).video);
 const picture = async (t) => ff("-ss", String(t), "-i", await video(), "-frames:v", "1", "-f", "md5", "-");
 const audio = async () => ff("-i", await video(), "-map", "0:a", "-f", "md5", "-");
+// the window shows a change at once; the render behind it is what the export will be, so wait for that to compare
 const idle = async () => {
   await sleep(250);
-  await page.waitForFunction(() => !document.getElementById("full").disabled && !/^(Updating|Still)/.test(document.getElementById("toast").hidden ? "" : document.getElementById("toast").textContent), { timeout: 240000, polling: 200 });
+  await page.waitForFunction(async () => !/^Exporting/.test(document.getElementById("toast").hidden ? "" : document.getElementById("toast").textContent) && !(await (await fetch("state")).json()).behind, { timeout: 240000, polling: 500 });
   await sleep(1700); // the window asks for the new state every 1.5s
 };
 const $ = async (sel, words) => {
@@ -83,7 +84,7 @@ async function edit(name, act, { at, sound } = {}) {
     await act();
     await idle();
     const said = await page.evaluate(() => (document.getElementById("toast").hidden ? "" : document.getElementById("toast").textContent));
-    assert(!said || said === "Done", said);
+    assert(!said || said === "Exported", said);
     assert(cuts() !== was, "the edit did not change");
     if (at !== undefined) assert((await picture(at)) !== pic, `the picture at ${at.toFixed(1)}s looks the same`);
     if (sound) assert((await audio()) !== snd, "it sounds the same");
@@ -352,6 +353,51 @@ await click("#mode button[data-mode=Edit]");
 // --- export
 await check("export: full-size file with the changes", async () => { await click("#full"); await idle(); assert((await state()).video === "final.mp4"); });
 await check("after reload: the edit is still there", async () => { const was = JSON.stringify((await state()).layers); await page.reload(); await page.waitForSelector("#rows button"); assert(JSON.stringify((await state()).layers) === was); });
+
+// --- the live view: the same picture and timing as the export, and nothing to wait for
+// colours as a browser reads the export (bt709), compared small
+const small = (matrix, ...input) => execFileSync("ffmpeg", ["-v", "error", ...input, "-frames:v", "1", "-vf", `scale=96:54${matrix},format=rgb24`, "-f", "rawvideo", "-"], { maxBuffer: 1 << 24 });
+async function same(name, t) {
+  await check(`live matches export: ${name} at ${t.toFixed(2)}s`, async () => {
+    const frame = Math.round(t * 30);
+    await page.$eval("#film", (f, at) => (f.pause(), (f.currentTime = at)), (frame + 0.5) / 30);
+    await sleep(1500);
+    const shot = join(temp, "live.png");
+    await (await $("#film")).screenshot({ path: shot });
+    const a = small("", "-i", shot), b = small(":in_color_matrix=bt709", "-ss", Math.max(0, frame / 30 - 0.001).toFixed(4), "-i", join(dir, "final.mp4"));
+    const off = a.reduce((n, v, i) => n + Math.abs(v - b[i]), 0) / a.length;
+    console.log(`        differs by ${off.toFixed(1)} of 255`);
+    assert(off < 14, `they differ by ${off.toFixed(0)} of 255`);
+  });
+}
+await click("#mode button[data-mode=Edit]");
+await page.$eval("#gizmo, .gizmo", (g) => (g.style.visibility = "hidden")).catch(() => {});
+await check("live: an edit shows within two seconds, with no message, while playing on", async () => {
+  await clip("shots");
+  await page.$eval("#film", (f) => ((f.currentTime = 0.2), f.play()));
+  const was = await page.$eval("#film", (f) => JSON.stringify(f.scene().shots)), from = Date.now();
+  await slide("#adj-scale", 0.4);
+  await page.waitForFunction((before) => JSON.stringify(document.getElementById("film").scene().shots) !== before, { timeout: 2000, polling: 50 }, was);
+  await sleep(400);
+  console.log(`        shown in ${Date.now() - from - 400} ms`);
+  assert(await page.$eval("#film", (f) => !f.paused), "playback stopped");
+  assert(await page.$eval("#toast", (e) => e.hidden), "a message appeared");
+  await page.$eval("#film", (f) => f.pause());
+});
+await idle();
+await clip("captions");
+await click("#grade button[data-grade=warm]").catch(async () => { await click("#tl #ruler .lane"); await click("#grade button[data-grade=warm]"); });
+await idle();
+await click("#full");
+await idle();
+await page.$eval("body", () => document.head.append(Object.assign(document.createElement("style"), { textContent: ".gizmo,.ring{display:none}" })));
+for (const c of (await state()).layers.captions) await same("subtitle", (c.start + c.end) / 2);
+for (const k of ["shots", "graphics", "text", "camera"]) for (const c of (await state()).layers[k].slice(0, 2)) await same(k, (c.start + c.end) / 2);
+await check("live: the same length and sound cues as the export", async () => {
+  const view = await page.$eval("#film", (f) => f.scene()), out = +execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", join(dir, "final.mp4")]).toString();
+  assert(Math.abs(view.seconds - out) < 0.1, `${view.seconds}s live, ${out}s exported`);
+  assert.deepEqual(view.sfx.map((x) => x.at), (await state()).layers.sfx.map((x) => +x.start.toFixed(3)));
+});
 
 writeFileSync(join(temp, "result.txt"), failed.join("\n"));
 console.log(`\n${passed} controls work, ${failed.length} do not${errors.length ? `\npage errors: ${[...new Set(errors)].join("; ")}` : ""}`);

@@ -9,9 +9,9 @@ import { createServer } from "node:http";
 import { homedir } from "node:os";
 import { basename, dirname, extname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { keeps, probe } from "./cut.mjs";
-import { grade, layers, sound } from "./draft.mjs";
-import { desk, library, tweak } from "./tweak.mjs";
+import { probe } from "./cut.mjs";
+import { grade, scene, sound, timeline } from "./draft.mjs";
+import { desk, library, render, tweak } from "./tweak.mjs";
 import { planChange, planRev, planState, upload } from "./planning.mjs";
 
 const json = (f) => JSON.parse(readFileSync(f, "utf8"));
@@ -24,29 +24,21 @@ export const latest = (dir) => ["final.mp4", "draft.mp4"].map((f) => join(dir, f
 const all = (dir) => (existsSync(join(dir, "notes.json")) ? json(join(dir, "notes.json")) : []);
 export const fresh = (dir) => all(dir).filter((n) => n.state === "new");
 
-// what the render on screen was made from. Older renders have no layers.json, so it is worked out from the cut list
+// the timeline comes from the edit itself, so it is right before anything has been rendered
 const known = new Map();
-function edit(dir, file) {
-  const key = `${file}|${statSync(file).mtimeMs}`;
-  if (!known.has(key)) {
-    const saved = join(dir, "layers.json"), one = existsSync(saved) && json(saved)[basename(file)];
-    const { fps, duration } = probe(file);
-    let made = one;
-    if (!made) {
-      const c = json(join(dir, "transcript.cuts.json")), source = probe(resolve(dir, c.source));
-      made = layers(c, json(resolve(dir, c.transcript)).words, keeps(c.cuts, source.duration, source.fps, c.speed));
-    }
-    known.clear();
-    known.set(key, { ...made, fps, seconds: duration });
-  }
-  return known.get(key);
+const mtime = (f) => (f && existsSync(f) ? statSync(f).mtimeMs : 0);
+function edit(dir) {
+  const stamp = mtime(join(dir, "transcript.cuts.json"));
+  if (known.get(dir)?.stamp !== stamp) known.set(dir, { stamp, ...timeline(dir) });
+  return known.get(dir);
 }
 export function state(dir) {
-  const file = latest(dir), notes = all(dir), title = existsSync(join(dir, "plan.json")) ? json(join(dir, "plan.json")).title : undefined;
+  const file = existsSync(join(dir, "transcript.cuts.json")) && latest(dir), notes = all(dir), title = existsSync(join(dir, "plan.json")) ? json(join(dir, "plan.json")).title : undefined;
   const base = { title: title ?? basename(dir), notes, planRev: planRev(dir) };
   if (!file) return base;
-  const { layers: rows, fps, seconds } = edit(dir, file);
-  return { ...base, video: basename(file), version: statSync(file).mtimeMs, fps, seconds, layers: rows, ...desk(dir) };
+  const { layers: rows, fps, seconds, stamp } = edit(dir);
+  // `drawn` is the render behind the live view; `behind` until it has caught up with the edit
+  return { ...base, video: basename(file), version: stamp, drawn: mtime(file), behind: mtime(file) < stamp, fps, seconds, layers: rows, ...desk(dir) };
 }
 
 const text = (v, most) => String(v ?? "").trim().slice(0, most);
@@ -57,7 +49,7 @@ export function original(kept, at) {
   return kept.at(-1)[1];
 }
 export function add(dir, n) {
-  const file = latest(dir), e = file && edit(dir, file), says = text(n.text, 1000);
+  const e = latest(dir) && existsSync(join(dir, "transcript.cuts.json")) && edit(dir), says = text(n.text, 1000);
   assert(says, "the note is empty");
   // before the first render there is no timeline yet: the note is about the video as a whole
   const clamp = (v) => (e ? Math.min(Math.max(Number(v) || 0, 0), e.seconds) : 0), at = clamp(n.at), until = clamp(n.until);
@@ -91,6 +83,8 @@ export async function notes(dir, { wait, done = [], patience = 45000 } = {}) {
   const until = Date.now() + patience;
   while (wait && !fresh(dir).length && Date.now() < until) await new Promise((r) => setTimeout(r, 400));
   const found = fresh(dir);
+  // the pictures come from a render: make sure it has the latest change
+  if (found.length && latest(dir) && mtime(latest(dir)) < mtime(join(dir, "transcript.cuts.json"))) await render(dir);
   if (!found.length) {
     const open = all(dir).filter((n) => n.state === "read");
     return `${open.length ? `Still open:\n${open.map(line).join("\n")}` : "No new notes."}${wait ? "\nThey may still be watching: call notes with wait again. After ten quiet waits, stop, and ask them to say \"check my notes\"." : ""}`;
@@ -111,7 +105,21 @@ function frames(file) {
   }
   return strip[1];
 }
-const TYPES = { ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".mp3": "audio/mpeg", ".m4a": "audio/mp4", ".wav": "audio/wav", ".webm": "video/webm" };
+// the live view's files, by number: only what the edit itself names can be asked for
+const clips = new Map();
+async function live(dir) {
+  const s = await scene(dir), list = clips.get(dir) ?? clips.set(dir, []).get(dir);
+  const link = (file) => {
+    if (!file) return file;
+    if (!list.includes(file)) list.push(file);
+    return `clip/${list.indexOf(file)}${/\.(png|jpe?g|webp)$/i.test(file) ? "?picture" : ""}`;
+  };
+  s.source = link(s.source);
+  for (const x of s.shots) (x.file = link(x.file)), (x.back = link(x.back));
+  for (const x of [...s.graphics, ...s.sfx, ...(s.music ? [s.music] : [])]) x.file = link(x.file);
+  return s;
+}
+const TYPES = { ".mp4": "video/mp4", ".mov": "video/quicktime", ".mkv": "video/x-matroska", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".mp3": "audio/mpeg", ".m4a": "audio/mp4", ".wav": "audio/wav", ".webm": "video/webm" };
 
 // how loud a sound file is, a hundred numbers a second from 0 to 100, for drawing its waveform
 const heights = new Map();
@@ -153,7 +161,13 @@ async function answer(dir, key, port, q, r) {
     const what = path.slice(key.length + 2);
     if (q.method === "GET" && !what) return say(200, readFileSync(PAGE, "utf8"), "text/html; charset=utf-8");
     if (q.method === "GET" && what === "state") return say(200, state(dir));
-    if (q.method === "GET" && what === "video") return film(latest(dir), q, r);
+    if (q.method === "GET" && what === "live.js") return say(200, readFileSync(join(dirname(PAGE), "live.js"), "utf8"), "text/javascript");
+    if (q.method === "GET" && what === "scene") return say(200, await live(dir));
+    if (q.method === "GET" && what.startsWith("clip/")) {
+      const file = clips.get(dir)?.[Number(what.slice(5))];
+      assert(file, "no such file");
+      return film(file, q, r, TYPES[extname(file).toLowerCase()] ?? "application/octet-stream");
+    }
     if (q.method === "GET" && what === "library") return say(200, library(dir));
     if (q.method === "GET" && what === "frames") {
       const { n, out } = await frames(latest(dir));

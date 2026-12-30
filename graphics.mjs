@@ -246,7 +246,7 @@ function hyperframes() {
 }
 
 // Returns the file for each graphic, in order. `length` is in seconds; `src`, if any, is a full path to a picture.
-export async function graphics(list, { style = {}, home, shape = "wide", cache }) {
+export async function graphics(list, { style = {}, home, shape = "wide", cache, dry }) {
   const S = theme(style, home);
   const all = list.map((g) => {
     valid(g);
@@ -255,6 +255,8 @@ export async function graphics(list, { style = {}, home, shape = "wide", cache }
     const name = `g-${createHash("sha1").update(JSON.stringify([DESIGN, item, shape, S])).digest("hex").slice(0, 16)}`;
     return { item, frames, file: join(cache, `${name}.mp4`) };
   });
+  // only the names: the studio window shows what is already drawn and stands in for the rest
+  if (dry) return { files: all.map((g) => (existsSync(g.file) ? g.file : null)), made: 0 };
   const todo = [...new Map(all.filter((g) => !existsSync(g.file)).map((g) => [g.file, g])).values()];
   if (todo.length) {
     const { cli, gsap } = hyperframes();

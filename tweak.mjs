@@ -6,7 +6,7 @@ import { homedir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { keeps, probe } from "./cut.mjs";
-import { sounds, tidy } from "./draft.mjs";
+import { scene, sounds, tidy } from "./draft.mjs";
 import { original } from "./studio.mjs";
 import { dress } from "./graphics.mjs";
 import { genres, readMix, saveMix } from "./mix.mjs";
@@ -169,7 +169,16 @@ export function change(c, kept, a) {
   assert.fail(`unknown change: ${a.op}`);
 }
 
-const render = (dir, full) => new Promise((ok, no) => execFile(process.execPath, [join(ROOT, "draft.mjs"), "transcript.cuts.json", ...(full ? ["--full"] : [])], { cwd: dir, maxBuffer: 1 << 26 }, (e, _, err) => (e ? no(new Error(err.match(/Error(?: \[\w+\])?: (.*)/)?.[1] ?? (err || e.message).slice(-400))) : ok())));
+export const render = (dir, full) => new Promise((ok, no) => execFile(process.execPath, [join(ROOT, "draft.mjs"), "transcript.cuts.json", ...(full ? ["--full"] : [])], { cwd: dir, maxBuffer: 1 << 26 }, (e, _, err) => (e ? no(new Error(err.match(/Error(?: \[\w+\])?: (.*)/)?.[1] ?? (err || e.message).slice(-400))) : ok())));
+
+// the render that follows each change, out of sight: the AI's frames and note pictures come from it. Changes made while
+// one is drawing are all taken by the next
+const behind = new Map();
+function later(dir) {
+  if (behind.has(dir)) return void behind.set(dir, true);
+  behind.set(dir, false);
+  render(dir).catch(() => {}).finally(() => { const again = behind.get(dir); behind.delete(dir); if (again) later(dir); });
+}
 
 // ponytail: redo steps live as long as this window server; a change by anyone drops them
 const redos = new Map();
@@ -199,7 +208,7 @@ async function apply(dir, a) {
       try { copyFileSync(current, join(home(), "style.original.json"), constants.COPYFILE_EXCL); } catch (e) { if (e.code !== "EEXIST") throw e; }
       writeFileSync(current, JSON.stringify({ ...json(current), ...look(json(file)) }, null, 1));
     }
-    if (existsSync(cuts(dir))) await render(dir);
+    if (existsSync(cuts(dir))) later(dir);
     return { ok: true };
   }
   if (a.op === "mix") return saveMix(dir, a.mix, home()), { ok: true };
@@ -223,12 +232,13 @@ async function apply(dir, a) {
     const c = json(cuts(dir)), source = probe(resolve(dir, c.source));
     edit(dir, change(c, keeps(c.cuts, source.duration, source.fps, c.speed), a));
   }
+  // drawn live: only check that it can still be drawn, and take it back if it cannot
   try {
-    await render(dir);
+    await scene(dir);
   } catch (e) {
-    // a change that cannot be drawn is taken back, so the video still renders
-    if (a.op !== "undo" && a.op !== "redo") (edit(dir, { undo: true }), await render(dir).catch(() => {}));
+    if (a.op !== "undo" && a.op !== "redo") edit(dir, { undo: true });
     throw e;
   }
+  later(dir);
   return { ok: true };
 }

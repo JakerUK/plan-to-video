@@ -410,7 +410,10 @@ console.log("all good");
   const made = layers({ graphics: [{ kind: "title", text: "Hello", start: 2, end: 7 }], music: "calm.mp3" }, [{ word: "Hi.", start: 1, end: 1.5 }], kept);
   assert.deepEqual(made.layers.graphics, [{ label: "Hello", start: 1, end: 3 }]);
   assert.equal(made.layers.music[0].end, 6);
-  writeFileSync(join(dir, "layers.json"), JSON.stringify({ "draft.mp4": made }));
+  // the window works its timeline out from the edit
+  execFileSync("ffmpeg", ["-v", "error", "-f", "lavfi", "-i", "color=s=320x180:r=30:d=10", "-f", "lavfi", "-i", "sine=d=10", "-shortest", join(dir, "take.mp4")]);
+  writeFileSync(join(dir, "transcript.json"), JSON.stringify({ source: "take.mp4", duration: 10, words: [{ word: "Hi.", start: 1, end: 1.5 }] }));
+  writeFileSync(join(dir, "transcript.cuts.json"), JSON.stringify({ source: "take.mp4", transcript: "transcript.json", cuts: [{ start: 0, end: 1 }, { start: 3, end: 6 }], maybe: [], graphics: [{ kind: "title", text: "Hello", start: 2, end: 7 }] }));
   const url = await open(dir, false), post = (headers, to = url) => fetch(`${to}notes`, { method: "POST", headers, body: JSON.stringify({ at: 2.5, layer: "graphics", item: 0, area: [0.1, 0.1, 0.5, 0.5], text: "bigger" }) });
   assert.equal((await post({ origin: "https://example.com" })).status, 403);
   assert.equal((await post({}, url.replace(/\/\w+\/$/, "/guess/"))).status, 403);
@@ -422,7 +425,11 @@ console.log("all good");
   assert.equal(got.images.length, 1);
   assert.match(await notes(dir, { done: [{ id: 1, reply: "Done" }] }), /No new notes/);
   assert.throws(() => add(dir, { at: 1, text: " " }), /empty/);
-  assert.equal((await fetch(`${url}video`, { headers: { range: "bytes=0-9" } })).headers.get("content-length"), "10");
+  // the live view plays the recording itself, by number: nothing outside the edit can be asked for
+  const view = await (await fetch(`${url}scene`)).json();
+  assert.deepEqual([view.seconds, view.spans.length, view.source], [6, 2, "clip/0"]);
+  assert.equal((await fetch(url + view.source, { headers: { range: "bytes=0-9" } })).headers.get("content-length"), "10");
+  assert.equal((await fetch(`${url}clip/99`)).status, 400);
   rmSync(dir, { recursive: true, force: true });
   console.log("studio: ok");
 }
