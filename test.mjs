@@ -277,8 +277,8 @@ console.log("all good");
   assert.match(wrong({ beats: [beat(0, 3, { show: "some b-roll" }), beat(3, 6)] }), /too vague/);
   assert.match(wrong({ beats: [beat(0, 3, { text: "one two three four five six seven" }), beat(3, 6)] }), /7 words on screen/);
   assert.match(wrong({ beats: [beat(0, 6)] }), /hook has to land/);
-  // less is more: a standout move is used once, and repeats and crowding are shown for the person to judge
-  assert.match(wrong({ beats: [beat(0, 3, { move: "Page flight", big: "the reveal" }), beat(3, 6, { move: "page flight" })] }), /use it nowhere else/);
+  // less is more: repeats and crowding are shown to be judged, never refused
+  assert.deepEqual(problems({ ...plan, beats: [beat(0, 3, { move: "Page flight", big: "the reveal" }), beat(3, 6, { move: "page flight" })] }), [], "a principle, not a block");
   assert.match(wrong({ beats: [beat(0, 3, { move: "page flight", big: "it looks cool" }), beat(3, 6)] }), /too vague/);
   assert.doesNotMatch(wrong({ beats: [beat(0, 3), beat(3, 40, { picture: "face" })] }), /changes of picture/, "calm is allowed");
   const said = taste({ beats: [beat(0, 2, { move: "page zoom" }), beat(2, 4, { move: "flight", big: "the reveal" }), beat(4, 6, { move: "page zoom" }), beat(6, 8, { move: "none" })] }).join("\n");

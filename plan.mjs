@@ -59,7 +59,6 @@ export function problems(p, style = {}) {
       const bare = (s) => String(s).toLowerCase().replace(/[^\p{L}\p{N} ]/gu, "").trim();
       if (n > 3 && bare(b.text) === bare(b.say)) out.push(`${at}: the text repeats the whole spoken line`);
     }
-    if (b.big && !plain(b) && all.some((x) => x !== b && same(x) === same(b))) out.push(`${at}: "${b.move}" is a standout moment, so use it nowhere else`);
     const most = b.picture === "face" || b.big ? l.hold * 2 : l.hold;
     if (long > most) out.push(`${at}: one picture for ${long.toFixed(1)}s, at most ${most}s. Split it, or change what is seen`);
     if (!NONE.test(b.sound ?? "none")) effects++;
@@ -73,7 +72,7 @@ export function problems(p, style = {}) {
 }
 
 // special things are only special when they are rare: what stands out, what repeats, and how much room there is around it.
-// How many is right depends on the video, so this is shown to be judged and not blocked.
+// A principle to judge by, never a limit: a repeat can be exactly right.
 const same = (b) => b.move.trim().toLowerCase();
 export function taste(p) {
   const moves = {}, out = [], all = p.beats, calm = all.filter(plain).reduce((n, b) => n + b.end - b.start, 0);
@@ -113,7 +112,7 @@ export function save(dir, p, style) {
   if (found.length) return `NOT SAVED, ${found.length} to fix:\n${found.slice(0, 25).join("\n")}${found.length > 25 ? `\nand ${found.length - 25} more` : ""}`;
   writeFileSync(join(dir, FILE), JSON.stringify(plan, null, 1));
   writeFileSync(join(dir, BOARD), board(plan, style));
-  return `${outline(plan)}\n${taste(plan).join("\n")}\nLess is more: keep the best use of a repeated move and make the others a plain cut or hold, unless the repeat means something. Then save again.\nSaved plan.json, and ${join(dir, BOARD)} for them to open. Show them the macro plan above and that file. Wait for a yes, then call plan with approve.`;
+  return `${outline(plan)}\n${taste(plan).join("\n")}\nSimple is elegant, and brilliance is only brilliance when it is rare. Look at the list above with that in mind: a repeat that means something is fine, one that is only habit is worth calming.\nSaved plan.json, and ${join(dir, BOARD)} for them to open. Show them the macro plan above and that file. Wait for a yes, then call plan with approve.`;
 }
 export function approve(dir) {
   assert(existsSync(join(dir, FILE)), "no plan yet");

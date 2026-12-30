@@ -6,7 +6,7 @@ status: trial
 
 - **Design the last frame first.** Get the held picture right, then work out how each thing arrives.
 - **One idea, one move, 3 to 6 seconds.** One cause sets off the rest: a tap opens the card, the card pushes the number.
-- **Rare.** One or two of these in a video, each with its own idea, and calm around them. Seen again, it is wallpaper.
+- **Rare.** Simple is elegant, and brilliance is only brilliance when it is rare. Give the few big ones calm around them.
 - **Overlap inside the move.** Give each layer its own start and end on one timeline; half way through its few seconds, several should still be moving. Fades one after another look cheap.
 - **Arrive fast, settle softly.** A move takes about 0.9 to 1.7s. A physical thing goes about 4% too far and comes back once. Words never bounce or stretch.
 - **Then stop.** Hold the finished picture 0.4 to 0.7s with nothing moving.
