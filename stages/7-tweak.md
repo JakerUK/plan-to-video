@@ -1,4 +1,7 @@
 # Tweaks
+After a draft, call `studio`: it opens a window where they play the video, circle something and write what to change. Then
+`notes` with `wait`. Do what each note says, `render`, check it with `frames`, and close it with `notes` `done` and a short
+reply; the window shows the new version by itself. Keep waiting until they say they are finished or ten waits stay quiet.
 Make the smallest change with `edit`, then `render`; only changed parts are redone.
 "cut that bit" = `add`; "put it back" = `remove`; wrong caption = `fix`; a different recording = `shots`;
 "no, go back" = `undo`.

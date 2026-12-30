@@ -12,6 +12,7 @@ their AI  ->  mcp.mjs  ->  transcribe.py   words and where a voice is heard (Whi
                            beats.py        does it cut to the music (librosa)
                            listen.mjs      finds sound effects between the words
                            feedback.mjs    checks every render, notes what the person changes
+                           studio.mjs      the window beside the chat (studio.html): plays the render, shows its layers, takes notes
                            library.mjs     searches styles and notes, returns four at most: theirs first, unproven ones marked
 ~/.plan-to-video/          style.json, voice.md, fonts/, music/, library/, scores: theirs, never in the repository
 <video folder>/transcript.cuts.json        the whole edit: cuts, shots, graphics, text, sfx, music, shape
@@ -26,6 +27,9 @@ their AI  ->  mcp.mjs  ->  transcribe.py   words and where a voice is heard (Whi
 - **Draw once.** Graphics are cached by content; the ones that changed share one browser render. When a graphic stops
   moving, the rest is a loop, so a long hold costs nothing.
 - **Nothing waits past 45 seconds.** Long tools answer STILL WORKING and carry on; the same call picks the result up.
+- **The window only takes notes.** They wait in `<video folder>/notes.json` for whichever AI calls `notes`; every other tool
+  mentions them too. It listens on 127.0.0.1 behind a secret address, and closes with the chat. No app can be woken by MCP
+  alone, so `notes` with `wait` is how a note arrives by itself.
 - **No AI service of its own.** The person's AI subscription is the only model. No keys.
 - Taste belongs in `style.json` (`animation`, `background`, `screen`, `music`, `rules`), not in code.
 
@@ -40,6 +44,7 @@ their AI  ->  mcp.mjs  ->  transcribe.py   words and where a voice is heard (Whi
 - Sound effects under words or over drums are not found; the study says so instead of guessing.
 - `docs/`, `build.mjs` and the `make-video` skill are the older route with cutouts and 3D; product demos still live there.
 - Demo and launch films through the MCP: a moving camera on a screen recording, music-led timing.
+- The studio window: turning a layer on and off (the render is one flat picture), styles, likes and dislikes.
 - Judging delivery. Only repeated words are found; which take is better is the person's call.
 - YouTube retention as a signal. Real token and time figures for a whole video.
 - Before publishing: remove `examples/flat-youtube/`, which holds one person's video.

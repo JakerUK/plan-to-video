@@ -1,12 +1,17 @@
 name: fill library
 on:
   schedule:
-    - cron: "30 8 * * *" # just after the free daily limit starts again
+    - cron: "47 8 * * *" # after the free daily limit starts again at 08:00; GitHub skips starts on busy minutes such as :00 and :30
   workflow_dispatch:
     inputs:
       job:
         type: choice
-        options: [night, agree, find]
+        options: [night, agree, find, try]
+      id:
+        description: for try, a video already in the library
+      cheap:
+        type: boolean
+        description: use the lite model for everything
 permissions:
   contents: write
 concurrency: fill
@@ -15,6 +20,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 170
     env:
+      ID: ${{ inputs.id }}
+      STUDY: ${{ inputs.cheap && 'gemini-3.5-flash-lite' || 'gemini-3.8-flash' }}
+      CHECK: ${{ inputs.cheap && 'gemini-3.5-flash-lite' || 'gemini-3.6-flash' }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
     steps:
       - uses: actions/checkout@v4
@@ -22,7 +30,7 @@ jobs:
         with:
           node-version: 22
       - run: |
-          node fill.mjs ${{ inputs.job || 'night' }}
+          node fill.mjs ${{ inputs.job || 'night' }} "$ID"
           node refs.mjs check
       - if: always()
         run: |
