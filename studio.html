@@ -30,6 +30,7 @@ hr{border:0;width:1px;height:18px;background:var(--on);margin:0 6px;flex:none}
 .swatch{aspect-ratio:16/6;border-radius:3px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:22px;font-weight:700}.swatch i{width:28px;height:5px;border-radius:3px}
 canvas{width:100%;height:24px;flex:1}.files{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px}
 fieldset{border:0;margin:0;padding:0;display:flex;gap:6px}fieldset button{flex:1;height:44px;border:1px solid var(--on)}fieldset i{border:1.5px solid currentColor;border-radius:2px;width:28px;height:16px}fieldset [data-shape=tall] i{width:14px;height:24px}
+#grade{display:grid;grid-template-columns:repeat(3,1fr)}#grade button{height:auto;padding:2px}#grade img{width:100%;display:block;border-radius:3px}
 details summary{color:var(--mut);cursor:default}details[open]{display:flex;flex-direction:column;gap:6px}
 .lane button i{position:absolute;top:0;bottom:0;z-index:-1;pointer-events:none}.row.pic{height:42px}.row.pic .lane,.row.pic .lane button{height:36px}.row.pic .lane button{align-items:flex-end;text-shadow:0 0 3px #000,0 0 3px #000}
 .stack{display:flex;flex-direction:column;gap:6px}.stack,.stack>*{flex:none}
@@ -74,8 +75,8 @@ video{width:100%;height:100%;display:block;pointer-events:none}
 <div class="transport" hidden><button id="back" title="One frame back" aria-label="One frame back"></button><button id="play" title="Play or pause (Space)" aria-label="Play or pause"></button><button id="fwd" title="One frame forward" aria-label="One frame forward"></button><output id="clock"></output></div></section>
 
 <aside id="side"><div class="tabs" id="panes"><button data-pane="adjust" aria-pressed="true">Adjust</button><button data-pane="ai" aria-pressed="false">Ask AI</button></div>
-<div class="pane" id="adjust"><div id="inspect" class="stack"></div><div id="whole" class="stack"><fieldset id="shape" aria-label="Shape"><button data-shape="wide" title="Wide 16:9" aria-label="Wide 16:9"><i></i></button><button data-shape="tall" title="Tall 9:16" aria-label="Tall 9:16"><i></i></button></fieldset><label for="grade">Camera colour</label><select id="grade"><option value="none">As filmed</option><option value="clean">Clean</option><option value="bright">Bright</option><option value="warm">Warm</option><option value="cool">Cool</option></select></div></div>
-<div class="pane" id="ai" hidden><ol id="log"></ol><p id="about"></p><textarea id="note" placeholder="What should change here?" aria-label="Note" maxlength="1000"></textarea><div class="chips" id="quick"><button>Make this bigger</button><button>Remove this</button><button>Add a sound</button><button>Tighten this</button></div><button class="go" id="send">Send</button></div></aside>
+<div class="pane" id="adjust"><div id="inspect" class="stack"></div><div id="whole" class="stack"><fieldset id="shape" aria-label="Shape"><button data-shape="wide" title="Wide 16:9" aria-label="Wide 16:9"><i></i></button><button data-shape="tall" title="Tall 9:16" aria-label="Tall 9:16"><i></i></button></fieldset><fieldset id="grade" aria-label="Camera colour"><button data-grade="none" title="Camera colour: As filmed" aria-label="Camera colour: As filmed"></button><button data-grade="clean" title="Camera colour: Clean" aria-label="Camera colour: Clean"></button><button data-grade="bright" title="Camera colour: Bright" aria-label="Camera colour: Bright"></button><button data-grade="warm" title="Camera colour: Warm" aria-label="Camera colour: Warm"></button><button data-grade="cool" title="Camera colour: Cool" aria-label="Camera colour: Cool"></button></fieldset></div></div>
+<div class="pane" id="ai" hidden><ol id="log"></ol><p id="about"></p><textarea id="note" placeholder="What should change here?" aria-label="Note" maxlength="1000"></textarea><div class="chips" id="quick"><button title="Make this bigger"></button><button title="Remove this"></button><button title="Add a sound"></button><button title="Tighten this"></button></div><button class="go" id="send">Send</button></div></aside>
 
 <section id="time"><div class="bar" id="bar"></div>
 <div id="tl"><div class="wide" id="wide"><div class="row" id="ruler"><div class="name"></div><div class="lane" id="marks"></div></div><div id="rows"></div><div id="range" hidden></div><div id="head" hidden></div></div></div></section>
@@ -97,6 +98,7 @@ const EYE = svg('<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle
 const SOUND = svg('<path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6"/>'), MUTE = svg('<path d="M4 9v6h4l5 4V5L8 9zM17 10l4 4M21 10l-4 4"/>');
 const LOCK = svg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'), UNLOCK = svg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/>');
 const PLAY = svg('<path d="M8 5v14l11-7z"/>'), PAUSE = svg('<path d="M9 5v14M15 5v14"/>'), PLUS = svg('<path d="M12 5v14M5 12h14"/>'), OPEN = svg('<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>');
+[...$("quick").children].forEach((b, i) => { b.ariaLabel = b.title; b.innerHTML = svg(['<path d="M14 4h6v6M20 4l-6 6M10 20H4v-6M4 20l6-6"/>', '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>', '<path d="M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/>', '<path d="M3 12h7M7 8l4 4-4 4M21 12h-7M17 8l-4 4 4 4"/>'][i]); });
 $("play").innerHTML = PLAY; $("back").innerHTML = svg('<path d="m15 6-6 6 6 6"/>'); $("fwd").innerHTML = svg('<path d="m9 6 6 6-6 6"/>');
 const icon = (mark, label, on, click) => { const b = button("", click, { title: label, innerHTML: mark }); b.setAttribute("aria-label", label); b.setAttribute("aria-pressed", !!on); return b; };
 function toast(words, stay) { clearTimeout(hush); $("toast").textContent = words; $("toast").hidden = !words; if (words && !stay) hush = setTimeout(toast, 5000, ""); }
@@ -560,7 +562,7 @@ async function send(says, idea) {
   } catch { toast("Not sent. Is your AI chat still open?"); }
 }
 $("send").onclick = () => send($("note").value);
-$("quick").onclick = (e) => e.target.tagName === "BUTTON" && send(e.target.textContent);
+$("quick").onclick = (e) => { const b = e.target.closest("button"); if (b) send(b.title); };
 $("log").onclick = (e) => { const n = e.target.closest("button")?.dataset.at; if (n && S.video) go(+n); };
 // split and trim work on the selected clip, or on the video when nothing is selected
 const target = () => sel ?? (under("camera") >= 0 ? ["camera", under("camera")] : null);
@@ -584,7 +586,7 @@ $("cut").onclick = () => range && change({ op: "cut", from: range[0], to: range[
 $("del").onclick = () => sel && (sel[0] === "camera" ? change({ op: "cut", from: clip().start, to: clip().end }) : change({ op: "delete", layer: sel[0], item: sel[1] }));
 $("addText").onclick = () => { const words = prompt("Words to show for two seconds at the playhead"); if (words?.trim()) change({ op: "text", text: words, at: now() }); };
 $("shape").onclick = (e) => { const b = e.target.closest("button"); if (b) change({ op: "look", shape: b.dataset.shape }); };
-$("grade").onchange = () => change({ op: "look", grade: $("grade").value });
+$("grade").onclick = (e) => { const b = e.target.closest("button"); if (b) change({ op: "look", grade: b.dataset.grade }); };
 $("full").onclick = () => change({ op: "full" });
 addEventListener("keydown", (e) => {
   if (/TEXTAREA|INPUT|SELECT/.test(e.target.tagName) || (e.target.tagName === "BUTTON" && e.code === "Space") || !S.seconds) return;
@@ -610,7 +612,10 @@ async function load() {
   show(!was.title && !S.video ? "Plan" : mode);
   if (S.planRev !== planned) (planned = S.planRev), await readPlan();
   for (const b of $("shape").children) b.setAttribute("aria-pressed", b.dataset.shape === (S.shape ?? "wide"));
-  $("grade").value = S.grade ?? "none";
+  for (const b of $("grade").children) {
+    b.setAttribute("aria-pressed", b.dataset.grade === (S.grade ?? "none"));
+    if (S.video && !b.firstChild) b.append(el("img", { src: `look/${b.dataset.grade}`, alt: "" }));
+  }
   log(); about(); tools();
   if (!S.video) return;
   if (S.version === was.version) return drag ? undefined : (ruler(), inspect());

@@ -9,7 +9,7 @@ import { createServer } from "node:http";
 import { basename, dirname, extname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { keeps, probe } from "./cut.mjs";
-import { layers, sound } from "./draft.mjs";
+import { grade, layers, sound } from "./draft.mjs";
 import { desk, library, tweak } from "./tweak.mjs";
 import { planChange, planRev, planState, upload } from "./planning.mjs";
 
@@ -140,6 +140,12 @@ async function answer(dir, key, port, q, r) {
     if (q.method === "GET" && what === "frames") {
       const { n, out } = await frames(latest(dir));
       return r.writeHead(200, { "content-type": "image/jpeg", "cache-control": "max-age=31536000", "x-frames": n }).end(out);
+    }
+    // one real camera frame in each colour, made by the same filter the render uses
+    if (q.method === "GET" && what.startsWith("look/")) {
+      const colour = grade(what.slice(5)), source = resolve(dir, json(join(dir, "transcript.cuts.json")).source);
+      const out = await new Promise((ok, no) => execFile("ffmpeg", ["-v", "error", "-ss", "1", "-i", source, "-vf", [colour, "scale=160:-2"].filter(Boolean).join(","), "-frames:v", "1", "-f", "mjpeg", "-"], { encoding: "buffer", maxBuffer: 1 << 24, timeout: 30000 }, (e, o) => (e ? no(e) : ok(o))));
+      return r.writeHead(200, { "content-type": "image/jpeg", "cache-control": "max-age=3600" }).end(out);
     }
     // footage thumbnails: only media files that sit in the video folder
     if (q.method === "GET" && what.startsWith("media/")) {
