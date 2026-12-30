@@ -22,14 +22,16 @@ section,aside{display:flex;flex-direction:column;background:var(--pan);overflow:
 #left{grid-area:left;border-right:1px solid var(--line)}#view{grid-area:view;background:var(--desk)}#side{grid-area:side;border-left:1px solid var(--line)}#time{grid-area:time;border-top:1px solid var(--line)}
 .tabs{display:flex;flex:none;background:var(--in);border-bottom:1px solid var(--line)}.tabs button{height:27px;padding:0 12px;border-radius:0;color:var(--mut)}.tabs button:hover{background:none;color:var(--ink)}.tabs [aria-pressed=true],.tabs [aria-selected=true],.tabs h2{background:var(--pan);color:var(--ink)}.tabs h2{display:flex;align-items:center;height:27px;padding:0 12px}.tabs.sub{background:var(--pan)}.tabs.sub [aria-selected=true]{box-shadow:inset 0 -1px 0 var(--blue)}
 hr{border:0;width:1px;height:18px;background:var(--on);margin:0 6px;flex:none}
-.filters{flex:none;padding:8px;display:flex;flex-direction:column;gap:6px;border-bottom:1px solid var(--line)}.filters:not(:has(>:not([hidden]))){display:none}
+.filters{flex:none;padding:8px;display:flex;flex-direction:column;gap:6px;border-bottom:1px solid var(--line)}.filters:not(:has(input:not([type=file]):not([hidden]),#facets:not([hidden]))){display:none}
 .list{overflow:auto;flex:1;scrollbar-width:thin}
-.card>*{flex:none}.card{padding:9px 10px;display:flex;flex-direction:column;gap:6px;border-bottom:1px solid var(--line)}.card a{color:var(--blue);text-decoration:none}.card button,.stack button,#quick button{border:1px solid var(--on)}.card .heart{border:0;width:26px;padding:0;color:var(--mut)}.heart[aria-pressed=true]{color:var(--blue)}.heart[aria-pressed=true] svg{fill:currentColor}
+.card>*{flex:none}.card{padding:9px 10px;display:flex;flex-direction:column;gap:6px;border-bottom:1px solid var(--line)}.card button,.stack button,#quick button{border:1px solid var(--on)}.card .heart{border:0;width:26px;padding:0;color:var(--mut)}.heart[aria-pressed=true]{color:var(--blue)}.heart[aria-pressed=true] svg{fill:currentColor}
 .line{display:flex;gap:6px;align-items:center}.line>span{flex:1}
 .thumb{position:relative;aspect-ratio:16/9;width:100%;border-radius:3px;overflow:hidden;background:var(--desk);display:grid;place-items:center}.thumb>*{width:100%;height:100%;object-fit:cover;border:0;pointer-events:none}.thumb>svg{stroke:none;fill:initial}
 .swatch{aspect-ratio:16/6;border-radius:3px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:22px;font-weight:700}.swatch i{width:28px;height:5px;border-radius:3px}
 canvas{width:100%;height:24px;flex:1}.files{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px}
 fieldset{border:0;margin:0;padding:0;display:flex;gap:6px}fieldset button{flex:1;height:44px;border:1px solid var(--on)}fieldset i{border:1.5px solid currentColor;border-radius:2px;width:28px;height:16px}fieldset [data-shape=tall] i{width:14px;height:24px}
+#facets{display:flex;flex-direction:column;gap:6px}.switch{display:flex;gap:4px}.switch button{flex:1;border:1px solid var(--on)}.switch button:last-child{flex:none;width:30px;padding:0}#facets .chips button{border:1px solid var(--on);height:22px;padding:0 8px;border-radius:5px}.tags{max-height:96px;overflow:auto;scrollbar-width:thin}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;padding:8px;border-bottom:1px solid var(--line)}.tile{position:relative;display:flex;flex-direction:column;gap:3px}.tile small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tile .swatch{aspect-ratio:16/9;font-size:18px}.tile .thumb{cursor:pointer}.tile em{position:absolute;left:4px;top:4px;font-style:normal;font-size:10px;padding:0 5px;border-radius:4px;background:var(--blue);color:#fff;pointer-events:none}.acts{position:absolute;right:3px;top:3px;display:flex;gap:2px}.acts button{width:22px;height:22px;padding:0;background:#1c1c1ecc}.acts svg{width:13px;height:13px}
 #grade{display:grid;grid-template-columns:repeat(3,1fr)}#grade button{height:auto;padding:2px}#grade img{width:100%;display:block;border-radius:3px}
 details summary{color:var(--mut);cursor:default}details[open]{display:flex;flex-direction:column;gap:6px}
 .lane button i{position:absolute;top:0;bottom:0;z-index:-1;pointer-events:none}.row.pic{height:42px}.row.pic .lane,.row.pic .lane button{height:36px}.row.pic .lane button{align-items:flex-end;text-shadow:0 0 3px #000,0 0 3px #000}
@@ -67,7 +69,7 @@ video{width:100%;height:100%;display:block;pointer-events:none}
 <header><small>On your PC</small><h1 id="title">Video studio</h1><button id="full" class="go">Export</button></header>
 
 <section id="left"><div class="tabs" id="mode"><button data-mode="Plan" aria-pressed="false">1. Plan</button><button data-mode="Edit" aria-pressed="true">2. Edit</button></div><div class="tabs sub" id="tabs" role="tablist"></div>
-<div class="filters"><input id="find" type="search" placeholder="Search" aria-label="Search"><button id="import" hidden>Import a style file</button><input id="link" type="url" placeholder="Paste a link you like, then Enter" aria-label="Link you like" hidden><input id="file" type="file" accept=".json" hidden><input id="media" type="file" accept="video/*,audio/*,image/*" multiple hidden></div>
+<div class="filters"><div id="facets" hidden></div><div class="line"><input id="find" type="search" aria-label="Search"><button id="import" title="Import a style file" aria-label="Import a style file" hidden></button></div><input id="file" type="file" accept=".json" hidden><input id="media" type="file" accept="video/*,audio/*,image/*" multiple hidden></div>
 <div class="list" id="shelf"></div></section>
 
 <section id="view"><p id="none">No video yet</p><div id="board" class="board" hidden></div>
@@ -97,8 +99,9 @@ const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const EYE = svg('<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'), EYE_OFF = svg('<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM4 4l16 16"/>');
 const SOUND = svg('<path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6"/>'), MUTE = svg('<path d="M4 9v6h4l5 4V5L8 9zM17 10l4 4M21 10l-4 4"/>');
 const LOCK = svg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'), UNLOCK = svg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/>');
-const PLAY = svg('<path d="M8 5v14l11-7z"/>'), PAUSE = svg('<path d="M9 5v14M15 5v14"/>'), PLUS = svg('<path d="M12 5v14M5 12h14"/>'), OPEN = svg('<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>');
+const PLAY = svg('<path d="M8 5v14l11-7z"/>'), PAUSE = svg('<path d="M9 5v14M15 5v14"/>'), PLUS = svg('<path d="M12 5v14M5 12h14"/>');
 [...$("quick").children].forEach((b, i) => { b.ariaLabel = b.title; b.innerHTML = svg(['<path d="M14 4h6v6M20 4l-6 6M10 20H4v-6M4 20l6-6"/>', '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>', '<path d="M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/>', '<path d="M3 12h7M7 8l4 4-4 4M21 12h-7M17 8l-4 4 4 4"/>'][i]); });
+$("import").innerHTML = svg('<path d="M12 15V4M7 9l5-5 5 5M5 20h14"/>');
 $("play").innerHTML = PLAY; $("back").innerHTML = svg('<path d="m15 6-6 6 6 6"/>'); $("fwd").innerHTML = svg('<path d="m9 6 6 6-6 6"/>');
 const icon = (mark, label, on, click) => { const b = button("", click, { title: label, innerHTML: mark }); b.setAttribute("aria-label", label); b.setAttribute("aria-pressed", !!on); return b; };
 function toast(words, stay) { clearTimeout(hush); $("toast").textContent = words; $("toast").hidden = !words; if (words && !stay) hush = setTimeout(toast, 5000, ""); }
@@ -299,7 +302,7 @@ function inspect() {
 
 const hear = (name) => new Audio(`sfx/${name}`).play().catch(() => toast("Could not play that sound"));
 const TABS = {
-  Plan: ["Brief", "Styles", "Ideas", "Shots", "Footage"],
+  Plan: ["Brief", "Styles", "Shots", "Footage"],
   Edit: ["Sounds"],
 };
 const HEART = '<path d="M12 20s-8-5-8-11a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z"/>';
@@ -373,33 +376,17 @@ $("media").onchange = async () => {
   $("media").value = "";
   await readPlan();
 };
-$("link").onchange = async () => { const link = $("link").value.trim(); if (!link) return; await plan({ op: "brief", brief: { links: [P.brief.links, link].filter(Boolean).join(" ") } }); $("link").value = ""; toast("Saved to your brief"); };
 async function readPlan() { P = await (await fetch("plan")).json(); cards(); if (mode === "Plan") await shelf(); }
 async function shelf(again) {
   if (again || !L) L = await (await fetch("library")).json();
   const q = $("find").value.toLowerCase(), has = (...v) => v.join(" ").toLowerCase().includes(q);
-  $("import").hidden = $("link").hidden = tab !== "Styles";
-  $("find").hidden = !["Styles", "Ideas", "Sounds"].includes(tab);
-  if (mode === "Plan" && !["Styles", "Ideas"].includes(tab)) return P && $("shelf").replaceChildren(...planList());
+  $("import").hidden = tab !== "Styles";
+  $("find").placeholder = tab === "Styles" ? "Search, or paste a link you like" : "Search";
+  $("find").hidden = !["Styles", "Sounds"].includes(tab);
+  facets();
+  if (mode === "Plan" && tab !== "Styles") return P && $("shelf").replaceChildren(...planList());
   const card = (...kids) => el("article", { className: "card" }, ...kids);
   const heart = (key) => { const b = icon(svg(HEART), liked.has(key) ? "Unlike" : "Like", liked.has(key), () => { liked.has(key) ? liked.delete(key) : liked.add(key); localStorage.setItem("liked", JSON.stringify([...liked])); shelf(); }); b.className = "heart"; return b; };
-  // a picture of the video it comes from; resting the pointer on it plays it, silently, from YouTube
-  const preview = (i) => {
-    const id = i.url?.match(/(?:v=|youtu\.be\/|shorts\/)([\w-]{11})/)?.[1], box = el("div", { className: "thumb", title: i.summary });
-    if (!id) return box;
-    const still = () => box.replaceChildren(el("img", { src: `https://i.ytimg.com/vi/${id}/mqdefault.jpg`, alt: i.title, loading: "lazy" }));
-    box.onpointerenter = () => box.replaceChildren(el("iframe", { src: `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&controls=0`, allow: "autoplay", referrerPolicy: "strict-origin-when-cross-origin", title: i.title }));
-    box.onpointerleave = still;
-    still();
-    return box;
-  };
-  const idea = (i) => card(preview(i), el("h3", { textContent: i.title }),
-    el("div", { className: "line" }, el("span", {}, el("small", { textContent: i.creator })), icon(PLUS, "Use this idea", false, () => send(`Use "${i.title}" by ${i.creator} as inspiration. Borrow: ${i.borrow.join("; ")}`.slice(0, 1000), true)), ...(i.url ? [el("a", { href: i.url, target: "_blank", rel: "noreferrer", title: "Watch", ariaLabel: "Watch", innerHTML: OPEN })] : []), heart(i.title)));
-  const style = (s) => {
-    const look = el("div", { className: "swatch", title: s.description }, "Aa", el("i"));
-    look.style.background = s.ground ?? s.colors[0]; look.style.color = s.ink ?? s.colors.at(-1); look.lastChild.style.background = s.accent ?? s.colors[1];
-    return card(look, el("div", { className: "line" }, el("span", { textContent: s.name.replaceAll("-", " ") }), button(s.current ? "In use" : "Use", () => change({ op: "style", name: s.name }), { disabled: s.current }), heart(s.name)));
-  };
   // the shape of each sound, read once and kept
   const peaks = async (name) => {
     const data = (await new OfflineAudioContext(1, 1, 44100).decodeAudioData(await (await fetch(`sfx/${name}`)).arrayBuffer())).getChannelData(0);
@@ -412,15 +399,67 @@ async function shelf(again) {
     return c;
   };
   const sound = (n) => card(el("small", { textContent: n.replaceAll("-", " ") }), el("div", { className: "line" }, icon(PLAY, "Hear it", false, () => hear(n)), wave(n), icon(PLUS, "Add at the playhead", false, () => (S.rev ? change({ op: "sfx", name: n, at: now() }) : toast("Make a draft first")))));
-  const ideas = L.ideas.filter((i) => has(i.title, i.creator, i.category, i.summary)), styles = L.styles.filter((s) => has(s.name, s.description));
-  // liked ones come first
-  const first = (list, key) => list.sort((a, b) => liked.has(b[key]) - liked.has(a[key]));
-  const list = tab === "Ideas" ? first(ideas, "title").map(idea)
-    : tab === "Styles" ? first(styles, "name").map(style)
-    : L.sounds.filter((n) => has(n)).map(sound);
-  $("shelf").replaceChildren(...(list.length ? list : [el("p", { textContent: "Nothing matches." })]));
+  $("shelf").replaceChildren(...(tab === "Styles" ? gallery(has) : L.sounds.filter((n) => has(n)).map(sound)));
 }
-$("find").oninput = () => shelf();
+// style references as pictures: the person's own first, then the library, narrowed by one tap
+const want = { length: null, category: null, tags: new Set(), more: false };
+const videoId = (url) => url?.match(/(?:v=|youtu\.be\/|shorts\/)([\w-]{11})/)?.[1];
+// resting the pointer on a picture plays it, silently, from YouTube; a click opens it there
+function preview(url, name) {
+  const id = videoId(url), box = el("div", { className: "thumb", title: name, onclick: () => url && open(url, "_blank", "noreferrer") });
+  if (!id) return box.append(el("small", { textContent: url.replace(/^https?:\/\/(www\.)?/, "").slice(0, 40) })), box;
+  const still = () => box.replaceChildren(el("img", { src: `https://i.ytimg.com/vi/${id}/mqdefault.jpg`, alt: name, loading: "lazy" }));
+  box.onpointerenter = () => box.replaceChildren(el("iframe", { src: `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&controls=0`, allow: "autoplay", referrerPolicy: "strict-origin-when-cross-origin", title: name }));
+  box.onpointerleave = still;
+  still();
+  return box;
+}
+const heart = (key) => { const b = icon(svg(HEART), liked.has(key) ? "Unlike" : "Like", liked.has(key), () => { liked.has(key) ? liked.delete(key) : liked.add(key); localStorage.setItem("liked", JSON.stringify([...liked])); shelf(); }); b.className = "heart"; return b; };
+const tile = (picture, name, mine, ...acts) => el("article", { className: "tile" }, picture, ...(mine ? [el("em", { textContent: "Yours" })] : []), el("div", { className: "acts" }, ...acts), el("small", { textContent: name, title: name }));
+const idea = (i) => tile(preview(i.url ?? "", `${i.title} · ${i.summary}`), i.creator, false,
+  icon(PLUS, "Use this as inspiration", false, () => send(`Use "${i.title}" by ${i.creator} as inspiration. Borrow: ${i.borrow.join("; ")}`.slice(0, 1000), true)), heart(i.title));
+function lookTile(s) {
+  const look = el("div", { className: "swatch", title: s.description }, "Aa", el("i"));
+  look.style.background = s.ground ?? s.colors[0]; look.style.color = s.ink ?? s.colors.at(-1); look.lastChild.style.background = s.accent ?? s.colors[1];
+  return tile(look, s.name.replaceAll("-", " "), s.mine, icon(svg('<path d="m5 12 5 5 9-10"/>'), s.current ? "In use" : "Use this look", s.current, () => s.current || change({ op: "style", name: s.name })), heart(s.name));
+}
+function gallery(has) {
+  const narrowed = want.length || want.category || want.tags.size;
+  const videos = L.ideas.filter((i) => has(i.title, i.creator, i.category, i.summary, ...i.tags) && (!want.length || i.length === want.length) && (!want.category || i.category === want.category) && [...want.tags].every((t) => i.tags.includes(t)));
+  videos.sort((a, b) => liked.has(b.title) - liked.has(a.title));
+  const links = (P?.brief.links ?? "").split(/\s+/).filter((u) => /^https?:\/\//.test(u) && has(u)).map((u) => tile(preview(u, u), "Your link", true));
+  const looks = L.styles.filter((x) => has(x.name, x.description));
+  const theirs = [...looks.filter((x) => x.mine).map(lookTile), ...links], builtIn = narrowed ? [] : looks.filter((x) => !x.mine).map(lookTile);
+  const grid = (kids) => (kids.length ? [el("div", { className: "tiles" }, ...kids)] : []);
+  const out = [...grid(theirs), ...grid(videos.map(idea)), ...grid(builtIn)];
+  return out.length ? out : [el("p", { textContent: "Nothing matches" })];
+}
+// Short or long, a kind of video, and the finer tags behind one button
+function facets() {
+  const box = $("facets");
+  box.hidden = tab !== "Styles";
+  if (box.hidden) return;
+  const chip = (label, on, click, off) => { const b = button(label, () => { click(); shelf(); }, { disabled: off }); b.setAttribute("aria-pressed", on); return b; };
+  const one = (key, value, label, off) => chip(label, want[key] === value, () => (want[key] = want[key] === value ? null : value), off);
+  const counts = new Map();
+  for (const i of L.ideas) for (const t of i.tags) counts.set(t, (counts.get(t) ?? 0) + 1);
+  const more = chip("", want.more || want.tags.size > 0, () => (want.more = !want.more));
+  more.innerHTML = svg('<path d="M3 5h18l-7 8v6l-4-2v-4z"/>'); more.title = more.ariaLabel = "More filters";
+  box.replaceChildren(el("div", { className: "switch" }, one("length", "short-form", "Short"), one("length", "long-form", "Long"), more),
+    el("div", { className: "chips" }, ...L.categories.map((c) => one("category", c, c[0].toUpperCase() + c.slice(1).replace("-", " "), !L.ideas.some((i) => i.category === c)))),
+    ...(want.more ? [el("div", { className: "chips tags" }, ...[...counts].filter(([, n]) => n > 1).sort((a, b) => b[1] - a[1]).map(([t]) => chip(t, want.tags.has(t), () => (want.tags.has(t) ? want.tags.delete(t) : want.tags.add(t)))))] : []));
+}
+$("find").oninput = () => /^https?:/.test($("find").value) || shelf();
+// a pasted link is kept as one of their own references
+const keepLink = async () => {
+  const link = $("find").value.trim();
+  if (tab !== "Styles" || !/^https?:\/\/\S+$/.test(link)) return;
+  $("find").value = "";
+  await plan({ op: "brief", brief: { links: [...new Set([...(P.brief.links ?? "").split(/\s+/), link])].join(" ").trim() } });
+  toast("Added to your styles");
+};
+$("find").onchange = keepLink;
+$("find").onkeydown = (e) => e.key === "Enter" && keepLink();
 $("import").onclick = () => $("file").click();
 $("file").onchange = async () => {
   const f = $("file").files[0];

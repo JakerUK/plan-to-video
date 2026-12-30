@@ -27,9 +27,11 @@ const styles = () => [...files(join(ROOT, "styles")), ...files(join(home(), "sty
 export function library() {
   const current = existsSync(join(home(), "style.json")) ? JSON.stringify(json(join(home(), "style.json"))) : "";
   return {
-    styles: styles().map((f) => { const s = json(f); return { name: basename(f, ".json"), description: s.description ?? "", colors: Object.values(s.colors ?? {}).slice(0, 5), ground: s.colors?.ground, ink: s.colors?.ink, accent: s.colors?.anchor, current: JSON.stringify(s) === current }; }),
+    // the filters come from the library's own words for things
+    categories: Object.keys(json(join(ROOT, "references", "tags.json")).category),
+    styles: styles().map((f) => { const s = json(f); return { mine: f.startsWith(home()), name: basename(f, ".json"), description: s.description ?? "", colors: Object.values(s.colors ?? {}).slice(0, 5), ground: s.colors?.ground, ink: s.colors?.ink, accent: s.colors?.anchor, current: JSON.stringify(s) === current }; }),
     sounds: Object.keys(json(join(ROOT, "sounds.json")).organic),
-    ideas: files(join(ROOT, "references", "library")).map((f) => { const e = json(f); return { title: e.title, creator: e.creator, category: e.category, url: /^https:\/\//.test(e.url) ? e.url : null, summary: e.notes?.summary ?? "", borrow: e.borrow ?? [] }; }),
+    ideas: files(join(ROOT, "references", "library")).map((f) => { const e = json(f); const { length, ...tags } = e.tags ?? {}; return { title: e.title, creator: e.creator, category: e.category, length: length?.[0], tags: Object.values(tags).flat().filter((t) => t !== "not-studied"), url: /^https:\/\//.test(e.url) ? e.url : null, summary: e.notes?.summary ?? "", borrow: e.borrow ?? [] }; }),
   };
 }
 
