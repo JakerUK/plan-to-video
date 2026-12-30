@@ -17,10 +17,6 @@
    "sound_level": 2,
    "cost": "big",
    "why_not": "Mostly features raw macro footage of insects with basic lower third text titles."
-  },
-  "judged": {
-   "yes": false,
-   "reason": "The video relies primarily on live-action macro footage rather than designed digital editing and motion graphic effects."
   }
  },
  {
@@ -98,10 +94,6 @@
    "sound_level": 2,
    "cost": "computer",
    "why_not": "Mostly talking head shots interspersed with recurring 3D solar system comparison graphics."
-  },
-  "judged": {
-   "yes": false,
-   "reason": "Lacks fast-paced designed editing effects and punchy sound design, functioning more as a slow-paced 3D cinematic explainer."
   }
  },
  {
