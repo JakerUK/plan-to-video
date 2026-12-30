@@ -10,11 +10,12 @@ import { dirname, extname, isAbsolute, join, relative, resolve } from "node:path
 import { createInterface } from "node:readline";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { check, note, rename, score } from "./feedback.mjs";
-import { grade as look, sound, tune } from "./draft.mjs";
+import { grade as look, sound, sounds, tune } from "./draft.mjs";
 import { probe } from "./cut.mjs";
 import { frames } from "./frames.mjs";
 import { KINDS, valid } from "./graphics.mjs";
 import { USE, find as tracks } from "./sound.mjs";
+import { direction, PARTS, readMix, saveMix, sayMix } from "./mix.mjs";
 import { search } from "./library.mjs";
 import { CRAFT, LOOKS, folder as studied, keep, measure, moment, name as nameShots, report, sheet } from "./study.mjs";
 import { fresh, notes, open as openStudio } from "./studio.mjs";
@@ -189,7 +190,8 @@ export const TOOLS = {
     const have = readdirSync(dir).filter((f) => !f.startsWith("."));
     const cuts = join(dir, "transcript.cuts.json"), draft = join(dir, "draft.mp4");
     const old = existsSync(cuts) && existsSync(draft) && statSync(cuts).mtimeMs > statSync(draft).mtimeMs;
-    return `next stage: ${next}\nfiles: ${have.slice(0, 40).join(", ") || "none"}${have.length > 40 ? ` and ${have.length - 40} more` : ""}${existsSync(cuts) ? `\nedit: ${summary(json(cuts))}${old ? "; changed since the last draft" : ""}` : ""}\nNow call guide with stage "${next}".`;
+    const mix = readMix(dir);
+    return `next stage: ${next}${mix ? `\nstyle they chose: ${sayMix(mix)} (plan explains it)` : ""}\nfiles: ${have.slice(0, 40).join(", ") || "none"}${have.length > 40 ? ` and ${have.length - 40} more` : ""}${existsSync(cuts) ? `\nedit: ${summary(json(cuts))}${old ? "; changed since the last draft" : ""}` : ""}\nNow call guide with stage "${next}".`;
   }),
   guide: tool("The short instructions for one stage, for making graphics, or for studying a video they like. Read only the one you need.", { stage: { ...S, enum: [...STAGES.map((s) => s[0]), ...TOPICS] } }, ["stage"], ({ stage }) => {
     if (TOPICS.includes(stage)) return read(join(ROOT, "stages", `${stage}.md`));
@@ -210,17 +212,23 @@ export const TOOLS = {
     found.forEach((n) => used.add(n.id));
     const notes = found.map((n) => `## ${n.title}  (${n.from}${n.trial ? ", on trial" : ""}${n.source ? `, ${n.source}` : ""})\n${n.text}`);
     const music = /\b(music|song|track|tune)\b/i.test(query) ? tracks(query, json(join(ROOT, "references", "sound.json")).music).filter((m) => m.use !== "ask").slice(0, 3).map((m) => `- ${m.title}, ${m.artist}: ${USE[m.use]} (${m.licence}). ${m.note} ${m.url}${m.credit ? `\n  Credit: ${m.credit}` : ""}`) : [];
-    return [...notes, ...(music.length ? [`## Music that fits (they download it)\n${music.join("\n")}`] : [])].join("\n\n") || "nothing found; try other words";
+    // their own effects, only the few that fit
+    const pack = /\b(sfx|sounds?|effects?|\w*whoosh|swoosh|riser|click|music)\b/i.test(query) ? tracks(query, sounds(HOME).filter((x) => x.when).map((x) => ({ ...x, moment: `${x.when} ${x.kind} ${x.group}` }))).slice(0, 6) : [];
+    const effects = pack.map((x) => `- ${x.name} (${x.kind}, ${x.feel?.join(", ")}, ${x.seconds}s): ${x.when}`);
+    if (pack[0]?.licence) effects.push(`Licence: ${pack[0].licence}`);
+    return [...notes, ...(effects.length ? [`## Their own sound effects: use the name in edit's sfx\n${effects.join("\n")}`] : []), ...(music.length ? [`## Music that fits (they download it)\n${music.join("\n")}`] : [])].join("\n\n") || "nothing found; try other words";
   }),
-  plan: tool("The whole video on paper before any edit. With only category: its guardrails and what a beat needs. With beats: checks it and draws storyboard.html. With approve, only after they said yes: unlocks edit. With read: what is saved.",
+  plan: tool("The whole video on paper before any edit. With only category: its guardrails, what a beat needs, and the style mix they chose. With mix: sets that mix, from what they say they want. With beats: checks it and draws storyboard.html. With approve, only after they said yes: unlocks edit. With read: what is saved.",
     { ...folder, category: { ...S, enum: CATEGORIES }, title: S, goal: { ...S, description: "what the viewer should think or do at the end" }, reference: { ...S, description: "the style it follows" }, shape: { ...S, enum: ["wide", "tall"] },
       sections: many({ name: S, start: N, end: N, job: S }, ["name", "start", "end", "job"], "the big parts first, in finished-video seconds"),
       beats: many({ start: N, end: N, ...Object.fromEntries(Object.entries(FIELDS).map(([k, description]) => [k, { ...S, description }])) }, ["start", "end", ...Object.keys(FIELDS)], "every second covered, no gaps"),
-      approve: { type: "boolean" }, read: { type: "boolean" } }, ["folder"], ({ folder, approve: yes, read: show, ...p }) => {
+      mix: { type: "object", description: "one genre as the base, parts borrowed from others, details they like. base and from: a category, category/style, or mine/their-note", properties: { base: S, borrow: many({ part: { ...S, enum: Object.keys(PARTS) }, from: S }, ["part", "from"]), likes: many({ from: S, note: S }, ["note"]) }, required: ["base"] },
+      approve: { type: "boolean" }, read: { type: "boolean" } }, ["folder"], ({ folder, approve: yes, read: show, mix, ...p }) => {
       const dir = need(folder), style = json(join(home(), "style.json"));
       if (yes) return approve(dir);
       if (show) return `${outline(json(join(dir, "plan.json")))}\n${isApproved(dir) ? "Approved" : "Not approved"}\n${read(join(dir, "plan.json")).slice(0, 20000)}`;
-      return p.beats ? savePlan(dir, p, style) : brief(p.category, style);
+      const chosen = mix ? saveMix(dir, mix, home()) : readMix(dir), base = chosen?.base.split("/")[0];
+      return p.beats ? savePlan(dir, p, style) : [brief(p.category ?? (CATEGORIES.includes(base) ? base : undefined), style), ...(chosen ? [direction(chosen, home())] : [])].join("\n\n");
     }),
   learn: tool("Keep a lesson. Private to this person unless shared is true and they have said it may go into the open source library. No names, brands or footage in shared notes.",
     { title: S, tags: S, text: { ...S, description: "the technique, when to use it and when not to" }, types: { ...S, description: "kinds of video" }, source: { ...S, description: "link to where it was seen" }, shared: { type: "boolean" } }, ["title", "text"], ({ title, tags = "", types = "", source = "", text, shared }) => {
@@ -304,7 +312,7 @@ export const TOOLS = {
       graphics: many({ kind: { ...S, enum: KINDS }, start: S, end: S }, ["kind", "start", "end"], "full-screen animated graphics in their style. Read guide \"graphics\" for the other fields"),
       shots: many({ file: S, start: S, end: S, in: N, title: S, frame: { ...S, enum: ["window", "full"] }, crop: area, hide: { type: "array", items: area } }, ["file", "start", "end"], "screen recordings or pictures over the voice. in: seconds into the file. crop and each hide (blurs private things) are [left, top, width, height] from 0 to 1"),
       text: many({ text: S, start: S, end: S, place: { ...S, enum: ["top", "middle"] }, accent: { type: "boolean" } }, ["text", "start", "end"], "a few words over the picture"),
-      sfx: many({ name: { ...S, description: "click, swoosh, swoosh-out, key, land or pop" }, at: S, volume: N }, ["name", "at"]),
+      sfx: many({ name: { ...S, description: "click, swoosh, swoosh-out, key, land, pop, or one of their own that search found" }, at: { ...S, description: "the moment the hit lands" }, volume: N, seconds: { ...N, description: "stop a long one after this" } }, ["name", "at"]),
       music: { ...S, description: "a file name, or none. Theirs applies by itself" },
       grade: { ...S, description: "camera colour: clean, bright, warm, cool or none" },
       shape: { ...S, enum: ["wide", "tall"], description: "tall is for Shorts, Reels and TikTok" }, face: { ...N, description: "tall only: where the face is, 0 left to 1 right" },
