@@ -153,7 +153,11 @@ export function change(c, kept, a) {
     const words = String(a.words ?? "").trim().slice(0, 160), items = words.split(",").map((t) => ({ text: t.trim() })).filter((x) => x.text);
     assert(words, "type the words first");
     const what = a.kind === "count" ? { value: Number(words.replace(/[, ]/g, "")) } : ["list", "keys"].includes(a.kind) ? { items } : { text: words };
-    return { graphics: [...(c.graphics ?? []), { kind: String(a.kind), ...what, start: real(a.at), end: real(Number(a.at) + 3) }].sort((x, y) => x.start - y.start) };
+    // one card at a time: it starts after one already there and stops before the next
+    const list = c.graphics ?? [], at = real(a.at), start = list.find((g) => at > g.start - 0.05 && at < g.end)?.end ?? at;
+    const end = Math.min(start + real(Number(a.at) + 3) - at, ...list.filter((g) => g.start >= start).map((g) => g.start));
+    assert(end - start > 0.6, "there is no room for a card here: move the playhead");
+    return { graphics: [...list, { kind: String(a.kind), ...what, start, end }].sort((x, y) => x.start - y.start) };
   }
   if (a.op === "sfx") return { sfx: [...(c.sfx ?? []), { name: String(a.name), at: heard(a.at), ...(LOUD[a.name] ? { volume: LOUD[a.name] } : {}) }] };
   if (a.op === "word") return { fix: [{ from: String(a.from), to: String(a.to).slice(0, 60) }] };

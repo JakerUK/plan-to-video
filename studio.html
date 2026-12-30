@@ -44,9 +44,9 @@ details summary{color:var(--mut);cursor:default}details[open]{display:flex;flex-
 .stack{display:flex;flex-direction:column;gap:6px}.stack,.stack>*{flex:none}
 .board{flex:1;overflow:auto;padding:10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;align-content:start;grid-auto-rows:max-content;scrollbar-width:thin}.board .card{border:1px solid var(--line);background:var(--pan);border-radius:4px}.board>p{grid-column:1/-1;text-align:center;padding:32px}.board textarea{height:44px}.card label,#shelf label{display:flex;flex-direction:column;gap:3px;color:var(--mut)}
 .room{flex:1;display:grid;place-items:center;padding:14px;container-type:size}
-.stage{position:relative;touch-action:none;cursor:crosshair;width:min(100cqw,calc(100cqh * var(--r,1.7778)));aspect-ratio:var(--r,1.7778);box-shadow:0 0 0 1px #0006;overflow:hidden}
+.stage{position:relative;touch-action:none;cursor:crosshair;width:min(100cqw,calc(100cqh * var(--r,1.7778)));aspect-ratio:var(--r,1.7778);box-shadow:0 0 0 1px #0006}
 video{width:100%;height:100%;display:block;pointer-events:none}
-.gizmo{position:absolute;border:1px solid var(--blue);box-shadow:0 0 0 1px #0008;cursor:move;touch-action:none}.gizmo i{position:absolute;background:#fff;border:1px solid var(--blue)}.gizmo .nw,.gizmo .ne,.gizmo .sw,.gizmo .se{width:10px;height:10px}.gizmo .nw{left:0;top:0;cursor:nwse-resize}.gizmo .se{right:0;bottom:0;cursor:nwse-resize}.gizmo .ne{right:0;top:0;cursor:nesw-resize}.gizmo .sw{left:0;bottom:0;cursor:nesw-resize}.gizmo .l,.gizmo .r{width:5px;height:28px;top:calc(50% - 14px);cursor:ew-resize}.gizmo .t,.gizmo .b{height:5px;width:28px;left:calc(50% - 14px);cursor:ns-resize}.gizmo .l{left:0}.gizmo .r{right:0}.gizmo .t{top:0}.gizmo .b{bottom:0}.gizmo.flat .l,.gizmo.flat .r,.gizmo.flat .t,.gizmo.flat .b{display:none}
+.gizmo{z-index:3;position:absolute;border:1px solid var(--blue);box-shadow:0 0 0 1px #0008;cursor:move;touch-action:none}.gizmo i{position:absolute;background:#fff;border:1px solid var(--blue)}.gizmo .nw,.gizmo .ne,.gizmo .sw,.gizmo .se{width:10px;height:10px}.gizmo .nw{left:0;top:0;cursor:nwse-resize}.gizmo .se{right:0;bottom:0;cursor:nwse-resize}.gizmo .ne{right:0;top:0;cursor:nesw-resize}.gizmo .sw{left:0;bottom:0;cursor:nesw-resize}.gizmo .l,.gizmo .r{width:5px;height:28px;top:calc(50% - 14px);cursor:ew-resize}.gizmo .t,.gizmo .b{height:5px;width:28px;left:calc(50% - 14px);cursor:ns-resize}.gizmo .l{left:0}.gizmo .r{right:0}.gizmo .t{top:0}.gizmo .b{bottom:0}.warn{color:#ffd60a}.ghost{position:absolute;inset:0;width:100%;height:100%;display:none;pointer-events:none}.gizmo.peek .ghost{display:block;opacity:var(--o)}.stage.peeking video{filter:brightness(.35)}.gizmo.peek[data-words]:not([data-words=""])::after{content:attr(data-words);position:absolute;left:0;right:0;top:var(--at,48%);text-align:center;transform:translateY(-50%);font:700 2.2em var(--f,sans-serif);color:#fff;text-shadow:0 2px 6px #000;opacity:var(--o);pointer-events:none}.gizmo.flat .l,.gizmo.flat .r,.gizmo.flat .t,.gizmo.flat .b{display:none}
 .ring{position:absolute;border:1px solid var(--blue);outline:1px solid #0008;pointer-events:none}
 .transport{display:flex;align-items:center;justify-content:center;gap:4px;height:34px;flex:none;background:var(--pan);border-top:1px solid var(--line)}output{font-variant-numeric:tabular-nums;color:var(--mut);min-width:100px;padding-left:8px}
 #none{margin:auto;max-width:40ch;text-align:center;padding:24px}
@@ -116,7 +116,7 @@ const post = async (path, body) => { const r = await fetch(path, { method: "POST
 async function change(a) {
   if (busy) return toast("Still updating the last change: try again in a moment", true);
   busy = true; tools(); toast("Updating your video…", true);
-  try { await post("tweak", { rev: S.rev, ...a }); if (!["move", "set", "line", "subtitles", "hide", "look", "style", "adjust"].includes(a.op)) sel = null; range = null; highlight(); await load(); if (a.op === "style") await shelf(true); toast("Done"); }
+  try { await post("tweak", { rev: S.rev, ...a }); if (!["move", "set", "line", "subtitles", "hide", "look", "style", "adjust", "undo", "redo", "word"].includes(a.op)) sel = null; range = null; highlight(); await load(); if (a.op === "style") await shelf(true); toast("Done"); }
   catch (e) { toast(e.message); }
   busy = false; tools(); inspect();
 }
@@ -252,12 +252,33 @@ $("stage").append(gizmo);
 const size = () => (S.shape === "tall" ? [1080, 1920] : [1920, 1080]);
 let held = null;
 const movable = () => !!S.video && !!sel && film.paused && !$("adjust").hidden && !busy && !lock.has(sel[0]) && ["text", "graphics", "shots", "camera"].includes(sel[0]) && now() >= clip().start && now() < clip().end;
+// a change shows at once, drawn in the outline, while the real picture renders: the words, or the piece of picture itself
+const ghost = el("canvas", { className: "ghost" });
+gizmo.prepend(ghost);
+function unpeek() { gizmo.classList.remove("peek"); $("stage").classList.remove("peeking"); }
+function peek(p) {
+  const [layer, item] = sel, words = layer === "text" ? S.text[item].text : layer === "graphics" ? clip().label : "";
+  gizmo.classList.add("peek");
+  $("stage").classList.toggle("peeking", !words);
+  gizmo.dataset.words = words;
+  gizmo.style.setProperty("--at", { top: "18%", middle: "48%", bottom: "80%" }[S.text?.[item]?.place ?? "top"]);
+  gizmo.style.setProperty("--o", (p.opacity ?? 100) / 100);
+  // the picture is taken from where the clip is now; the outline is already where it will be
+  const was = placed(layer, item), k = (was.scale ?? 100) / 100, [W, H] = size(), w = film.videoWidth, h = film.videoHeight;
+  const { cropL = 0, cropT = 0, cropR = 0, cropB = 0 } = p;
+  ghost.width = words ? 0 : Math.round((w * (100 - cropL - cropR)) / 200);
+  ghost.height = words ? 0 : Math.round((h * (100 - cropT - cropB)) / 200);
+  if (!words && w) ghost.getContext("2d").drawImage(film, w * (0.5 + (was.x ?? 0) / W - k / 2 + (k * cropL) / 100), h * (0.5 + (was.y ?? 0) / H - k / 2 + (k * cropT) / 100), (w * k * (100 - cropL - cropR)) / 100, (h * k * (100 - cropT - cropB)) / 100, 0, 0, ghost.width, ghost.height);
+}
 function frame(to) {
+  if (busy && gizmo.classList.contains("peek")) return;
+  unpeek();
   gizmo.hidden = !movable();
   if (gizmo.hidden) return;
   const [W, H] = size(), p = to ?? placed(...sel), k = (p.scale ?? 100) / 100, { cropL = 0, cropT = 0, cropR = 0, cropB = 0 } = p;
   Object.assign(gizmo.style, { left: `${50 + ((p.x ?? 0) / W) * 100 - k * 50 + k * cropL}%`, top: `${50 + ((p.y ?? 0) / H) * 100 - k * 50 + k * cropT}%`, width: `${k * (100 - cropL - cropR)}%`, height: `${k * (100 - cropT - cropB)}%`, transform: `rotate(${p.rotate ?? 0}deg)` });
   gizmo.classList.toggle("flat", sel[0] === "text");
+  if (to) peek(p);
 }
 gizmo.onpointerdown = (e) => {
   e.stopPropagation();
@@ -315,9 +336,17 @@ function sliders(layer, item) {
   const now = placed(layer, item), no = busy || lock.has(layer);
   return [...SLIDERS.filter(([key]) => layer !== "graphics" || key !== "scale").map(([key, label, min, max, step, usual, unit]) => {
     const value = now[key] ?? usual, shown = el("small", { textContent: value + unit });
-    const input = el("input", { type: "range", id: `adj-${key}`, min, max, step, value, disabled: no, ariaLabel: label, oninput: () => (shown.textContent = input.value + unit), onchange: () => adjust(layer, item, { set: { [key]: +input.value } }) });
+    const input = el("input", { type: "range", id: `adj-${key}`, min, max, step, value, disabled: no, ariaLabel: label, oninput: () => { shown.textContent = input.value + unit; frame({ ...now, [key]: +input.value }); }, onchange: async () => { const v = +input.value; await adjust(layer, item, { set: { [key]: v } }); if (key.startsWith("fade")) fading(layer, item, key === "fadeIn", v); } });
     return el("div", { className: "slide" }, el("label", { textContent: layer === "text" && key === "scale" ? "Size" : label, htmlFor: input.id }), input, shown);
   }), button("Reset", () => adjust(layer, item, { reset: true }), { disabled: no || !Object.keys(now).length })];
+}
+// a fade cannot be seen on a still picture: play that end of the clip
+function fading(layer, item, start, seconds) {
+  const c = S.layers[layer]?.[item];
+  if (!c) return;
+  const from = start ? c.start : Math.max(c.start, c.end - seconds - 0.5);
+  const play = () => { film.currentTime = from; film.play(); setTimeout(() => film.pause(), (Math.max(seconds, 0.5) + 0.5) * 1000); };
+  film.readyState > 1 ? play() : film.addEventListener("loadeddata", play, { once: true });
 }
 // the few things worth changing by hand for the selected clip
 function inspect() {
@@ -332,6 +361,8 @@ function inspect() {
   const parts = [el("h2", { textContent: NAMES[layer] }), el("p", { textContent: c.label })];
   const line = (...k) => el("div", { className: "line" }, ...k);
   const field = (label, set) => { const i = el("input", set); i.setAttribute("aria-label", label); return i; };
+  const top = layer === "camera" && over(now());
+  if (top) parts.push(el("p", { className: "warn", textContent: `${NAMES[top]} covers your webcam here, so changes to it will not show.` }), button(`Adjust the ${NAMES[top]} instead`, () => choose(top, under(top))));
   if (layer === "text") {
     const x = S.text[item], set = (look) => change({ op: "set", ...at, look });
     parts.push(typing("Words", x.text, (text) => change({ op: "set", ...at, text })), ...looks(x, set, ["top", "middle", "bottom"]));
@@ -391,7 +422,7 @@ const liked = new Set(JSON.parse(localStorage.getItem("liked") ?? "[]"));
 function tabs() {
   if (!TABS[mode].includes(tab)) tab = TABS[mode][0];
   for (const b of $("mode").children) b.setAttribute("aria-pressed", b.dataset.mode === mode);
-  $("tabs").replaceChildren(...TABS[mode].map((name) => { const b = button(name, () => { tab = name; tabs(); shelf(); }); b.setAttribute("role", "tab"); b.setAttribute("aria-selected", name === tab); return b; }));
+  $("tabs").replaceChildren(...TABS[mode].map((name) => { const b = button(name, () => { tab = name; $("find").value = ""; tabs(); shelf(); }); b.setAttribute("role", "tab"); b.setAttribute("aria-selected", name === tab); return b; }));
 }
 // planning shows the storyboard in the middle, editing shows the video
 function show(to) {
@@ -491,12 +522,18 @@ const ask2 = (question) => new Promise((done) => {
 const onClip = (set) => {
   const to = sel && ["text", "graphics", "shots", "camera"].includes(sel[0]) ? sel : front();
   if (!to) return toast("Put the playhead on a clip first");
-  pick(to);
+  choose(...to);
+  const top = to[0] === "camera" && over(now());
+  if (top) return toast(`${NAMES[top]} covers your webcam for this whole clip: pick the ${NAMES[top]} clip`);
   adjust(...to, set ? { set } : { reset: true });
 };
 const words = (place, accent) => async () => { const text = await ask2("Words to show at the playhead"); if (text) change({ op: "text", text, place, accent, at: now() }); };
 const graphic = (kind, question) => async () => { const text = await ask2(question); if (text) change({ op: "graphic", kind, words: text, at: now() }); };
-const across = (kind) => () => change({ op: "transition", kind, at: now() });
+const across = (kind) => async () => {
+  await change({ op: "transition", kind, at: now() });
+  const joins = S.layers.camera.slice(0, -1).map((c) => c.end).sort((a, b) => Math.abs(a - now()) - Math.abs(b - now()));
+  if (kind && over(joins[0])) toast(`That cut is under ${NAMES[over(joins[0])]}, so you will not see it there`);
+};
 const speed = (rate) => () => {
   const i = sel?.[0] === "camera" ? sel[1] : under("camera"), c = S.layers.camera[i];
   if (c) change({ op: "speed", from: c.from, until: c.until, rate });
@@ -605,7 +642,16 @@ const toggle = () => (film.paused ? film.play() : film.pause());
 $("play").onclick = toggle;
 $("back").onclick = () => go(now() - 1 / S.fps);
 $("fwd").onclick = () => go(now() + 1 / S.fps);
-function choose(k, i) { const c = S.layers[k][i]; range = null; highlight(); if (now() < c.start || now() >= c.end) go((c.start + c.end) / 2); else film.pause(); pick([k, +i]); }
+// the screen or a card sits on top of the webcam: a change under it cannot be seen
+const over = (t) => ["graphics", "shots"].find((k) => !S.hidden?.includes(k) && S.layers[k].some((c) => t >= c.start && t < c.end));
+const inSight = (c) => [(c.start + c.end) / 2, ...[...S.layers.shots, ...S.layers.graphics].map((o) => o.end + 0.1), c.start + 0.05].find((t) => t >= c.start && t < c.end && !over(t));
+function choose(k, i) {
+  const c = S.layers[k][i];
+  range = null; highlight();
+  if (now() < c.start || now() >= c.end || (k === "camera" && over(now()))) go((k === "camera" && inSight(c)) || (c.start + c.end) / 2);
+  else film.pause();
+  pick([k, +i]);
+}
 $("rows").onclick = (e) => { const b = e.target.closest(".lane button"); if (b && e.detail === 0) choose(b.dataset.k, b.dataset.i); }; // keyboard
 const second = (e) => { const r = $("marks").getBoundingClientRect(); return Math.min(S.seconds, Math.max(0, ((e.clientX - r.left) / r.width) * S.seconds)); };
 // numbers and playhead scrub, an empty spot highlights, a clip moves and its edges resize
@@ -653,7 +699,7 @@ $("wide").onpointermove = (e) => {
 $("wide").onpointerup = $("wide").onpointercancel = async (e) => {
   const d = drag;
   drag = null;
-  if (d?.kind === "clip" && !d.moved) go(d.t); // a plain click puts the playhead there
+  if (d?.kind === "clip" && !d.moved) (go((d.k === "camera" && over(d.t) && inSight(d.c)) || d.t), inspect()); // a plain click puts the playhead there
   if (!d || d.kind !== "clip" || !d.moved) return;
   const at = { layer: d.k, item: d.i };
   if (e.type !== "pointercancel") {
@@ -805,6 +851,7 @@ async function load() {
   // a new version: same place, new picture
   const at = film.currentTime;
   clear(); range = null; highlight();
+  film.addEventListener("loadeddata", () => { unpeek(); frame(); }, { once: true });
   film.src = `video?v=${S.version}`;
   film.currentTime = Math.min(at, S.seconds - 0.04);
   rows();

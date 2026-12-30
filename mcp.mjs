@@ -170,6 +170,12 @@ export function edit(dir, a) {
     const kept = keeps(c.cuts, t.duration, 1000);
     c.transitions = c.transitions.filter((x) => kept.some(([, end], i) => kept[i + 1] && kept[i + 1][0] - end > 0.001 && x.at >= end - 0.05 && x.at <= kept[i + 1][0] + 0.05));
   }
+  // a line rewritten by hand takes the fixed word too
+  for (const e of fix.length ? (c.respell ?? []) : []) {
+    const line = e.text.split(/\s+/).map((word) => ({ word }));
+    rename(HOME, line, fix);
+    e.text = line.map((w) => w.word).join(" ");
+  }
   if (fix.length || JSON.stringify(c) !== JSON.stringify(before)) write(back, JSON.stringify([...history, fix.length ? { ...before, said: words.map((w) => w.word) } : before].slice(-20)));
   write(file, JSON.stringify(c, null, 1));
   let fixed = 0;
