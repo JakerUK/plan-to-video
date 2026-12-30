@@ -13,8 +13,9 @@ their AI  ->  mcp.mjs  ->  transcribe.py   words and where a voice is heard (Whi
                            listen.mjs      finds sound effects between the words
                            feedback.mjs    checks every render, notes what the person changes
                            studio.mjs      the window beside the chat (studio.html): plays the render, shows its layers, takes notes
+                           kits.mjs        their own styles with real templates: hands over the guide, runs the kit's scripts, shows its pictures
                            library.mjs     searches styles and notes, returns four at most: theirs first, unproven ones marked
-~/.plan-to-video/          style.json, voice.md, fonts/, music/, library/, scores: theirs, never in the repository
+~/.plan-to-video/          style.json, voice.md, fonts/, music/, library/, styles/<id>/ (style.json, kit/, preview.mp4, poster.jpg), scores: theirs, never in the repository
 <video folder>/transcript.cuts.json        the whole edit: cuts, shots, graphics, text, sfx, music, shape
 ```
 
@@ -35,7 +36,8 @@ their AI  ->  mcp.mjs  ->  transcribe.py   words and where a voice is heard (Whi
 
 ## Style keys the server reads
 `colors`, `font`, `captionFont`, `graphicFont`, `weight`, `radius`, `animation` light|medium|heavy (light only fades),
-`background` plain|dots, `screen` full|window (how recordings are shown), `grade`, `music` {file, lufs, credit}, `rules`, `limits` (any key from references/guardrails.json, such as {"hold": 20}).
+`background` plain|dots, `screen` full|window (how recordings are shown), `grade`, `music` {file, lufs, credit}, `rules`, `limits` (any key from references/guardrails.json, such as {"hold": 20}),
+`amount` little|right|lot, or by part, such as {"zooms": "lot"} (right is the default; a video's mix.json wins).
 
 ## Checking it
 `npm test` is quick and needs no video. `npm run smoke` runs the server on a made-up ten second clip and leaves two pictures.

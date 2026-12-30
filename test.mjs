@@ -270,9 +270,9 @@ console.log("all good");
 
 // plan.mjs: a plan is whole, exact and inside the guardrails, and nothing is edited without a yes to that very plan
 {
-  const { approve, brief, drift, gate, isApproved, limits, problems, save } = await import("./plan.mjs");
+  const { amounts, approve, brief, drift, gate, isApproved, limits, problems, save, taste } = await import("./plan.mjs");
   for (const c of Object.keys(json("references/tags.json").category)) assert.match(brief(c), /Guardrails for/, c);
-  const beat = (start, end, x = {}) => ({ start, end, say: "Look at this", picture: "screen", show: "the Export button, cropped", text: "none", motion: "still", sound: "none", music: "none", out: "cut", why: "proves it works", ...x });
+  const beat = (start, end, x = {}) => ({ start, end, say: "Look at this", picture: "screen", show: "the Export button, cropped", text: "none", motion: "still", move: "none", sound: "none", music: "none", out: "cut", why: "proves it works", ...x });
   const plan = { category: "commentary", goal: "try it", sections: [{ name: "Hook", start: 0, end: 6, job: "show the result" }], beats: [beat(0, 3), beat(3, 6)] };
   assert.deepEqual(problems(plan), []);
   const wrong = (x) => problems({ ...plan, ...x }).join();
@@ -281,6 +281,20 @@ console.log("all good");
   assert.match(wrong({ beats: [beat(0, 3, { show: "some b-roll" }), beat(3, 6)] }), /too vague/);
   assert.match(wrong({ beats: [beat(0, 3, { text: "one two three four five six seven" }), beat(3, 6)] }), /7 words on screen/);
   assert.match(wrong({ beats: [beat(0, 6)] }), /hook has to land/);
+  // less is more: repeats and crowding are shown to be judged, never refused
+  assert.deepEqual(problems({ ...plan, beats: [beat(0, 3, { move: "Page flight", big: "the reveal" }), beat(3, 6, { move: "page flight" })] }), [], "a principle, not a block");
+  assert.match(wrong({ beats: [beat(0, 3, { move: "page flight", big: "it looks cool" }), beat(3, 6)] }), /too vague/);
+  assert.doesNotMatch(wrong({ beats: [beat(0, 3), beat(3, 40, { picture: "face" })] }), /changes of picture/, "calm is allowed");
+  const said = taste({ beats: [beat(0, 2, { move: "page zoom" }), beat(2, 4, { move: "flight", big: "the reveal" }), beat(4, 6, { move: "page zoom" }), beat(6, 8, { move: "none" })] }).join("\n");
+  assert.match(said, /0:02 flight, because the reveal[^]*"page zoom" 2 times, at 0:00, 0:04[^]*No calm next to: 0:02 flight[^]*Calm for 25%/);
+  // the middle is the default, and a person can go up or down
+  assert.match(brief("podcast"), /Just right[^]*- zooms: a quick jump/);
+  assert.match(brief("podcast", { amount: { zooms: "lot" } }), /- zooms: they want a lot[^]*- sounds: one on each/);
+  for (const [n, say] of [[4, "low side"], [30, "middle"], [58, "high side"]]) assert.match(taste({ category: "commentary", beats: Array.from({ length: n }, (_, i) => beat((i * 120) / n, ((i + 1) * 120) / n)) }).join(), new RegExp(`Cuts: \\d+ a minute, (on|in) the ${say}`));
+  assert(limits("podcast", { amount: "lot" }).pace[1] > limits("podcast").pace[1]);
+  assert.deepEqual(amounts("lot", { zooms: "little" }).zooms, "little");
+  assert.throws(() => amounts({ zooms: "tons" }), /amount is/);
+  assert.match(drift(plan, { graphics: [1, 2, 3].map(() => ({ kind: "list" })) }, 6).join(), /same "list" graphic 3 times/);
   assert.equal(limits("podcast", { limits: { hold: 30 } }).hold, 30, "their own limits win");
   assert.match(drift({ ...plan, beats: [beat(0, 6, { picture: "graphic" })] }, { sfx: [1, 2, 3], shots: [], graphics: [] }, 6).join(), /3 sound effects.*edit has none/);
   const dir = mkdtempSync(join(tmpdir(), "plan-"));
@@ -359,6 +373,30 @@ console.log("all good");
   console.log("mix: ok");
 }
 
+// a style with its own templates: found, explained and run through the MCP, and only what is inside it can run
+{
+  const { command, guide, kit, page } = await import("./kits.mjs");
+  const { genres, saveMix, direction } = await import("./mix.mjs");
+  const { search } = await import("./library.mjs");
+  const home = mkdtempSync(join(tmpdir(), "kit-")), dir = join(home, "styles", "wall");
+  mkdirSync(join(dir, "kit"), { recursive: true });
+  writeFileSync(join(home, "out.mjs"), "");
+  writeFileSync(join(dir, "kit", "GUIDE.md"), "---\nname: wall\n---\nRun DO plan.");
+  writeFileSync(join(dir, "kit", "make.mjs"), "console.log(process.cwd(), ...process.argv.slice(2))");
+  writeFileSync(join(dir, "style.json"), JSON.stringify({ name: "Paper wall", about: "A speaker in front of papers.", genre: "Documentary", category: "documentary", needs: "a filmed interview.", parts: ["paper wall"], guide: "kit/GUIDE.md", run: "kit/make.mjs" }));
+  const k = kit(home, "wall"), [cmd, args] = command(k, ["plan", "a b; exit"], "python");
+  assert.match(execFileSync(cmd, args, { cwd: home, encoding: "utf8" }), /plan a b; exit/);
+  assert(/real templates/.test(guide(k)) && /Run DO plan/.test(guide(k)) && !/name: wall/.test(guide(k)));
+  for (const bad of ["kit/../../../out.mjs", "kit/GUIDE.md", "kit/none.mjs"]) assert.throws(() => command(k, [bad], "python"));
+  assert.throws(() => page(k, "../../out.mjs"), /outside/);
+  assert.throws(() => kit(home, "../wall"), /no style called/);
+  assert.equal(genres(home).find((g) => g.id === "mine/wall").genre, "Documentary");
+  assert.match(direction(saveMix(home, { base: "mine/wall" }, home), home), /in_style with id "wall"/);
+  assert.equal(search("paper wall", new URL(".", import.meta.url).pathname.replace(/^\/(\w:)/, "$1"), home)[0].title, "Paper wall");
+  rmSync(home, { recursive: true, force: true });
+  console.log("kits: ok");
+}
+
 // quoted words become a cut that ends where the kept speech begins
 {
   const { find } = await import("./mcp.mjs");
@@ -377,6 +415,11 @@ console.log("all good");
   const { readable } = await import("./feedback.mjs");
   assert.throws(() => valid({ kind: "list", items: [] }), /1 to 5 items/);
   assert.throws(() => valid({ kind: "title", text: "x".repeat(80) }), /shorter/);
+  // a photo fills the frame from its first close view to its last, and never shows past its own edge
+  assert.throws(() => valid({ kind: "photo", file: "a.png", spot: [2, 0] }), /spot/);
+  const photo = page([{ kind: "photo", src: "a.png", ratio: 1.25, length: 6, spot: [0.95, 0.4], close: 0.2 }], theme({}, tmpdir())).html;
+  const [, px, py, pz] = photo.match(/translate\((-?[\d.]+)px,(-?[\d.]+)px\) scale\(([\d.]+)\)/).map(Number);
+  assert(pz === 5 && px >= 1920 - 1920 * pz && px <= 0 && py <= 0 && py >= 1080 - 1536 * pz);
   assert.throws(() => valid({ kind: "callout", file: "a.png", items: [{ text: "Export", spot: [2, 0] }] }), /spot/);
   const S = theme({ colors: { anchor: "#A64DFF" }, background: "dots" }, "nowhere");
   const { html, frames } = page([{ kind: "title", text: "<script>", length: 60 }], S);

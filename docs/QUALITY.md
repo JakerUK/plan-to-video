@@ -10,7 +10,7 @@ Take one frame per idea and answer honestly. One "no" means it is not finished.
 3. **Fill:** does the subject use the frame, or float in empty space? Empty space should look chosen.
 4. **Truth:** is there something real on screen (footage, a product, a number from the speaker), or only decoration?
 5. **Match:** does the picture add to the words, or just repeat them?
-6. **Variety:** put the frames side by side. Do they look like one film, but not one template?
+6. **Just right:** put the frames side by side. Can you point to the few moments that stand out? If the same trick keeps coming back, or everything stands out, keep the best one and calm the rest.
 7. **Neighbour test:** would this frame look out of place inside the references it came from?
 
 ## Product demos
@@ -20,7 +20,7 @@ Taken from a demo its owner loved, and a second one they called worse.
 - **One object carries the film.** The app's own popup, button or cursor turns into the logo, the window and the chart. Each scene grows out of it and folds back in. Fades are for small text only.
 - **Show it working.** One control used several times, slow then fast, landing on the beat, beats a wall of examples.
 - **Prove one thing with a picture** the viewer can check at a glance, with its source.
-- **Never excuse dead time.** `node measure.mjs film.mp4` says how much of it is frozen: the loved film 43%, the worse one 50%. Under 45% is the aim, but it only counts stillness: judge the movement too.
+- **Stillness is part of it.** The loved demo stood still for 43% of the time and the less loved one for 50%, so never add movement to fill a hold. A hold is only dead when there is nothing worth looking at.
 
 ## What makes a video feel cheap
 - Generic lines that could be about anything. Use the speaker's own example or number.

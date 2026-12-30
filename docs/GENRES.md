@@ -82,7 +82,7 @@ A linked name is a video in the library that shows the point. Everything else is
 - **Under 1 minute:** the result in the first second, one benefit, one next step. This is the natural length.
 - **3 to 5 minutes, or 10 or more:** do not make a long promo. Cut several shorts, or make a demo.
 - **Blocks:** `caption-camera-follow`, `parallax-device-dive`, `line-swap`, `count-up`, `cta-close`, `chat-thread` for comedy.
-- **Pace:** a change every one to three seconds, and one still moment for the point.
+- **Pace:** quick simple cuts, and one still moment for the point.
 - **Looks cheap:** a wide video shrunk to fit, text under the app's own buttons, neon captions.
 
 ## Gaps
