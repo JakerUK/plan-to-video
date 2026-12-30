@@ -11,8 +11,10 @@ import { LOOKS } from "./study.mjs";
 const json = (f) => JSON.parse(readFileSync(f, "utf8"));
 const RULES = json(join(dirname(fileURLToPath(import.meta.url)), "references", "guardrails.json"));
 const FILE = "plan.json", BOARD = "storyboard.html";
-export const FIELDS = { say: "the words spoken, or none", picture: Object.keys(LOOKS).join(" | "), show: "exactly what is seen", text: "words on screen, or none", motion: "what moves and how, or still", sound: "the effect and the moment it lands, or none", music: "what the music does, or none", out: "how it leaves: cut, fade, becomes the next shape", why: "the reason for this beat" };
+export const FIELDS = { say: "the words spoken, or none", picture: Object.keys(LOOKS).join(" | "), show: "exactly what is seen", text: "words on screen, or none", motion: "what moves and how, or still", move: "the designed animation by a short name, the same name each time it is used, or none for a plain cut, fade or hold", sound: "the effect and the moment it lands, or none", music: "what the music does, or none", out: "how it leaves: cut, fade, becomes the next shape", why: "the reason for this beat" };
 const NONE = /^(none|still)\.?$/i, VAGUE = /\b(something|some b-?roll|relevant|appropriate|nice|cool|engaging|dynamic|various|etc|tbd|tbc|todo|as needed)\b/i;
+// a few moments may be special: `big` says why the story needs it
+const BIG = "only on the few standout moments: why the story needs it here", plain = (b) => !b.move || NONE.test(b.move);
 const count = (s) => String(s ?? "").split(/\s+/).filter(Boolean).length;
 const clock = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
 
@@ -25,10 +27,10 @@ export function limits(category, style = {}) {
 export function brief(category, style) {
   const l = limits(category, style);
   return [
-    `Guardrails for ${category}${l.untested ? " (not yet tested against a studied video)" : ""}: ${l.pace.join(" to ")} cuts a minute, no picture over ${l.hold}s (${l.hold * 2}s to camera), at most ${l.sfx} effects a minute and ${l.text_words} words on screen at once, the hook lands by ${l.hook_by}s, music ${l.music_below_voice} dB or more under the voice.`,
+    `Guardrails for ${category}${l.untested ? " (not yet tested against a studied video)" : ""}: ${l.pace.join(" to ")} cuts a minute as a rule (calmer is fine), no picture over ${l.hold}s (${l.hold * 2}s to camera), at most ${l.sfx} effects a minute and ${l.text_words} words on screen at once, the hook lands by ${l.hook_by}s, music ${l.music_below_voice} dB or more under the voice.`,
     `Do: ${l.do.join("; ")}.`, `Never: ${l.never.join("; ")}.`,
     l.rules.length ? `Theirs, and these win: ${l.rules.join(" ")}` : "",
-    `Every beat: start, end, ${Object.entries(FIELDS).map(([k, v]) => `${k} (${v})`).join(", ")}.`,
+    `Every beat: start, end, ${Object.entries(FIELDS).map(([k, v]) => `${k} (${v})`).join(", ")}. And big (${BIG}).`,
   ].filter(Boolean).join("\n");
 }
 
@@ -49,7 +51,7 @@ export function problems(p, style = {}) {
     if (Math.abs(b.start - (all[i - 1]?.end ?? 0)) > 0.05) out.push(`${at}: starts at ${b.start}s, but the one before ends at ${all[i - 1]?.end ?? 0}s`);
     for (const k of Object.keys(FIELDS)) if (!String(b[k] ?? "").trim()) out.push(`${at}: ${k} is empty. ${FIELDS[k]}`);
     if (!LOOKS[b.picture]) out.push(`${at}: picture is one of ${Object.keys(LOOKS).join(", ")}`);
-    for (const k of ["show", "motion", "sound", "why"]) if (VAGUE.test(b[k] ?? "")) out.push(`${at}: "${b[k]}" is too vague to build. Say exactly what`);
+    for (const k of ["show", "motion", "sound", "why", "big"]) if (VAGUE.test(b[k] ?? "")) out.push(`${at}: "${b[k]}" is too vague to build. Say exactly what`);
     if (!NONE.test(b.text ?? "none")) {
       const n = count(b.text);
       if (n > l.text_words) out.push(`${at}: ${n} words on screen, at most ${l.text_words}`);
@@ -57,16 +59,30 @@ export function problems(p, style = {}) {
       const bare = (s) => String(s).toLowerCase().replace(/[^\p{L}\p{N} ]/gu, "").trim();
       if (n > 3 && bare(b.text) === bare(b.say)) out.push(`${at}: the text repeats the whole spoken line`);
     }
-    const most = b.picture === "face" ? l.hold * 2 : l.hold;
+    if (b.big && !plain(b) && all.some((x) => x !== b && same(x) === same(b))) out.push(`${at}: "${b.move}" is a standout moment, so use it nowhere else`);
+    const most = b.picture === "face" || b.big ? l.hold * 2 : l.hold;
     if (long > most) out.push(`${at}: one picture for ${long.toFixed(1)}s, at most ${most}s. Split it, or change what is seen`);
     if (!NONE.test(b.sound ?? "none")) effects++;
     if (i && b.start > 0) changes++;
   });
   const minutes = end / 60;
   if (effects > Math.max(2, l.sfx * minutes)) out.push(`${effects} beats with an effect in ${clock(end)}, at most ${Math.max(2, Math.floor(l.sfx * minutes))}`);
-  if (minutes >= 0.5 && (changes / minutes < l.pace[0] || changes / minutes > l.pace[1])) out.push(`${(changes / minutes).toFixed(0)} changes of picture a minute: ${p.category} sits between ${l.pace.join(" and ")}`);
+  if (minutes >= 0.5 && changes / minutes > l.pace[1]) out.push(`${(changes / minutes).toFixed(0)} changes of picture a minute: ${p.category} stays under ${l.pace[1]}`);
   if (p.beats[0].end > l.hook_by && p.beats[0].picture !== "face") out.push(`the first picture stays ${p.beats[0].end}s: the hook has to land by ${l.hook_by}s`);
   return out;
+}
+
+// special things are only special when they are rare: what stands out, what repeats, and how much room there is around it.
+// How many is right depends on the video, so this is shown to be judged and not blocked.
+const same = (b) => b.move.trim().toLowerCase();
+export function taste(p) {
+  const moves = {}, out = [], all = p.beats, calm = all.filter(plain).reduce((n, b) => n + b.end - b.start, 0);
+  for (const b of all) if (!plain(b)) (moves[same(b)] ??= []).push(clock(b.start));
+  const big = all.filter((b) => b.big), tight = all.filter((b, i) => b.big && [all[i - 1], all[i + 1]].some((x) => x && !plain(x)));
+  out.push(big.length ? `Standout moments: ${big.map((b) => `${clock(b.start)} ${plain(b) ? "a plain hold" : b.move}, because ${b.big}`).join("; ")}.` : "Standout moments: none named.");
+  for (const [m, at] of Object.entries(moves).sort((a, b) => b[1].length - a[1].length)) if (at.length > 1) out.push(`Repeated: "${m}" ${at.length} times, at ${at.join(", ")}.`);
+  if (tight.length) out.push(`No calm next to: ${tight.map((b) => `${clock(b.start)} ${b.move}`).join(", ")}.`);
+  return [...out, `Calm for ${Math.round((100 * calm) / all.at(-1).end)}% of the time.`];
 }
 
 // the same limits, on the edit itself: a plan can be kept to and still drift
@@ -75,6 +91,10 @@ export function drift(p, c, seconds, style = {}) {
   const most = Math.max(2, Math.floor((l.sfx * seconds) / 60));
   if ((c.sfx?.length ?? 0) > most) out.push(`${c.sfx.length} sound effects, at most ${most} for this length`);
   for (const t of c.text ?? []) if (count(t.text) > l.text_words) out.push(`"${t.text}" is ${count(t.text)} words, at most ${l.text_words}`);
+  for (const kind of new Set(c.graphics?.map((g) => g.kind))) {
+    const n = c.graphics.filter((g) => g.kind === kind).length;
+    if (kind && n > 2) out.push(`the same "${kind}" graphic ${n} times: keep the ones the story needs`);
+  }
   const drawn = c.graphics?.length ?? 0, shown = c.shots?.length ?? 0;
   if (planned("graphic", "text") && !drawn && !c.text?.length) out.push(`the plan has ${planned("graphic", "text")} graphics or text beats and the edit has none`);
   if (planned("screen", "real", "picture", "both") && !shown && !drawn) out.push(`the plan has ${planned("screen", "real", "picture", "both")} screens or b-roll and the edit has none`);
@@ -93,7 +113,7 @@ export function save(dir, p, style) {
   if (found.length) return `NOT SAVED, ${found.length} to fix:\n${found.slice(0, 25).join("\n")}${found.length > 25 ? `\nand ${found.length - 25} more` : ""}`;
   writeFileSync(join(dir, FILE), JSON.stringify(plan, null, 1));
   writeFileSync(join(dir, BOARD), board(plan, style));
-  return `${outline(plan)}\nSaved plan.json, and ${join(dir, BOARD)} for them to open. Show them the macro plan above and that file. Wait for a yes, then call plan with approve.`;
+  return `${outline(plan)}\n${taste(plan).join("\n")}\nLess is more: keep the best use of a repeated move and make the others a plain cut or hold, unless the repeat means something. Then save again.\nSaved plan.json, and ${join(dir, BOARD)} for them to open. Show them the macro plan above and that file. Wait for a yes, then call plan with approve.`;
 }
 export function approve(dir) {
   assert(existsSync(join(dir, FILE)), "no plan yet");
@@ -127,8 +147,11 @@ export function board(p, style = {}) {
   return `<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(p.title ?? "Storyboard")}</title><style>
 *{box-sizing:border-box}body{margin:0;padding:32px max(4vw,16px);background:${k.ground};color:${k.ink};font:15px/1.45 Geist,Inter,system-ui,sans-serif}h1{font-size:34px;line-height:1.1;margin:0 0 6px}h2{font-size:22px;margin:44px 0 2px}p{margin:0;color:${k.muted}}
 .strip{display:flex;gap:3px;margin:24px 0 0}.strip a{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;background:${k.card};color:inherit;padding:10px;text-decoration:none}
+.time+p{margin-top:8px}.taste{margin:16px 0 0;padding:0;list-style:none}.time{display:flex;gap:2px;margin-top:20px}.time i{height:26px;background:${k.card};border-radius:3px}.time .move{background:${k.muted}}.time .big{background:${k.accent}}article.big svg{border-color:${k.accent}}
 .beats{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:26px 20px;margin-top:16px}svg{width:100%;display:block;border:1px solid ${k.card};border-radius:6px}b{display:block;margin:8px 0 4px}dl{display:grid;grid-template-columns:62px 1fr;gap:2px 8px;margin:0}dt{color:${k.muted}}dd{margin:0}</style>
 <h1>${esc(p.title ?? "Storyboard")}</h1><p>${clock(end)}, ${esc(p.category)}${p.reference ? `, like ${esc(p.reference)}` : ""}. ${esc(p.goal)}</p>
 <nav class="strip">${p.sections.map((s, i) => `<a href="#s${i}" style="flex:${(s.end - s.start).toFixed(2)}">${esc(s.name)}</a>`).join("")}</nav>
-${p.sections.map((s, i) => `<h2 id="s${i}">${esc(s.name)}</h2><p>${clock(s.start)} to ${clock(s.end)}. ${esc(s.job)}</p><div class="beats">${beats(s).map(([b, n]) => `<article>${sketch(b, k, p.shape === "tall")}<b>${n}. ${clock(b.start)}, ${+(b.end - b.start).toFixed(1)}s</b><dl>${row("Say", b.say)}<dt>See</dt><dd>${esc(b.show)}</dd>${row("Text", b.text)}${row("Moves", b.motion)}${row("Sound", b.sound)}${row("Music", b.music)}${row("Leaves", b.out)}${row("Why", b.why)}</dl></article>`).join("")}</div>`).join("")}</html>`;
+<div class="time" role="img" aria-label="Calm, moving and standout beats in order">${p.beats.map((b) => `<i class="${b.big ? "big" : plain(b) ? "" : "move"}" title="${clock(b.start)} ${esc(plain(b) ? "calm" : b.move)}" style="flex:${(b.end - b.start).toFixed(2)}"></i>`).join("")}</div><p>Dark is calm, grey is a designed animation, colour is a standout moment.</p>
+<ul class="taste">${taste(p).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+${p.sections.map((s, i) => `<h2 id="s${i}">${esc(s.name)}</h2><p>${clock(s.start)} to ${clock(s.end)}. ${esc(s.job)}</p><div class="beats">${beats(s).map(([b, n]) => `<article${b.big ? ' class="big"' : ""}>${sketch(b, k, p.shape === "tall")}<b>${n}. ${clock(b.start)}, ${+(b.end - b.start).toFixed(1)}s</b><dl>${row("Say", b.say)}<dt>See</dt><dd>${esc(b.show)}</dd>${row("Text", b.text)}${row("Moves", b.motion)}${b.big ? row("Stands out", b.big) : ""}${row("Sound", b.sound)}${row("Music", b.music)}${row("Leaves", b.out)}${row("Why", b.why)}</dl></article>`).join("")}</div>`).join("")}</html>`;
 }

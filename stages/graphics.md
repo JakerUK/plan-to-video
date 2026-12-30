@@ -17,5 +17,5 @@ Every graphic: `kind`, `start`, `end`. `accent: true` on one thing at most. Pin 
 | callout | file, items 1-3 {text, note, at, spot [across, down] 0-1, size} | one thing in a picture or screenshot: ringed, enlarged, then named. Sound: `click` at each `at`, quiet `swoosh` 0.4s later |
 
 Example: `{"kind":"list","start":"77 every one of","end":"84 text up","title":"Two jobs","items":[{"text":"Voice into text","at":"78 one"},{"text":"Tidy it up","at":"80 two"}]}`
-Rules: two to six words a line, never the sentence being spoken. Real screen first: use `shots` if it can be shown.
+Rules: each kind has one animation, so the same kind again and again stops being special. Two to six words a line, never the sentence being spoken. Real screen first: use `shots` if it can be shown.
 Three to eight seconds. Do not follow a graphic with another unless they belong together. Never invent a number.

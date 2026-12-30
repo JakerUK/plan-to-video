@@ -1,5 +1,5 @@
 {
- "about": "Limits code checks on every plan and render. They are starting points, not laws: a person's own `limits` and `rules` in style.json win. pace: cuts a minute, [low, high]. hold: longest seconds one picture may stay (someone to camera may stay twice as long). sfx: most effects a minute. untested: no studied video in that category yet, so be ready to change it.",
+ "about": "Limits code checks on every plan and render. They are starting points, not laws: a person's own `limits` and `rules` in style.json win. pace: usual cuts a minute, [low, high]; only going over is refused, because calm is allowed. hold: longest seconds one picture may stay (someone to camera may stay twice as long). sfx: most effects a minute. untested: no studied video in that category yet, so be ready to change it.",
  "all": {
   "text_words": 6,
   "graphic": [
@@ -12,6 +12,7 @@
   "do": [
    "One thing to look at at a time",
    "Every cut, sound and movement has a reason you can say",
+   "Less is more: a few standout moments the story needs, each with its own idea, and calm holds and simple cuts around them",
    "Show the real thing before a drawing of it",
    "The point is clear with the sound off, and with the picture off",
    "Words stay up long enough to read twice"
@@ -20,6 +21,7 @@
    "Decoration: movement, icons or effects that point at nothing",
    "The sentence being spoken, written out on screen",
    "Two effects on one moment, or an effect on every cut",
+   "The same big animation again: the second time it is no longer special",
    "Made up numbers, quotes, logos or reviews",
    "Keys, emails, faces or messages that are private",
    "Footage, music or fonts without the right to use them",
@@ -94,7 +96,7 @@
    "sfx": 14,
    "do": [
     "Design the last held frame first",
-    "Overlap the moves: several things still moving half way through",
+    "Inside one move, overlap its layers, then let it rest",
     "Arrive fast, settle softly, then hold still for about half a second",
     "Sound lands on the exact frame of the contact",
     "One look for every picture, as if one person drew them"
