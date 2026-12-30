@@ -25,7 +25,7 @@ Judge short and long videos separately.
 
 ## It fills itself
 
-`fill.mjs` runs each night on GitHub (`.github/workflows/fill.yml`) with a Gemini key. It reads award lists, and Gemini watches the public YouTube link: nothing is downloaded. One model takes notes, a different one goes to each timed claim, and claims it cannot see are dropped. Fewer than three left, or no agreement about the sound, and the video stays out. A person answers yes or no to the first batch. It goes on alone only once its own judgement matches theirs (`ALONE` in `fill.mjs`, off for now). Cuts a minute are read from up to three one-minute stretches, so treat them as rough. `queue.json` is what is waiting, and why something was left out.
+`fill.mjs` runs each night on GitHub (`.github/workflows/fill.yml`) with a Gemini key. It reads award lists, and Gemini watches the public YouTube link: nothing is downloaded. One model takes notes, a different one goes to each timed claim, and claims it cannot see are dropped. Fewer than three left, or no agreement about the sound, and the video stays out. A person answers yes or no to the first batch. It goes on alone only once its own judgement matches theirs (`ALONE` in `fill.mjs`, off for now). Cuts a minute are read from up to three one-minute stretches, so treat them as rough. Styles are learned one at a time: `groups.json` holds the group being built, and more videos and Shorts for it come only from the makers' own channel lists. `queue.json` is what is waiting, and why something was left out.
 
 ## Measuring a video
 

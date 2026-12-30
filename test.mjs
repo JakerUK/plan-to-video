@@ -388,7 +388,8 @@ console.log("all good");
 
 // fill.mjs: the parts chosen for a close look never overlap, and always hold an ordinary stretch
 {
-  const { choose, spread } = await import("./fill.mjs");
+  const { choose, spread, entries } = await import("./fill.mjs");
+  assert.deepEqual(entries('<title>Short videos</title><entry><yt:videoId>5QdymRpOLtI</yt:videoId><title>Dogs &amp; cats</title><author><name>nature video</name></author></entry>'), [{ id: "5QdymRpOLtI", title: "Dogs & cats", creator: "nature video" }]);
   assert.deepEqual(spread({ seconds: 58 }), [{ kind: "the whole video", from: 0, to: 58 }]);
   for (const [seconds, effects] of [[320, ""], [4627, ""], [1522, "popup at 0:34, timer at 1:00, name tags at 1:10, a map at 14:02, wrong at 99:59"]]) {
     const all = spread({ seconds, effects });
