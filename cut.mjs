@@ -128,7 +128,7 @@ export function propose({ words: raw, silences, duration, pace = "calm", noises 
 }
 
 // The parts that stay, on whole frames so picture and sound keep the same length.
-export function keeps(cuts, duration, fps) {
+export function keeps(cuts, duration, fps, speed = []) {
   const frame = (t) => Math.round(t * fps) / fps;
   const out = [];
   let at = 0;
@@ -139,11 +139,19 @@ export function keeps(cuts, duration, fps) {
   }
   if (frame(duration) > at) out.push([at, frame(duration)]);
   assert(out.length, "the cuts would remove the whole recording");
-  return out;
+  if (!speed.length) return out;
+  // a sped or slowed stretch becomes its own part, carrying its rate as a third number
+  return out.flatMap(([a, b]) => {
+    const edges = [a, ...speed.flatMap((s) => [frame(s.start), frame(s.end)]).filter((t) => t > a && t < b).sort((x, y) => x - y), b];
+    return edges.slice(1).flatMap((end, i) => {
+      const from = edges[i], rate = speed.find((s) => frame(s.start) <= from && frame(s.end) >= end)?.rate ?? 1;
+      return end > from ? [rate === 1 ? [from, end] : [from, end, rate]] : [];
+    });
+  });
 }
 
 // old time -> new time. A time inside a removed part lands on the join.
-export const retime = (kept) => (t) => kept.reduce((sum, [a, b]) => sum + Math.min(Math.max(t - a, 0), b - a), 0);
+export const retime = (kept) => (t) => kept.reduce((sum, [a, b, rate = 1]) => sum + Math.min(Math.max(t - a, 0), b - a) / rate, 0);
 
 export function remap(words, cuts, kept) {
   const to = retime(kept);

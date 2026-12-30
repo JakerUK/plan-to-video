@@ -22,7 +22,7 @@ export function frames(dir, at) {
   const file = ["final.mp4", "draft.mp4"].map((f) => join(dir, f)).filter(existsSync).sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs)[0];
   assert(file, "nothing rendered yet: call render first");
   const { duration, fps } = probe(resolve(dir, c.source));
-  const kept = keeps(c.cuts, duration, fps), to = retime(kept), end = probe(file).duration;
+  const kept = keeps(c.cuts, duration, fps, c.speed), to = retime(kept), end = probe(file).duration;
   const wanted = (at?.length ? at.slice(0, 9).map((t) => ({ at: t, name: "" })) : [{ at: kept[0][0] + 1, name: "opening" }, ...moments(c)]).map((m) => ({ ...m, out: Math.min(to(m.at), end - 0.1) }));
   const [w, h] = execFileSync("ffprobe", ["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0", file], { encoding: "utf8" }).trim().split(",").map(Number);
   const tall = h > w, across = Math.min(wanted.length, tall ? 5 : 3), tile = tall ? 250 : 480;

@@ -19,7 +19,7 @@ export function desk(dir) {
   if (!existsSync(cuts(dir))) return {};
   const c = json(cuts(dir));
   const adjust = Object.fromEntries(["text", "graphics", "shots"].map((k) => [k, (c[k] ?? []).map((x) => x.adjust ?? {})]));
-  return { rev: statSync(cuts(dir)).mtimeMs, shape: c.shape, grade: typeof c.grade === "string" ? c.grade : "none", hidden: c.hidden ?? [], frames: c.frames ?? [], adjust, sfx: (c.sfx ?? []).map(({ name, volume = 0.25 }) => ({ name, volume })) };
+  return { rev: statSync(cuts(dir)).mtimeMs, shape: c.shape, grade: typeof c.grade === "string" ? c.grade : "none", hidden: c.hidden ?? [], frames: c.frames ?? [], transitions: c.transitions ?? [], speed: c.speed ?? [], adjust, sfx: (c.sfx ?? []).map(({ name, volume = 0.25 }) => ({ name, volume })) };
 }
 
 const files = (dir) => (existsSync(dir) ? readdirSync(dir, { recursive: true }).filter((f) => f.endsWith(".json")).map((f) => join(dir, f)) : []);
@@ -57,7 +57,7 @@ const LOUD = { click: 0.6, swoosh: 1 };
 export function change(c, kept, a) {
   const real = (t) => +original(kept, Number(t)).toFixed(2);
   // a sound placed at the very end would never be heard
-  const heard = (t) => real(Math.max(0, Math.min(Number(t), kept.reduce((n, [a, b]) => n + b - a, 0) - 0.3)));
+  const heard = (t) => real(Math.max(0, Math.min(Number(t), kept.reduce((n, [a, b, rate = 1]) => n + (b - a) / rate, 0) - 0.3)));
   const item = () => { const x = LISTS.includes(a.layer) && c[a.layer]?.[a.item]; assert(x, "that clip is gone"); return x; };
   const swap = (to) => ({ [a.layer]: c[a.layer].flatMap((x, i) => (i === a.item ? to(x) : [x])) });
   if (a.op === "cut") return { add: [{ start: real(a.from), end: real(a.to) }] };
@@ -98,6 +98,20 @@ export function change(c, kept, a) {
     assert(["text", "graphics", "shots"].includes(a.layer), "this kind of clip cannot be adjusted");
     item();
     return swap(({ adjust, ...x }) => { const now = next(adjust); return [now ? { ...x, adjust: now } : x]; });
+  }
+  // the cut nearest the playhead gets the transition; no kind takes it away again
+  if (a.op === "transition") {
+    const at = real(a.at), joins = kept.slice(1).flatMap(([from], i) => (from - kept[i][1] > 0.001 ? [[kept[i][1], from]] : []));
+    assert(joins.length, "there is no cut to put it on: split and remove a piece first");
+    const [end, start] = joins.sort((x, y) => Math.abs(x[0] - at) - Math.abs(y[0] - at))[0];
+    const rest = (c.transitions ?? []).filter((t) => t.at < end - 0.05 || t.at > start + 0.05);
+    return { transitions: [...rest, ...(a.kind ? [{ at: end, kind: a.kind }] : [])] };
+  }
+  if (a.op === "speed") {
+    const from = Number(a.from), until = Number(a.until), rate = Number(a.rate);
+    assert(until > from, "that clip is gone");
+    const rest = (c.speed ?? []).flatMap((s) => [{ ...s, end: Math.min(s.end, from) }, { ...s, start: Math.max(s.start, until) }].filter((x) => x.end - x.start > 0.02));
+    return { speed: [...rest, ...(rate === 1 ? [] : [{ start: from, end: until, rate }])].sort((x, y) => x.start - y.start) };
   }
   if (a.op === "hide") return { hidden: a.on ? [...new Set([...(c.hidden ?? []), a.layer])] : (c.hidden ?? []).filter((k) => k !== a.layer) };
   if (a.op === "set") {
@@ -170,7 +184,7 @@ async function apply(dir, a) {
   } else {
     assert(a.rev === statSync(cuts(dir)).mtimeMs, "the video just changed: try again");
     const c = json(cuts(dir)), source = probe(resolve(dir, c.source));
-    edit(dir, change(c, keeps(c.cuts, source.duration, source.fps), a));
+    edit(dir, change(c, keeps(c.cuts, source.duration, source.fps, c.speed), a));
   }
   try {
     await render(dir);

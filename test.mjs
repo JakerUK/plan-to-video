@@ -6,7 +6,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { keeps, propose, remap, render, silence } from "./cut.mjs";
+import { keeps, probe, propose, remap, render, silence } from "./cut.mjs";
 import { review, RULES } from "./review.mjs";
 import { check as checkSound, effects, find, music } from "./sound.mjs";
 import { missing, page, screen } from "./broll.mjs";
@@ -427,4 +427,34 @@ console.log("all good");
   await assert.rejects(upload(dir, "final.mp4", Readable.from("c")));
   rmSync(dir, { recursive: true, force: true });
   console.log("planning: ok");
+}
+// speed and transitions: times after a 2x stretch move with it, a transition keeps the length and redoes two parts only
+{
+  const { layers } = await import("./draft.mjs");
+  const { original } = await import("./studio.mjs");
+  const kept = keeps([{ start: 4, end: 5 }, { start: 8, end: 9 }], 12, 30, [{ start: 0, end: 4, rate: 2 }]);
+  assert.deepEqual(kept, [[0, 4, 2], [5, 8], [9, 12]]);
+  const made = layers({ sfx: [{ name: "pop", at: 6 }] }, [{ word: "Hi.", start: 6, end: 6.5 }], kept);
+  assert.equal(made.layers.sfx[0].start, 3);
+  assert.equal(made.layers.captions[0].start, 3);
+  assert.equal(original(kept, 3), 6);
+
+  const dir = mkdtempSync(join(tmpdir(), "move-"));
+  execFileSync("ffmpeg", ["-v", "error", "-f", "lavfi", "-i", "testsrc2=s=320x180:r=30:d=12", "-f", "lavfi", "-i", "sine=d=12", join(dir, "take.mp4")]);
+  writeFileSync(join(dir, "words.json"), JSON.stringify({ words: [] }));
+  const list = { source: "take.mp4", transcript: "words.json", cuts: [{ start: 4, end: 5 }, { start: 8, end: 9 }], music: "none" };
+  const run = (more) => {
+    writeFileSync(join(dir, "cuts.json"), JSON.stringify({ ...list, ...more }));
+    const out = execFileSync(process.execPath, [join(import.meta.dirname, "draft.mjs"), "cuts.json"], { cwd: dir, env: { ...process.env, PLAN_TO_VIDEO_HOME: dir }, encoding: "utf8" });
+    return { out, long: probe(join(dir, "draft.mp4")).duration };
+  };
+  const plain = run({});
+  for (const kind of ["dissolve", "zoom", "swipe", "shake"]) {
+    const done = run({ transitions: [{ at: 4, kind }] });
+    assert.match(done.out, /3 parts, 2 rendered, 1 reused/, kind);
+    assert(Math.abs(done.long - plain.long) < 0.05, `${kind} changed the length`);
+  }
+  assert(Math.abs(run({ speed: [{ start: 0, end: 4, rate: 2 }] }).long - (plain.long - 2)) < 0.1);
+  rmSync(dir, { recursive: true, force: true });
+  console.log("speed and transitions: ok");
 }

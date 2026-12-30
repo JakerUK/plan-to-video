@@ -10,8 +10,8 @@ import { dirname, extname, isAbsolute, join, relative, resolve } from "node:path
 import { createInterface } from "node:readline";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { check, note, rename, score } from "./feedback.mjs";
-import { grade as look, sound, tune, tidy } from "./draft.mjs";
-import { probe } from "./cut.mjs";
+import { grade as look, sound, tune, tidy, TRANSITIONS } from "./draft.mjs";
+import { keeps, probe } from "./cut.mjs";
 import { frames } from "./frames.mjs";
 import { KINDS, valid } from "./graphics.mjs";
 import { USE, find as tracks } from "./sound.mjs";
@@ -118,6 +118,14 @@ export function edit(dir, a) {
   if (a.hidden !== undefined) next.hidden = a.hidden.filter((k) => ["captions", "text", "graphics", "shots", "camera", "sfx", "music"].includes(k));
   if (a.splits !== undefined) next.splits = a.splits.filter(Number.isFinite);
   if (a.frames !== undefined) next.frames = a.frames.filter((f) => f.end > f.start && tidy(f.adjust)).map((f) => ({ start: f.start, end: f.end, adjust: tidy(f.adjust) }));
+  if (a.speed !== undefined) {
+    next.speed = a.speed.map((x) => span(x, "speed")).sort((x, y) => x.start - y.start);
+    next.speed.forEach((s, i, all) => {
+      assert(s.rate >= 0.25 && s.rate <= 4, "rate goes from 0.25 to 4");
+      assert(!i || all[i - 1].end <= s.start + 0.001, `speed changes overlap at ${s.start}`);
+    });
+    next.speed = next.speed.map(({ start, end, rate }) => ({ start, end, rate }));
+  }
   if (a.face !== undefined) (assert(a.face >= 0 && a.face <= 1, "face goes from 0 (left) to 1 (right)"), (next.face = a.face));
 
   // only changes made after they could watch a draft say anything about quality
@@ -135,6 +143,17 @@ export function edit(dir, a) {
   c.cuts = [...c.cuts.filter((_, i) => !gone.has(i)), ...c.maybe.filter((_, i) => taken.has(i)), ...added.map((x) => ({ reason: "retake", by: "hand", ...x }))].sort((x, y) => x.start - y.start);
   c.maybe = c.maybe.filter((_, i) => !taken.has(i));
   for (const x of c.cuts) assert(x.end > x.start && x.start >= 0, `bad cut ${x.start}-${x.end}`);
+  if (a.transitions !== undefined) {
+    const kept = keeps(c.cuts, t.duration, 1000);
+    next.transitions = a.transitions.map((x) => {
+      const near = when(words, x.at), seconds = x.seconds ?? 0.3;
+      const i = kept.findIndex(([, end], n) => kept[n + 1] && near >= end - 0.5 && near <= kept[n + 1][0] + 0.5);
+      assert(i >= 0, `no cut near ${near}: a transition goes on a cut`);
+      assert(Object.hasOwn(TRANSITIONS, x.kind), `transition kind is one of ${Object.keys(TRANSITIONS).join(", ")}`);
+      assert(seconds >= 0.1 && seconds <= 1, "a transition lasts 0.1 to 1 second");
+      return { at: kept[i][1], kind: x.kind, seconds };
+    });
+  }
   Object.assign(c, next);
   if (JSON.stringify(c) !== JSON.stringify(before)) write(back, JSON.stringify([...history, before].slice(-20)));
   write(file, JSON.stringify(c, null, 1));
@@ -147,7 +166,7 @@ export function edit(dir, a) {
 }
 const summary = (c) => {
   const left = c.cuts.reduce((s, x) => [Math.max(s[0], x.end), s[1] + Math.max(0, x.end - Math.max(x.start, s[0]))], [0, 0])[1];
-  return `${c.shape ?? "wide"}, ${c.cuts.length} cuts taking out ${Math.round(left)}s, ${c.maybe.length} maybe, ${["shots", "graphics", "text", "sfx"].map((k) => `${c[k]?.length ?? 0} ${k}`).join(", ")}`;
+  return `${c.shape ?? "wide"}, ${c.cuts.length} cuts taking out ${Math.round(left)}s, ${c.maybe.length} maybe, ${["shots", "graphics", "text", "sfx", "transitions", "speed"].map((k) => `${c[k]?.length ?? 0} ${k}`).join(", ")}`;
 };
 
 // Many apps give up on a tool after a minute. Long work carries on here, and the same call again picks it up.
@@ -311,6 +330,8 @@ export const TOOLS = {
       music: { ...S, description: "a file name, or none. Theirs applies by itself" },
       grade: { ...S, description: "camera colour: clean, bright, warm, cool or none" },
       shape: { ...S, enum: ["wide", "tall"], description: "tall is for Shorts, Reels and TikTok" }, face: { ...N, description: "tall only: where the face is, 0 left to 1 right" },
+      transitions: many({ at: S, kind: { ...S, enum: Object.keys(TRANSITIONS) }, seconds: N }, ["at", "kind"], "on a cut: picture only, the length stays. A plain cut is the default; zoom only when they ask"),
+      speed: many({ start: S, end: S, rate: N }, ["start", "end", "rate"], "play a stretch faster or slower, 0.25 to 4, voice pitch kept"),
       fix: many({ from: S, to: S }, ["from", "to"], "misheard words"),
       undo: { type: "boolean", description: "go back one edit" },
     }, ["folder"], (a) => (busy(need(a.folder)), a.undo || gate(need(a.folder)), edit(need(a.folder), a))),

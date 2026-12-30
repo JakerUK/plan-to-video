@@ -35,8 +35,9 @@ fieldset{border:0;margin:0;padding:0;display:flex;gap:6px}fieldset button{flex:1
 .voice .lane i,.wave{position:absolute;top:0;height:20px}.voice .lane i{background:#ffffff0a;border-radius:3px;overflow:hidden}.wave{left:0;width:100%;pointer-events:none}.lane button .wave{z-index:-1;top:1px}
 .lane button.new::before{content:"";position:absolute;right:3px;top:3px;width:6px;height:6px;border-radius:50%;background:#ffd60a}
 .tile>button{position:absolute;inset:0;height:auto;width:100%;z-index:1;border-radius:3px}.demo{overflow:hidden}.demo b{position:absolute;width:auto;height:auto;font-size:15px;text-shadow:0 0 4px #000,0 0 4px #000}.demo.top b{top:6px}.demo.accent b{color:var(--blue)}.demo[class*=g-]{background:#101012}.demo[class*=g-] img{display:none}
-.tile:hover .demo img{animation:1.2s ease-in-out infinite alternate}.tile:hover .demo b{animation:rise 1.2s ease-out infinite}.tile:hover .punch img{animation-name:punch}.tile:hover .close img{animation-name:close}.tile:hover .tilt img{animation-name:tilt}.tile:hover .dim img{animation-name:dim}.tile:hover .fin img{animation-name:dim0}.tile:hover .fout img{animation-name:out0}
-@keyframes rise{from{transform:translateY(8px);opacity:0}30%{transform:none;opacity:1}}@keyframes punch{to{transform:scale(1.15)}}@keyframes close{to{transform:scale(1.4)}}@keyframes tilt{to{transform:rotate(-4deg) scale(1.12)}}@keyframes dim{to{opacity:.55}}@keyframes dim0{from{opacity:0}to{opacity:1}}@keyframes out0{from{opacity:1}to{opacity:0}}
+.tile:hover .demo img{animation:1.2s ease-in-out infinite alternate}.tile:hover .demo b{animation:rise 1.2s ease-out infinite}.tile:hover .punch img{animation-name:punch}.tile:hover .close img{animation-name:close}.tile:hover .tilt img{animation-name:tilt}.tile:hover .dim img{animation-name:dim}.tile:hover .fin img{animation-name:dim0}.tile:hover .fout img{animation-name:out0}.demo img+img{position:absolute;inset:0}.demo:is(.dissolve,.zoom,.swipe) img:first-child{filter:hue-rotate(140deg)}.tile:hover .dissolve img+img{animation-name:out0}.tile:hover .zoom img+img{animation-name:zoom0}.tile:hover .swipe img+img{animation-name:swipe}.tile:hover .shake img{animation:shake .25s linear infinite}.tile:hover .fast img{animation:shake .5s linear infinite}.tile:hover .slow img{animation:punch 3s linear infinite alternate}
+.cut{position:absolute;top:50%;z-index:2;width:12px;height:12px;margin:-6px 0 0 -6px;background:#fff;box-shadow:0 0 0 1px #0008;transform:rotate(45deg);pointer-events:none}
+@keyframes rise{from{transform:translateY(8px);opacity:0}30%{transform:none;opacity:1}}@keyframes punch{to{transform:scale(1.15)}}@keyframes close{to{transform:scale(1.4)}}@keyframes tilt{to{transform:rotate(-4deg) scale(1.12)}}@keyframes dim{to{opacity:.55}}@keyframes dim0{from{opacity:0}to{opacity:1}}@keyframes out0{from{opacity:1}to{opacity:0}}@keyframes zoom0{to{transform:scale(2.2);opacity:0}}@keyframes swipe{to{transform:translateX(-100%)}}@keyframes shake{25%{transform:translate(-4px,2px)}75%{transform:translate(4px,-2px)}}
 #grade{display:grid;grid-template-columns:repeat(3,1fr)}#grade button{height:auto;padding:2px}#grade img{width:100%;display:block;border-radius:3px}
 details summary{color:var(--mut);cursor:default}details[open]{display:flex;flex-direction:column;gap:6px}
 .lane button i{position:absolute;top:0;bottom:0;z-index:-1;pointer-events:none}.row.pic{height:42px}.row.pic .lane,.row.pic .lane button{height:36px}.row.pic .lane button{align-items:flex-end;text-shadow:0 0 3px #000,0 0 3px #000}
@@ -177,6 +178,11 @@ function rows() {
     if (ends.length > 1) row.style.height = `${ends.length * 24 + 4}px`;
     return row;
   }));
+  const lane = $("rows").querySelector('[data-k=camera]')?.parentElement;
+  for (const t of S.transitions ?? []) {
+    const c = S.layers.camera.find((c) => Math.abs(c.until - t.at) < 0.05);
+    if (c) { const mark = el("em", { className: "cut", title: t.kind }); mark.style.left = X(c.end); lane?.append(mark); }
+  }
   const voice = S.layers.camera.map((c, i) => { const v = el("i", { title: "Your voice" }); v.style.cssText = `left:${X(c.start)};width:${X(c.end - c.start)}`; v.dataset.i = i; return v; });
   $("rows").children[Object.keys(NAMES).indexOf("camera")].after(el("div", { className: "row voice" }, el("div", { className: "name" }, el("span", { textContent: "Voice" })), el("div", { className: "lane" }, ...voice)));
   ruler();
@@ -445,14 +451,19 @@ const onClip = (set) => {
 };
 const words = (place, accent) => () => { const text = ask2("Words to show at the playhead"); if (text) change({ op: "text", text, place, accent, at: now() }); };
 const graphic = (kind, question) => () => { const text = ask2(question); if (text) change({ op: "graphic", kind, words: text, at: now() }); };
+const across = (kind) => () => change({ op: "transition", kind, at: now() });
+const speed = (rate) => () => {
+  const i = sel?.[0] === "camera" ? sel[1] : under("camera"), c = S.layers.camera[i];
+  if (c) change({ op: "speed", from: c.from, until: c.until, rate });
+};
 const ADDS = {
   Text: [["Title", "top", words("top")], ["Big middle", "middle", words("middle")], ["Highlight", "middle accent", words("middle", true)]],
   Graphics: [["Title card", "g-title", graphic("title", "Title")], ["Quote", "g-say", graphic("say", "The line to show big")], ["List", "g-list", graphic("list", "Up to five points, with commas between")], ["Number", "g-count", graphic("count", "The number to count up to")], ["Keys", "g-keys", graphic("keys", "Keys to press, with commas between")]],
-  Effects: [["Punch in", "punch", () => onClip({ scale: 115 })], ["Close up", "close", () => onClip({ scale: 140 })], ["Tilt", "tilt", () => onClip({ rotate: -4, scale: 112 })], ["Dim", "dim", () => onClip({ opacity: 55 })], ["Remove", "none", () => onClip()]],
-  Transitions: [["From black", "fin", () => onClip({ fadeIn: 0.4 })], ["To black", "fout", () => onClip({ fadeOut: 0.4 })], ["Plain cut", "none", () => onClip({ fadeIn: 0, fadeOut: 0 })]],
+  Effects: [["Punch in", "punch", () => onClip({ scale: 115 })], ["Close up", "close", () => onClip({ scale: 140 })], ["Tilt", "tilt", () => onClip({ rotate: -4, scale: 112 })], ["Dim", "dim", () => onClip({ opacity: 55 })], ["2× speed", "fast", speed(2)], ["Half speed", "slow", speed(0.5)], ["Normal speed", "none", speed(1)], ["Remove", "none", () => onClip()]],
+  Transitions: [["Dissolve", "dissolve", across("dissolve")], ["Zoom", "zoom", across("zoom")], ["Swipe", "swipe", across("swipe")], ["Shake", "shake", across("shake")], ["From black", "fin", () => onClip({ fadeIn: 0.4 })], ["To black", "fout", () => onClip({ fadeOut: 0.4 })], ["Plain cut", "none", across(null)]],
 };
 const adds = (kind) => el("div", { className: "tiles" }, ...ADDS[kind].map(([name, demo, click]) => {
-  const show = el("span", { className: `thumb demo ${demo}` }, ...(S.video ? [el("img", { src: "look/none", alt: "" })] : []), el("b", { textContent: demo.startsWith("g-") || kind === "Text" ? { "g-list": "• • •", "g-count": "123", "g-keys": "⌘ K", "g-say": "“ ”" }[demo] ?? "Aa" : "" }));
+  const show = el("span", { className: `thumb demo ${demo}` }, ...(S.video ? [...(["dissolve", "zoom", "swipe"].includes(demo) ? [el("img", { src: "look/cool", alt: "" })] : []), el("img", { src: "look/none", alt: "" })] : []), el("b", { textContent: demo.startsWith("g-") || kind === "Text" ? { "g-list": "• • •", "g-count": "123", "g-keys": "⌘ K", "g-say": "“ ”" }[demo] ?? "Aa" : "" }));
   return el("article", { className: "tile" }, button("", () => (S.rev ? click() : toast("Make a draft first")), { title: name, ariaLabel: name }), show, el("small", { textContent: name }));
 }));
 // style references as pictures: the person's own first, then the library, narrowed by one tap

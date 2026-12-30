@@ -34,7 +34,7 @@ function edit(dir, file) {
     let made = one;
     if (!made) {
       const c = json(join(dir, "transcript.cuts.json")), source = probe(resolve(dir, c.source));
-      made = layers(c, json(resolve(dir, c.transcript)).words, keeps(c.cuts, source.duration, source.fps));
+      made = layers(c, json(resolve(dir, c.transcript)).words, keeps(c.cuts, source.duration, source.fps, c.speed));
     }
     known.clear();
     known.set(key, { ...made, fps, seconds: duration });
@@ -53,7 +53,7 @@ const text = (v, most) => String(v ?? "").trim().slice(0, most);
 // finished time back to the recording, which is what edit wants
 export function original(kept, at) {
   let left = at;
-  for (const [a, b] of kept) { if (left <= b - a) return a + left; left -= b - a; }
+  for (const [a, b, rate = 1] of kept) { const long = (b - a) / rate; if (left <= long) return a + left * rate; left -= long; }
   return kept.at(-1)[1];
 }
 export function add(dir, n) {

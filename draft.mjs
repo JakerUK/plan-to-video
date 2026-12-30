@@ -11,6 +11,8 @@
 //   "grade": "clean" | "bright" | "warm" | "cool" | "none" or { "brightness", "contrast", "saturation", "gamma", "lut" }
 //   "adjust" on any text, graphic or shot: { "scale": 100, "x": 0, "y": 0, "rotate": 0, "opacity": 100, "fadeIn": 0, "fadeOut": 0 }
 //   and on pictures "cropL", "cropT", "cropR", "cropB": percent trimmed off that side
+//   "speed": [{ "start": 3, "end": 6, "rate": 2 }]        that stretch plays faster or slower, voice pitch kept
+//   "transitions": [{ "at": 7.1, "kind": "dissolve" | "zoom" | "swipe" | "shake", "seconds": 0.3 }]   on a cut: picture only, length unchanged
 //   "frames": [{ "start": 3, "end": 6, "adjust": { "scale": 115 } }]   the same for the camera over that stretch
 import assert from "node:assert";
 import { execFile, execFileSync, spawnSync } from "node:child_process";
@@ -113,8 +115,24 @@ export function grade(g = "none") {
 
 // what one kept part [a, b] shows, in its own time. `to` turns a time in the recording into a time in the finished video,
 // so a screen recording or a graphic plays straight through the cuts made in the voice above it.
+// how each transition is drawn: ffmpeg's own, and a shake is a plain cut that rattles
+export const TRANSITIONS = { dissolve: "fade", zoom: "zoomin", swipe: "slideleft", shake: "fade" };
+// the transitions touching kept part i: half of each sits on either side of its cut
+export function joins(kept, i, transitions = []) {
+  const at = (j) => {
+    const [, end] = kept[j] ?? [], [start] = kept[j + 1] ?? [];
+    if (end === undefined || start === undefined || start - end < 0.001) return;
+    const t = transitions.find((x) => x.at >= end - 0.05 && x.at <= start + 0.05);
+    if (!t) return;
+    const length = ([a, b, r = 1]) => (b - a) / r;
+    return { kind: t.kind, seconds: +Math.min(t.seconds ?? 0.3, length(kept[j]), length(kept[j + 1])).toFixed(3), from: end, to: start, fromRate: kept[j][2] ?? 1, toRate: kept[j + 1][2] ?? 1 };
+  };
+  const before = at(i - 1), after = at(i);
+  return before || after ? { join: { before, after } } : {};
+}
+
 export function part([a, b], words, { shots = [], text = [], sfx = [], graphics = [], frames = [], most } = {}, to = (t) => t) {
-  const clip = (s, e) => ({ start: Math.max(s, a) - a, end: Math.min(e, b) - a });
+  const clip = (s, e) => ({ start: to(Math.max(s, a)) - to(a), end: to(Math.min(e, b)) - to(a) });
   const played = (s) => +(to(Math.max(a, s.start)) - to(s.start)).toFixed(4);
   const here = (list) => list.filter((s) => s.start < b && s.end > a);
   // an adjusted clip also needs to know where in itself this part is, so a fade runs once across the cuts
@@ -127,7 +145,7 @@ export function part([a, b], words, { shots = [], text = [], sfx = [], graphics 
     // text carried over a join does not fade again
     text: here(text).map(words_on),
     ...(here(frames).some((f) => tidy(f.adjust)) ? { frames: here(frames).filter((f) => tidy(f.adjust)).map((f) => ({ ...clip(f.start, f.end), ...placed(f) })) } : {}),
-    sfx: sfx.filter((x) => x.at >= a && x.at < b).map((x) => ({ name: x.name, at: x.at - a, volume: x.volume ?? 0.25 })),
+    sfx: sfx.filter((x) => x.at >= a && x.at < b).map((x) => ({ name: x.name, at: to(x.at) - to(a), volume: x.volume ?? 0.25 })),
     captions: lines(words.filter((w) => (w.start + w.end) / 2 >= a && (w.start + w.end) / 2 < b), most).map((l) => ({ ...l, ...clip(l.start, l.end) })),
     // a graphic covers a shot, so it comes last
     shots: [
@@ -143,7 +161,7 @@ export function layers(edit, words, kept) {
   const said = ([a, b]) => words.filter((w) => w.start < b && w.end > a).slice(0, 6).map((w) => w.word).join(" ");
   const music = edit.music?.file ?? edit.music;
   return { kept, layers: {
-    captions: kept.flatMap((k) => part(k, words, { most: edit.shape === "tall" ? 24 : 42 }, to).captions.map((c) => clip(c.text, k[0] + c.start, k[0] + c.end))),
+    captions: kept.flatMap((k) => part(k, words, { most: edit.shape === "tall" ? 24 : 42 }, to).captions.map((c) => ({ label: String(c.text), start: +(to(k[0]) + c.start).toFixed(3), end: +(to(k[0]) + c.end).toFixed(3) }))),
     text: (edit.text ?? []).map((t) => clip(t.text, t.start, t.end)),
     graphics: (edit.graphics ?? []).map((g) => clip(g.title ?? g.text ?? g.sub ?? g.kind, g.start, g.end)),
     shots: (edit.shots ?? []).map((s) => clip(s.title || basename(s.file), s.start, s.end)),
@@ -228,7 +246,7 @@ async function main(args) {
   const own = join(process.env.PLAN_TO_VIDEO_HOME || join(homedir(), ".plan-to-video"), "fonts");
   const fonts = existsSync(own);
   if (fonts) cpSync(own, join(cache, "fonts"), { recursive: true });
-  const kept = keeps(edit.cuts, duration, fps);
+  const kept = keeps(edit.cuts, duration, fps, edit.speed);
   const to = retime(kept);
   // graphics and the windows round screen recordings are drawn first, in finished-video time
   const shots = (on.shots ?? []).map((s) => {
@@ -254,22 +272,39 @@ async function main(args) {
   let w = cards.length;
   for (const s of shots) if (s.box) s.back = art.files[w++];
 
-  const names = kept.map((span) => {
+  const names = kept.map((span, index) => {
     const p = part(span, words, { shots, text: on.text, sfx: on.sfx, graphics: cards, frames: off.has("camera") ? [] : on.frames, most: tall ? 24 : 42 }, to);
     if (off.has("captions")) p.captions = [];
+    const rate = span[2] ?? 1;
+    if (!off.has("camera")) Object.assign(p, joins(kept, index, edit.transitions));
     const stamps = [edit.source, ...p.shots.map((s) => s.file)].map((f) => statSync(f).mtimeMs);
     const name = createHash("sha1").update(JSON.stringify([2, span, p, stamps, height, shape, edit.face, at(edit.source), style, colour, gpu])).digest("hex").slice(0, 16);
     const out = join(cache, `${name}.mkv`);
     if (existsSync(out)) return `${name}.mkv`;
-    const length = span[1] - span[0];
+    const length = (span[1] - span[0]) / rate;
     const fit = `scale=${width}:${height}:force_original_aspect_ratio=decrease,pad=${width}:${height}:(ow-iw)/2:(oh-ih)/2:color=0x050507,setsar=1,fps=${fps}`;
     // a tall video cuts the camera down around the face
     const face = Math.min(1, Math.max(0, Number(edit.face ?? 0.5)));
     const camera = tall ? `scale=${width}:${height}:force_original_aspect_ratio=increase,crop=${width}:${height}:'min(max(iw*${face}-ow/2,0),iw-ow)':(ih-oh)/2,setsar=1,fps=${fps}` : fit;
     const frames = p.frames ?? [];
-    const graph = [`[0:v]setpts=PTS-STARTPTS,${colour ? `${colour},` : ""}${camera}${frames.length ? `,split=${frames.length + 1}[v0]${frames.map((_, i) => `[c${i}]`).join("")}` : "[v0]"}`];
-    const inputs = ["-ss", span[0].toFixed(4), "-t", length.toFixed(4), "-i", at(edit.source)];
-    let input = 0, layer = 0;
+    const graph = [`[0:v]setpts=(PTS-STARTPTS)/${rate},${colour ? `${colour},` : ""}${camera}[base]`];
+    const inputs = ["-ss", span[0].toFixed(4), "-t", (span[1] - span[0]).toFixed(4), "-i", at(edit.source)];
+    let input = 0, layer = 0, base = "base";
+    // a transition is made from the camera either side of the cut, borrowing footage the cut removed
+    for (const [side, j] of Object.entries(p.join ?? {})) {
+      if (!j) continue;
+      const half = j.seconds / 2;
+      const [one, two] = [[j.from, j.fromRate], [j.to, j.toRate]].map(([edge, r]) => {
+        inputs.push("-ss", Math.max(0, edge - half * r).toFixed(4), "-t", (j.seconds * r).toFixed(4), "-i", at(edit.source));
+        graph.push(`[${++input}:v]setpts=(PTS-STARTPTS)/${r},${colour ? `${colour},` : ""}${camera},tpad=stop_mode=clone:stop_duration=${j.seconds},trim=duration=${j.seconds},format=yuv420p,settb=AVTB[j${input}]`);
+        return `[j${input}]`;
+      });
+      const late = side === "after", shake = j.kind === "shake" ? ",crop=iw*0.94:ih*0.94:x='(iw-ow)/2*(1+sin(t*95))':y='(ih-oh)/2*(1+cos(t*71))',scale=${width}:${height}" : "";
+      graph.push(`${one}${two}xfade=transition=${TRANSITIONS[j.kind]}:duration=${j.kind === "shake" ? (1 / fps).toFixed(4) : j.seconds}:offset=${j.kind === "shake" ? half : 0}${shake.replace("${width}", width).replace("${height}", height)},trim=${late ? `end=${half}` : `start=${half}`},setpts=PTS-STARTPTS+${late ? (length - half).toFixed(4) : 0}/TB[x${side}]`);
+      graph.push(`[${base}][x${side}]overlay=enable='${late ? `gte(t,${(length - half - 0.001).toFixed(4)})` : `lt(t,${(half - 0.001).toFixed(4)})`}':eof_action=pass[b${side}]`);
+      base = `b${side}`;
+    }
+    graph.push(`[${base}]${frames.length ? `split=${frames.length + 1}[v0]${frames.map((_, i) => `[c${i}]`).join("")}` : "null[v0]"}`);
     const scale = height / FRAME[shape].h;
     // size, turn, see-through and fades for one overlay. `box` is where it sits, when it is not the whole frame
     const move = (s, box) => {
@@ -329,7 +364,7 @@ async function main(args) {
     writeFileSync(join(cache, `${name}.ass`), ass(p.captions, style, p.text, shape));
     graph.push(`[v${layer}]subtitles=${name}.ass${fonts ? ":fontsdir=fonts" : ""}[v]`);
     const effects = p.sfx.map((x) => ({ ...x, ...sound(x.name) }));
-    graph.push(`[0:a]afade=t=in:d=0.008,afade=t=out:st=${Math.max(length - 0.008, 0).toFixed(3)}:d=0.008,aresample=48000${effects.length ? "[voice]" : "[a]"}`);
+    graph.push(`[0:a]${rate === 1 ? "" : `atempo=${Math.sqrt(rate)},atempo=${Math.sqrt(rate)},`}afade=t=in:d=0.008,afade=t=out:st=${Math.max(length - 0.008, 0).toFixed(3)}:d=0.008,aresample=48000${effects.length ? "[voice]" : "[a]"}`);
     effects.forEach((x, i) => graph.push(`[${input + 1 + i}:a]atrim=start=${Number(x.trim) || 0},asetpts=PTS-STARTPTS,aresample=48000,adelay=${Math.round(x.at * 1000)}:all=1,volume=${Number(x.volume)}[x${i}]`));
     if (effects.length) graph.push(`[voice]${effects.map((_, i) => `[x${i}]`).join("")}amix=inputs=${effects.length + 1}:duration=first:normalize=0[a]`);
     inputs.push(...effects.flatMap((x) => ["-i", at(join(HERE, x.file))]));
