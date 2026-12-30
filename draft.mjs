@@ -264,12 +264,13 @@ export function tune(m, dir, home) {
   assert(lufs <= -20 && lufs >= -60, "music lufs goes from -60 (barely there) to -20; the voice is at -14");
   return { file, lufs, credit: t.credit };
 }
-const loudness = (file) => {
+// reads the whole track, so once for each file: the live view asks after every change
+const loudness = (file) => once(file, "loudness", () => {
   const log = spawnSync("ffmpeg", ["-hide_banner", "-nostats", "-t", "240", "-i", file, "-vn", "-af", "ebur128", "-f", "null", "-"], { encoding: "utf8" }).stderr;
   const value = +log.slice(log.lastIndexOf("Summary")).match(/I:\s+(-?[\d.]+)/)?.[1];
   assert(Number.isFinite(value) && value > -69, `no usable sound in ${file}`);
   return value;
-};
+});
 // the graphics card encodes several times faster, where there is one
 const nvenc = () => !spawnSync("ffmpeg", ["-v", "error", "-f", "lavfi", "-i", "color=s=256x256:d=0.1", "-c:v", "h264_nvenc", "-f", "null", "-"]).status;
 const ffmpeg = (args, cwd, timeout = 0) => new Promise((done, fail) => execFile("ffmpeg", args, { cwd, maxBuffer: 1 << 26, timeout, killSignal: "SIGKILL" }, (e, _, err) => (e ? fail(Object.assign(new Error(err.slice(-1500) || "the renderer stopped responding"), { stalled: e.killed })) : done())));
