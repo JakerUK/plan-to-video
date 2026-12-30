@@ -37,7 +37,7 @@ fieldset{border:0;margin:0;padding:0;display:flex;gap:6px}fieldset button{flex:1
 .tile>button{position:absolute;inset:0;height:auto;width:100%;z-index:1;border-radius:3px}.demo{overflow:hidden}.demo b{position:absolute;width:auto;height:auto;font-size:15px;text-shadow:0 0 4px #000,0 0 4px #000}.demo.top b{top:6px}.demo.accent b{color:var(--blue)}.demo[class*=g-]{background:#101012}.demo[class*=g-] img{display:none}
 .tile:hover .demo img{animation:1.2s ease-in-out infinite alternate}.tile:hover .demo b{animation:rise 1.2s ease-out infinite}.tile:hover .punch img{animation-name:punch}.tile:hover .close img{animation-name:close}.tile:hover .tilt img{animation-name:tilt}.tile:hover .dim img{animation-name:dim}.tile:hover .fin img{animation-name:dim0}.tile:hover .fout img{animation-name:out0}.demo img+img{position:absolute;inset:0}.demo:is(.dissolve,.zoom,.swipe) img:first-child{filter:hue-rotate(140deg)}.tile:hover .dissolve img+img{animation-name:out0}.tile:hover .zoom img+img{animation-name:zoom0}.tile:hover .swipe img+img{animation-name:swipe}.tile:hover .shake img{animation:shake .25s linear infinite}.tile:hover .fast img{animation:shake .5s linear infinite}.tile:hover .slow img{animation:punch 3s linear infinite alternate}
 .cut{position:absolute;top:50%;z-index:2;width:12px;height:12px;margin:-6px 0 0 -6px;background:#fff;box-shadow:0 0 0 1px #0008;transform:rotate(45deg);pointer-events:none}
-@keyframes rise{from{transform:translateY(8px);opacity:0}30%{transform:none;opacity:1}}@keyframes punch{to{transform:scale(1.15)}}@keyframes close{to{transform:scale(1.4)}}@keyframes tilt{to{transform:rotate(-4deg) scale(1.12)}}@keyframes dim{to{opacity:.55}}@keyframes dim0{from{opacity:0}to{opacity:1}}@keyframes out0{from{opacity:1}to{opacity:0}}@keyframes zoom0{to{transform:scale(2.2);opacity:0}}@keyframes swipe{to{transform:translateX(-100%)}}@keyframes shake{25%{transform:translate(-4px,2px)}75%{transform:translate(4px,-2px)}}
+@keyframes rise{from{transform:translateY(8px);opacity:0}30%{transform:none;opacity:1}}@keyframes punch{to{transform:scale(1.15)}}@keyframes close{to{transform:scale(1.4)}}@keyframes tilt{to{transform:rotate(-4deg) scale(1.12)}}@keyframes dim{to{opacity:.55}}@keyframes dim0{from{opacity:0}to{opacity:1}}dialog{margin:auto;width:320px;padding:14px;background:var(--in);color:inherit;border:1px solid var(--on);border-radius:8px}dialog::backdrop{background:#0009}dialog form{display:grid;gap:10px}dialog .line{justify-content:flex-end}@keyframes out0{from{opacity:1}to{opacity:0}}@keyframes zoom0{to{transform:scale(2.2);opacity:0}}@keyframes swipe{to{transform:translateX(-100%)}}@keyframes shake{25%{transform:translate(-4px,2px)}75%{transform:translate(4px,-2px)}}
 #grade{display:grid;grid-template-columns:repeat(3,1fr)}#grade button{height:auto;padding:2px}#grade img{width:100%;display:block;border-radius:3px}
 details summary{color:var(--mut);cursor:default}details[open]{display:flex;flex-direction:column;gap:6px}
 .lane button i{position:absolute;top:0;bottom:0;z-index:-1;pointer-events:none}.row.pic{height:42px}.row.pic .lane,.row.pic .lane button{height:36px}.row.pic .lane button{align-items:flex-end;text-shadow:0 0 3px #000,0 0 3px #000}
@@ -297,7 +297,7 @@ const SLIDERS = [["scale", "Scale", 10, 200, 1, 100, "%"], ["x", "X", -960, 960,
 const FONTS = [["", "Style font"], ...["Arial", "Arial Black", "Georgia", "Impact", "Verdana", "Courier New"].map((f) => [f, f])];
 const choice = (label, options, value, onchange) => { const s = el("select", { onchange: () => onchange(s.value), ariaLabel: label }, ...options.map(([v, t]) => el("option", { value: v, textContent: t }))); s.value = value; return el("div", { className: "slide" }, el("label", { textContent: label }), s); };
 // words typed here are saved on Enter or on clicking away
-const typing = (label, value, save) => { const i = el("textarea", { value: value ?? "", rows: 2, ariaLabel: label, placeholder: label, onchange: () => save(i.value), onkeydown: (e) => e.key === "Enter" && !e.shiftKey && (e.preventDefault(), i.blur()) }); return i; };
+const typing = (label, value, save) => { const i = el("textarea", { value: value ?? "", rows: 2, ariaLabel: label, placeholder: label, onchange: () => save(i.value), onkeydown: (e) => { if (e.key === "Enter" && !e.shiftKey) (e.preventDefault(), i.blur()); } }); return i; };
 // colour, font and, where it can move, position: the same three for every kind of text
 function looks(now, set, places) {
   const colour = el("input", { type: "color", value: now.colour ?? "#ffffff", ariaLabel: "Colour", onchange: () => set({ colour: colour.value }) });
@@ -309,6 +309,8 @@ const bigger = (value, set) => {
   const shown = el("small", { textContent: value + "%" }), i = el("input", { type: "range", min: 50, max: 200, step: 5, value, ariaLabel: "Text size", oninput: () => (shown.textContent = i.value + "%"), onchange: () => set({ size: +i.value }) });
   return el("div", { className: "slide" }, el("label", { textContent: "Size" }), i, shown);
 };
+// a list is never redrawn under someone who is typing in it: the words and the cursor would be lost
+const typingIn = (box) => box.contains(document.activeElement) && document.activeElement.matches("textarea,input:not([type])");
 function sliders(layer, item) {
   const now = placed(layer, item), no = busy || lock.has(layer);
   return [...SLIDERS.filter(([key]) => layer !== "graphics" || key !== "scale").map(([key, label, min, max, step, usual, unit]) => {
@@ -324,6 +326,8 @@ function inspect() {
   box.hidden = !sel || !S.rev;
   $("whole").hidden = !box.hidden;
   if (box.hidden) return box.replaceChildren();
+  if (typingIn(box) && box.dataset.for === String(sel)) return;
+  box.dataset.for = String(sel);
   const [layer, item] = sel, c = clip(), at = { layer, item };
   const parts = [el("h2", { textContent: NAMES[layer] }), el("p", { textContent: c.label })];
   const line = (...k) => el("div", { className: "line" }, ...k);
@@ -420,6 +424,7 @@ function cards() {
   const field = (b, i, key, label, box = "textarea") => { const input = el(box, { value: b[key] === "none" ? "" : b[key] ?? "", onchange: () => plan({ op: "beat", index: i, start: b.start, beat: { [key]: input.value } }) }); input.setAttribute("aria-label", label); return el("label", {}, label, input); };
   const pick = (label, options, value, onchange) => { const s = el("select", { onchange: () => onchange(s.value), ariaLabel: label, title: label }, ...options.map(([v, t]) => el("option", { value: v, textContent: t }))); s.value = value; return s; };
   const open = new Set([...$("board").querySelectorAll("details[open]")].map((d) => d.dataset.i));
+  if (typingIn($("board"))) return;
   $("board").replaceChildren(...(P.beats.length ? P.beats.map((b, i) => {
     const more = el("details", { open: open.has(String(i)) }, el("summary", { textContent: "Words and sound" }), field(b, i, "show", "What we see"), field(b, i, "say", "What you say"), field(b, i, "text", "On screen", "input"), field(b, i, "sound", "Sound", "input"),
       pick("Picture kind", P.pictures.map((p) => [p, p]), b.picture, (v) => plan({ op: "beat", index: i, start: b.start, beat: { picture: v } })));
@@ -458,7 +463,7 @@ async function shelf(again) {
   $("find").placeholder = tab === "Styles" ? "Search, or paste a link you like" : "Search";
   $("find").hidden = !["Styles", "Sounds"].includes(tab);
   facets();
-  if (mode === "Plan" && tab !== "Styles") return P && $("shelf").replaceChildren(...planList());
+  if (mode === "Plan" && tab !== "Styles") return P && !typingIn($("shelf")) && $("shelf").replaceChildren(...planList());
   const card = (...kids) => el("article", { className: "card" }, ...kids);
   const heart = (key) => { const b = icon(svg(HEART), liked.has(key) ? "Unlike" : "Like", liked.has(key), () => { liked.has(key) ? liked.delete(key) : liked.add(key); localStorage.setItem("liked", JSON.stringify([...liked])); shelf(); }); b.className = "heart"; return b; };
   const wave = (name) => {
@@ -470,15 +475,22 @@ async function shelf(again) {
   $("shelf").replaceChildren(...(tab === "Styles" ? gallery(has) : tab === "Sounds" ? L.sounds.filter((n) => has(n)).map(sound) : [adds(tab)]));
 }
 // text, graphics, effects and transitions: what the renderer can already do, one tap each
-const ask2 = (question) => prompt(question)?.trim();
+// the app's own browser has no prompt(), so the question is asked in the page
+const ask2 = (question) => new Promise((done) => {
+  const i = el("input", { ariaLabel: question, maxLength: 160 }), d = el("dialog", {});
+  d.append(el("form", { method: "dialog" }, el("label", { textContent: question }), i, el("div", { className: "line" }, button("Cancel", () => d.close(), { type: "button" }), el("button", { textContent: "Add", value: "ok", className: "go" }))));
+  d.onclose = () => { d.remove(); done(d.returnValue === "ok" ? i.value.trim() : ""); };
+  document.body.append(d);
+  d.showModal();
+});
 const onClip = (set) => {
   const to = sel && ["text", "graphics", "shots", "camera"].includes(sel[0]) ? sel : front();
   if (!to) return toast("Put the playhead on a clip first");
   pick(to);
   adjust(...to, set ? { set } : { reset: true });
 };
-const words = (place, accent) => () => { const text = ask2("Words to show at the playhead"); if (text) change({ op: "text", text, place, accent, at: now() }); };
-const graphic = (kind, question) => () => { const text = ask2(question); if (text) change({ op: "graphic", kind, words: text, at: now() }); };
+const words = (place, accent) => async () => { const text = await ask2("Words to show at the playhead"); if (text) change({ op: "text", text, place, accent, at: now() }); };
+const graphic = (kind, question) => async () => { const text = await ask2(question); if (text) change({ op: "graphic", kind, words: text, at: now() }); };
 const across = (kind) => () => change({ op: "transition", kind, at: now() });
 const speed = (rate) => () => {
   const i = sel?.[0] === "camera" ? sel[1] : under("camera"), c = S.layers.camera[i];
@@ -552,7 +564,7 @@ const keepLink = async () => {
   toast("Added to your styles");
 };
 $("find").onchange = keepLink;
-$("find").onkeydown = (e) => e.key === "Enter" && keepLink();
+$("find").onkeydown = (e) => { if (e.key === "Enter") keepLink(); };
 $("import").onclick = () => $("file").click();
 $("file").onchange = async () => {
   const f = $("file").files[0];
@@ -724,7 +736,7 @@ $("ask").onclick = () => { pane("ai"); $("note").focus(); };
 $("punch").onclick = () => { const to = target(); if (to?.[0] !== "camera") return; pick(to); adjust(...to, { set: { scale: (placed(...to).scale ?? 100) > 100 ? 100 : 115 } }); };
 $("cut").onclick = () => range && change({ op: "cut", from: range[0], to: range[1] });
 $("del").onclick = () => sel && (sel[0] === "camera" ? change({ op: "cut", from: clip().start, to: clip().end }) : change({ op: "delete", layer: sel[0], item: sel[1] }));
-$("addText").onclick = () => { const words = prompt("Words to show for two seconds at the playhead"); if (words?.trim()) change({ op: "text", text: words, at: now() }); };
+$("addText").onclick = words();
 $("shape").onclick = (e) => { const b = e.target.closest("button"); if (b) change({ op: "look", shape: b.dataset.shape }); };
 $("grade").onclick = (e) => { const b = e.target.closest("button"); if (b) change({ op: "look", grade: b.dataset.grade }); };
 $("full").onclick = () => change({ op: "full" });
