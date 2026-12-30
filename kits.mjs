@@ -4,6 +4,7 @@
 import assert from "node:assert";
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, realpathSync } from "node:fs";
+import { hyperframes } from "./graphics.mjs";
 import { extname, isAbsolute, join, relative, resolve } from "node:path";
 
 const within = (dir, name) => {
@@ -32,7 +33,7 @@ export const sayKit = (k) => `${k.about} Needs: ${k.needs}${k.shape ? ` Shape: $
 
 export const guide = (k) => `${k.name}, one of their own styles. ${sayKit(k)}
 Build it with its real templates. Never redraw it with edit or graphics: that loses the look.
-- Where the guide runs its main script, call in_style with run and only what follows the script, like ["doctor"]. Another script: put its path first, like ["kit/scripts/x.py", "a"]. The video folder is the working folder, so the project is ".".
+- Where the guide runs its main script, call in_style with run and only what follows the script, like ["doctor"]. Another script: put its path first, like ["kit/scripts/x.py", "a"]. Where it says npx hyperframes: run ["hyperframes", "check"], "snapshot" or "render". The video folder is the working folder, so the project is ".".
 - Read the guide's other files with read ("kit/..."). Look at every sheet or frame it makes with see. Write its .json, .md and .txt files with file.${k.own_files ? "\n- This one also needs code files written in the video folder. If you cannot write files yourself, say so and offer another style." : ""}
 These win over the guide:
 - Show them the lines, order and plan, and wait for their yes before the full build.
@@ -48,6 +49,10 @@ export const page = (k, name) => readFileSync(within(k.dir, name), "utf8").slice
 const bash = () => ["C:\\Program Files\\Git\\bin\\bash.exe"].find((f) => process.platform === "win32" && existsSync(f)) ?? "bash";
 // Only scripts inside the kit run, and nothing goes through a shell.
 export function command(k, args, python) {
+  if (args[0] === "hyperframes") { // the free renderer most kits draw with
+    assert(["check", "snapshot", "render"].includes(args[1]), "hyperframes does check, snapshot or render here");
+    return [process.execPath, [hyperframes().cli, ...args.slice(1)]];
+  }
   const named = /^kit[\\/]/.test(args[0]), script = within(k.dir, named ? args[0] : (assert(k.run, "this style has no main script: name one, like kit/scripts/x.py"), k.run));
   const by = { ".mjs": process.execPath, ".js": process.execPath, ".py": python, ".sh": bash() }[extname(script)];
   assert(by, `${script} is not a script`);

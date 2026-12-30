@@ -240,7 +240,7 @@ tl.set({},{},${r3(at)});window.__timelines=window.__timelines||{};window.__timel
 
 const run = (cmd, args, cwd) => new Promise((done, fail) => execFile(cmd, args, { cwd, maxBuffer: 1 << 26, env: { ...process.env, HYPERFRAMES_SKIP_UPDATE_CHECK: "1" } }, (e, out, err) => (e ? fail(new Error(`${out}\n${err || e.message}`.slice(-1500))) : done(out))));
 
-function hyperframes() {
+export function hyperframes() {
   const pkg = join(HERE, "node_modules", "hyperframes", "package.json"), gsap = join(HERE, "node_modules", "gsap", "dist", "gsap.min.js");
   assert(existsSync(pkg) && existsSync(gsap), `graphics need one free install: run "npm install" in ${HERE}`);
   const { bin } = JSON.parse(readFileSync(pkg, "utf8"));
