@@ -338,6 +338,23 @@ console.log("all good");
   console.log("edit extras: ok");
 }
 
+// a style mix: a genre as the base, borrowed parts, liked details; private notes stay private and nothing unknown gets in
+{
+  const { direction, genres, saveMix } = await import("./mix.mjs");
+  const home = mkdtempSync(join(tmpdir(), "mix-"));
+  mkdirSync(join(home, "library"));
+  writeFileSync(join(home, "library", "liked-fast.md"), "# My fast one\n\nBursts, then holds.");
+  const list = genres(home), doc = list.find((g) => g.id === "documentary");
+  assert(doc.videos >= 3 && doc.styles.every((s) => s.videos >= 3) && list.at(-1).mine);
+  assert(!JSON.stringify(genres(join(home, "none"))).includes("My fast one"));
+  const text = direction(saveMix(home, { base: "documentary", borrow: [{ part: "sound", from: "animation" }, { part: "pacing", from: "mine/liked-fast" }], likes: [{ note: "numbers count up" }] }, home), home);
+  assert(/Never rebuild one video/.test(text) && /Bursts, then holds/.test(text) && /numbers count up/.test(text) && !/^pacing:/m.test(text));
+  assert(text.length < 4000, `${text.length} characters is too much to hand over`);
+  for (const bad of [{ base: "nope" }, { base: "../../x" }, { base: "documentary", borrow: [{ part: "all", from: "animation" }] }]) assert.throws(() => saveMix(home, bad, home));
+  rmSync(home, { recursive: true, force: true });
+  console.log("mix: ok");
+}
+
 // quoted words become a cut that ends where the kept speech begins
 {
   const { find } = await import("./mcp.mjs");

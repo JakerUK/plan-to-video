@@ -1,6 +1,8 @@
 # Storyboard -> plan.json, storyboard.html
-Read `script.md` and `style` (its `rules` are binding). `search` the kind of video, and use one or two styles that fit.
-1. `plan` with only `category`: the guardrails and what a beat needs.
+Read `script.md` and `style` (its `rules` are binding).
+1. Agree the style as a mix, in one short question: one genre as the base, parts to borrow from others, details they like.
+   Set it with `plan` and `mix`, unless `project` says they already chose. It returns the guardrails and what that genre's
+   videos share. Work from that pattern, never from one video.
 2. **Macro first.** Give them the sections in one short list: name, seconds, what each is for. Get that right before the detail.
 3. `plan` with `sections` and `beats`. Every second says what is seen, written, heard and moving, how it leaves, and why.
    Name the real thing: "the Export button, cropped, pressed once", never "some b-roll". Write "none" or "still" where true.

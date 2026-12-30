@@ -15,6 +15,7 @@ import { probe } from "./cut.mjs";
 import { frames } from "./frames.mjs";
 import { KINDS, valid } from "./graphics.mjs";
 import { USE, find as tracks } from "./sound.mjs";
+import { direction, PARTS, readMix, saveMix, sayMix } from "./mix.mjs";
 import { search } from "./library.mjs";
 import { CRAFT, LOOKS, folder as studied, keep, measure, moment, name as nameShots, report, sheet } from "./study.mjs";
 import { fresh, notes, open as openStudio } from "./studio.mjs";
@@ -189,7 +190,8 @@ export const TOOLS = {
     const have = readdirSync(dir).filter((f) => !f.startsWith("."));
     const cuts = join(dir, "transcript.cuts.json"), draft = join(dir, "draft.mp4");
     const old = existsSync(cuts) && existsSync(draft) && statSync(cuts).mtimeMs > statSync(draft).mtimeMs;
-    return `next stage: ${next}\nfiles: ${have.slice(0, 40).join(", ") || "none"}${have.length > 40 ? ` and ${have.length - 40} more` : ""}${existsSync(cuts) ? `\nedit: ${summary(json(cuts))}${old ? "; changed since the last draft" : ""}` : ""}\nNow call guide with stage "${next}".`;
+    const mix = readMix(dir);
+    return `next stage: ${next}${mix ? `\nstyle they chose: ${sayMix(mix)} (plan explains it)` : ""}\nfiles: ${have.slice(0, 40).join(", ") || "none"}${have.length > 40 ? ` and ${have.length - 40} more` : ""}${existsSync(cuts) ? `\nedit: ${summary(json(cuts))}${old ? "; changed since the last draft" : ""}` : ""}\nNow call guide with stage "${next}".`;
   }),
   guide: tool("The short instructions for one stage, for making graphics, or for studying a video they like. Read only the one you need.", { stage: { ...S, enum: [...STAGES.map((s) => s[0]), ...TOPICS] } }, ["stage"], ({ stage }) => {
     if (TOPICS.includes(stage)) return read(join(ROOT, "stages", `${stage}.md`));
@@ -216,15 +218,17 @@ export const TOOLS = {
     if (pack[0]?.licence) effects.push(`Licence: ${pack[0].licence}`);
     return [...notes, ...(effects.length ? [`## Their own sound effects: use the name in edit's sfx\n${effects.join("\n")}`] : []), ...(music.length ? [`## Music that fits (they download it)\n${music.join("\n")}`] : [])].join("\n\n") || "nothing found; try other words";
   }),
-  plan: tool("The whole video on paper before any edit. With only category: its guardrails and what a beat needs. With beats: checks it and draws storyboard.html. With approve, only after they said yes: unlocks edit. With read: what is saved.",
+  plan: tool("The whole video on paper before any edit. With only category: its guardrails, what a beat needs, and the style mix they chose. With mix: sets that mix, from what they say they want. With beats: checks it and draws storyboard.html. With approve, only after they said yes: unlocks edit. With read: what is saved.",
     { ...folder, category: { ...S, enum: CATEGORIES }, title: S, goal: { ...S, description: "what the viewer should think or do at the end" }, reference: { ...S, description: "the style it follows" }, shape: { ...S, enum: ["wide", "tall"] },
       sections: many({ name: S, start: N, end: N, job: S }, ["name", "start", "end", "job"], "the big parts first, in finished-video seconds"),
       beats: many({ start: N, end: N, ...Object.fromEntries(Object.entries(FIELDS).map(([k, description]) => [k, { ...S, description }])) }, ["start", "end", ...Object.keys(FIELDS)], "every second covered, no gaps"),
-      approve: { type: "boolean" }, read: { type: "boolean" } }, ["folder"], ({ folder, approve: yes, read: show, ...p }) => {
+      mix: { type: "object", description: "one genre as the base, parts borrowed from others, details they like. base and from: a category, category/style, or mine/their-note", properties: { base: S, borrow: many({ part: { ...S, enum: Object.keys(PARTS) }, from: S }, ["part", "from"]), likes: many({ from: S, note: S }, ["note"]) }, required: ["base"] },
+      approve: { type: "boolean" }, read: { type: "boolean" } }, ["folder"], ({ folder, approve: yes, read: show, mix, ...p }) => {
       const dir = need(folder), style = json(join(home(), "style.json"));
       if (yes) return approve(dir);
       if (show) return `${outline(json(join(dir, "plan.json")))}\n${isApproved(dir) ? "Approved" : "Not approved"}\n${read(join(dir, "plan.json")).slice(0, 20000)}`;
-      return p.beats ? savePlan(dir, p, style) : brief(p.category, style);
+      const chosen = mix ? saveMix(dir, mix, home()) : readMix(dir), base = chosen?.base.split("/")[0];
+      return p.beats ? savePlan(dir, p, style) : [brief(p.category ?? (CATEGORIES.includes(base) ? base : undefined), style), ...(chosen ? [direction(chosen, home())] : [])].join("\n\n");
     }),
   learn: tool("Keep a lesson. Private to this person unless shared is true and they have said it may go into the open source library. No names, brands or footage in shared notes.",
     { title: S, tags: S, text: { ...S, description: "the technique, when to use it and when not to" }, types: { ...S, description: "kinds of video" }, source: { ...S, description: "link to where it was seen" }, shared: { type: "boolean" } }, ["title", "text"], ({ title, tags = "", types = "", source = "", text, shared }) => {
