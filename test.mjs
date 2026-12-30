@@ -380,6 +380,11 @@ console.log("all good");
   const { readable } = await import("./feedback.mjs");
   assert.throws(() => valid({ kind: "list", items: [] }), /1 to 5 items/);
   assert.throws(() => valid({ kind: "title", text: "x".repeat(80) }), /shorter/);
+  // a photo fills the frame from its first close view to its last, and never shows past its own edge
+  assert.throws(() => valid({ kind: "photo", file: "a.png", spot: [2, 0] }), /spot/);
+  const photo = page([{ kind: "photo", src: "a.png", ratio: 1.25, length: 6, spot: [0.95, 0.4], close: 0.2 }], theme({}, tmpdir())).html;
+  const [, px, py, pz] = photo.match(/translate\((-?[\d.]+)px,(-?[\d.]+)px\) scale\(([\d.]+)\)/).map(Number);
+  assert(pz === 5 && px >= 1920 - 1920 * pz && px <= 0 && py <= 0 && py >= 1080 - 1536 * pz);
   assert.throws(() => valid({ kind: "callout", file: "a.png", items: [{ text: "Export", spot: [2, 0] }] }), /spot/);
   const S = theme({ colors: { anchor: "#A64DFF" }, background: "dots" }, "nowhere");
   const { html, frames } = page([{ kind: "title", text: "<script>", length: 60 }], S);

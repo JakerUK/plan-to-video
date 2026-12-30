@@ -28,7 +28,7 @@ const size = (text, width, max, lines = 1) => {
   return Math.floor(Math.min(max, (width * lines * (lines > 1 ? 0.86 : 1)) / (0.56 * Math.max(String(text).length, 1)), width / (0.6 * longest)));
 };
 
-const COUNT = { title: [0, 0], list: [1, 5], flow: [2, 4], bars: [2, 5], compare: [2, 2], count: [0, 0], keys: [1, 4], say: [0, 0], image: [0, 0], callout: [1, 3], window: [0, 0] };
+const COUNT = { title: [0, 0], list: [1, 5], flow: [2, 4], bars: [2, 5], compare: [2, 2], count: [0, 0], keys: [1, 4], say: [0, 0], image: [0, 0], photo: [0, 0], callout: [1, 3], window: [0, 0] };
 export const KINDS = Object.keys(COUNT).filter((k) => k !== "window");
 
 // Says what is wrong in words the model can act on, before anything is rendered.
@@ -39,7 +39,8 @@ export function valid(g) {
   assert(items.length >= least && items.length <= most, `${name}: ${g.kind} takes ${least === most ? least : `${least} to ${most}`} items`);
   if (["title", "say", "count"].includes(g.kind)) assert(g.kind === "count" ? Number.isFinite(g.value) : g.text, `${name}: needs ${g.kind === "count" ? "a number in value" : "text"}`);
   if (g.kind === "callout") assert(items.every((i) => Array.isArray(i.spot) && i.spot.length === 2 && i.spot.every((v) => v >= 0 && v <= 1)), `${name}: every item needs spot, [across, down] from 0 to 1, where it is in the picture`);
-  if (["image", "callout"].includes(g.kind)) assert(g.file, `${name}: needs a file`);
+  if (g.kind === "photo") assert(!g.spot || (g.spot.length === 2 && g.spot.every((v) => v >= 0 && v <= 1)), `${name}: spot is [across, down] from 0 to 1, where it starts close`);
+  if (["image", "photo", "callout"].includes(g.kind)) assert(g.file, `${name}: needs a file`);
   if (g.kind === "bars") assert(items.every((i) => Number.isFinite(i.value) && i.value >= 0), `${name}: every item needs a value`);
   for (const [what, text, max] of [["title", g.title, 60], ["text", g.text, g.kind === "say" ? 160 : 70], ["sub", g.sub, 90], ["becomes", g.becomes, 120], ...items.flatMap((i) => [["item", i.text, 44], ["note", i.note, 70]])])
     assert(!text || String(text).length <= max, `${name}: ${what} is over ${max} characters: say it shorter`);
@@ -126,6 +127,17 @@ function draw(g, n, at, S, F) {
 
     image: () => `<div class="mid">${show(`<img src="${esc(g.src)}" alt="">`, 0.05, "pic")}${g.text ? show(esc(g.text), 0.4, "cap", accent(g)) : ""}${g.sub ? show(esc(g.sub), 0.6, "sub") : ""}</div>`,
 
+    // a real photo fills the frame. With `spot` it starts close on one thing, waits until `down`, then one slow pull back
+    // shows the whole picture by `up`, and rests. The size changes evenly to the eye, and never shows past the edge.
+    photo: () => {
+      const ratio = g.ratio || 16 / 9, w = Math.max(F.w, F.h * ratio), h = w / ratio, [fx, fy] = g.spot ?? [0.5, 0.5], [cx, cy] = g.centre ?? [0.5, 0.5];
+      const inside = (v, least) => Math.min(0, Math.max(least, v)), Z = g.spot ? 1 / Math.min(1, Math.max(0.12, g.close ?? 0.3)) : 1;
+      const a = [inside(F.w / 2 - fx * w * Z, F.w - w * Z), inside(F.h * 0.45 - fy * h * Z, F.h - h * Z)], b = [inside(F.w / 2 - cx * w, F.w - w), inside(F.h / 2 - cy * h, F.h - h)];
+      const from = g.down ?? Math.min(0.8, long * 0.2), secs = Math.max(0.5, (g.up ?? long * 0.8) - from), put = (z, x, y) => `translate(${r3(x)}px,${r3(y)}px) scale(${r3(z)})`;
+      if (Z > 1) js.push(`{const o={p:0},el=document.querySelector("#p${n}");tl.to(o,{p:1,duration:${r3(secs)},ease:"sine.inOut",onUpdate:()=>{const z=Math.pow(${Z},1-o.p),k=(${Z}-z)/${Z - 1};el.style.transform="translate("+(${a[0]}+${b[0] - a[0]}*k)+"px,"+(${a[1]}+${b[1] - a[1]}*k)+"px) scale("+z+")"}},${T(from, secs)});}`);
+      return `<img id="p${n}" class="photo" src="${esc(g.src)}" alt="" style="width:${r3(w)}px;height:${r3(h)}px;transform:${put(Z, ...a)}">${g.sub ? show(esc(g.sub), 0.4, "credit") : ""}`;
+    },
+
     // the picture dims, a dotted ring closes round one thing and enlarges it, and a dotted line pulls its name out to the side.
     // Learned from two studied videos: BBC, "Coffee and what it does to your body" at 0:26, and Epic Spaceman, black holes, at 1:41.
     callout: () => {
@@ -211,6 +223,7 @@ ${font}
 .typed{padding:32px 48px;font-size:48px;line-height:1.3;min-width:${tall ? 700 : 800}px;min-height:130px}.typed.wide{width:100%;text-align:left}
 .said{line-height:1.4}.said s{text-decoration:line-through;text-decoration-color:transparent;text-decoration-thickness:6px;display:inline}
 .pic img{max-width:${F.bw}px;max-height:${Math.round(F.bh * 0.62)}px;display:block}
+.photo{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none}.credit{position:absolute;left:${tall ? F.x : 64}px;bottom:${tall ? 520 : 48}px;font-size:${tall ? 34 : 26}px;font-weight:400;letter-spacing:0;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.8)}
 .shot{position:absolute}.shot>div,.shot img{width:100%;height:100%;display:block;border-radius:16px}.over{position:absolute;inset:0;width:100%;height:100%}.name{position:absolute;transform:translateY(-50%)}.name b{display:block;line-height:1.1;font-weight:${S.weight}}.name span{display:block;margin-top:8px;font-size:${tall ? 40 : 32}px;font-weight:400;line-height:1.3;color:${c.muted};letter-spacing:-.01em}
 .win{position:absolute;background:${blend(c.card, c.ink, 0.05)};border:2px solid ${blend(c.line, c.ink, 0.08)};border-radius:20px;box-shadow:0 30px 80px rgba(0,0,0,.6)}.win header{height:54px;display:flex;align-items:center;gap:12px;padding:0 22px;font-size:24px;font-weight:400;color:${c.muted};letter-spacing:0}.win header i{width:14px;height:14px;border-radius:7px;background:${blend(c.line, c.ink, 0.2)}}.win header span{margin-left:16px}
 </style></head><body><div id="root" data-composition-id="main" data-start="0" data-duration="${r3(at)}" data-width="${F.w}" data-height="${F.h}">
@@ -255,7 +268,7 @@ export async function graphics(list, { style = {}, home, shape = "wide", cache }
       const pic = `pic-${n}${extname(item.file).toLowerCase()}`;
       copyFileSync(item.file, join(work, pic));
       item.src = pic;
-      if (item.kind === "callout") {
+      if (["callout", "photo"].includes(item.kind)) {
         const [w, h] = execFileSync("ffprobe", ["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0", item.file], { encoding: "utf8" }).trim().split(",").map(Number);
         item.ratio = w / h;
       }
