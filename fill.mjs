@@ -267,7 +267,7 @@ async function group() {
     try {
       const { used, fits, ...look } = await watch(LOOKER, e.id, `${LOOKING}\nAlso say whether it fits this style: ${g.fits}`, object({ ...LOOK.properties, fits: { type: "BOOLEAN" } }), { low: true });
       const good = fits && look.effect_level >= 2 && look.sound_level >= 1 && look.cost !== "big" && look.seconds <= 1500;
-      console.log(`${good ? "fits" : "no"}: ${e.title} (${e.creator}${e.short ? ", Short" : ""}) | ${look.effects.slice(0, 120)}`);
+      console.log(`${good ? "fits" : "no"}: ${e.title} (${e.creator}${e.short ? ", Short" : ""}) ${look.seconds}s, style ${fits}, effects ${look.effect_level}, sound ${look.sound_level}, ${look.cost} | ${look.effects.slice(0, 120)}`);
       g.seen.push(e.id);
       if (good) queue.push({ id: e.id, title: e.title, creator: e.creator, place: `${e.short ? "Short" : "Video"} from the channel's own list`, group: g.name, reach: { views: e.views, usual: e.usual, checked: new Date().toISOString().slice(0, 10) }, look });
     } catch (x) { if (trouble(e.title, x)) break; }
