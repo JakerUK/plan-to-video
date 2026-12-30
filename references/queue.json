@@ -538,7 +538,6 @@
   "place": "Webby Winner, science education, 2026",
   "answer": "yes",
   "answered": "2026-12-29",
-  "out": "only 0 of 4 effects held up",
   "look": {
    "seconds": 687,
    "category": "commentary",
@@ -550,7 +549,8 @@
    "sound_level": 1,
    "cost": "computer",
    "why_not": "Mostly webcam footage of the presenter and interviewee with basic paper cutout overlays."
-  }
+  },
+  "tries": 1
  },
  {
   "id": "ekWd5VxI4yk",

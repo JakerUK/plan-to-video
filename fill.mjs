@@ -4,6 +4,7 @@
 //   node fill.mjs try ID    study one that is already in the library, and only print the result
 //   node fill.mjs night     find, watch, double check, tag and save. VIDEOS is the most to watch in one night
 import { execFile, execFileSync } from "node:child_process";
+import { request } from "node:https";
 import { existsSync, mkdirSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from "node:fs";
 import { CRAFT } from "./study.mjs";
 
@@ -56,6 +57,15 @@ const text = (description) => ({ type: "STRING", description }), object = (prope
 const list = (items, description) => ({ type: "ARRAY", items, description });
 const wait = (s) => new Promise((r) => setTimeout(r, s * 1000));
 
+// Node's fetch gives up when an answer has not begun after five minutes, and a close look often thinks for longer than that
+const post = (url, body, minutes = 15) => new Promise((done, fail) => {
+  const q = request(url, { method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY } }, (r) => {
+    const parts = [];
+    r.on("data", (d) => parts.push(d)).on("end", () => done({ ok: r.statusCode === 200, status: r.statusCode, raw: Buffer.concat(parts).toString("utf8") })).on("error", fail);
+  });
+  q.setTimeout(minutes * 60000, () => q.destroy(new Error(`503 no answer in ${minutes} minutes`)));
+  q.on("error", fail).end(JSON.stringify(body));
+});
 // Gemini watches the public link itself, with sound. Nothing is downloaded.
 // One request can hold several clips of one video, and requests are what the free limit counts.
 async function ask(model, id, prompt, schema, { fps, low, clips } = {}) {
@@ -65,16 +75,17 @@ async function ask(model, id, prompt, schema, { fps, low, clips } = {}) {
     generationConfig: { temperature: 0.2, responseMimeType: "application/json", responseSchema: schema, ...(low ? { mediaResolution: "MEDIA_RESOLUTION_LOW" } : {}) },
   };
   for (let go = 1; ; go++) {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`, { method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY }, body: JSON.stringify(body), signal: AbortSignal.timeout(600000) });
-    // streamed: Node gives up on a reply that has not begun after five minutes, and close looks can take that long
-    const raw = await r.text();
+    const began = Date.now(), r = await post(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, body), took = Math.round((Date.now() - began) / 1000);
+    let out = {};
+    try { out = JSON.parse(r.raw); } catch { /* a busy server can answer with a web page */ }
     if (r.ok) {
-      const said = raw.split(/\r?\n/).filter((l) => l.startsWith("data: ")).map((l) => JSON.parse(l.slice(6))), words = said.flatMap((x) => x.candidates?.[0]?.content?.parts ?? []).filter((p) => !p.thought).map((p) => p.text ?? "").join("");
-      if (!words) throw new Error(`no answer: ${raw.slice(0, 300)}`);
+      const words = (out.candidates?.[0]?.content?.parts ?? []).filter((p) => !p.thought).map((p) => p.text ?? "").join("");
+      if (took > 120) console.log(`  ${model} took ${took}s`);
       worked++;
-      return { ...JSON.parse(words), used: said.at(-1).usageMetadata };
+      // now and then the answer stops halfway: ask once more
+      try { return { ...JSON.parse(words), used: out.usageMetadata }; } catch { if (go > 1) throw new Error(`no whole answer: ${out.candidates?.[0]?.finishReason} ${words.slice(-80)}`); await wait(GAP); continue; }
     }
-    const out = JSON.parse(raw.startsWith("[") ? raw.slice(1, raw.lastIndexOf("]")) : raw || "{}");
+    console.log(`  ${model} ${r.status} after ${took}s`);
     if (go === 3 || ![429, 500, 503].includes(r.status) || /PerDay/.test(JSON.stringify(out))) {
       const over = (out.error?.details ?? []).flatMap((d) => d.violations ?? []).map((v) => `${v.quotaId} ${v.quotaValue}`).join(", ");
       throw new Error(`${r.status} ${over ? `quota: ${over}` : out.error?.message?.slice(0, 300)}`);
@@ -216,13 +227,13 @@ async function study(q) {
 }
 
 const lookOf = async (q) => (q.look ??= (({ used, ...look }) => look)(await watch(LOOKER, q.id, LOOKING, LOOK, { low: true })));
-const usedUp = (e) => /quota/i.test(e.message);
-// A used up free limit is a normal stop. A video Gemini may not open (403) or a busy moment (500, 503) is a skip. Anything else fails the run.
+const usedUp = (e) => /PerDay/.test(e.message); // a limit per minute is not the end of the day
+// A used up free limit is a normal stop. A video Gemini may not open (403) or a busy moment (429 a minute, 500, 503) is a skip. Anything else fails the run.
 let worked = 0, refused = 0;
 const trouble = (name, e) => {
   if (!usedUp(e)) refused++;
-  console.log(name, "->", usedUp(e) ? "the free daily limit is used up, more tomorrow" : e.message);
-  if (!usedUp(e) && !/^(403|500|503) /.test(e.message)) process.exitCode = 1;
+  console.log(name, "->", usedUp(e) ? `the free daily limit is used up, more tomorrow (${e.message})` : e.message);
+  if (!usedUp(e) && !/^(403|429|500|503) /.test(e.message)) process.exitCode = 1;
   return usedUp(e);
 };
 
@@ -247,7 +258,8 @@ async function night() {
       }
       tried++;
       const out = await study(q);
-      if (out) q.out = out; else kept++;
+      // one a person said yes to gets three goes, on different days, before it is given up
+      if (out) { q.tries = (q.tries ?? 0) + 1; if (q.answer !== "yes" || q.tries > 2) q.out = out; } else kept++;
       console.log(q.title, "->", out ?? q.file);
     } catch (e) { if (trouble(q.title, e)) break; }
     save();
@@ -277,7 +289,9 @@ async function agree() {
   let same = 0, all = 0;
   for (const q of answered) {
     try {
-      const v = await judge(q, queue), right = v.yes === (q.answer === "yes");
+      // kept, so a day that runs out carries on tomorrow. Delete every `judged` after changing the judge
+      if (!q.judged) { const { yes, reason } = await judge(q, queue); q.judged = { yes, reason }; write(QUEUE, queue); await wait(GAP); }
+      const v = q.judged, right = v.yes === (q.answer === "yes");
       all++; same += right;
       console.log(`gemini said ${v.yes ? "yes" : "no"}, they said ${q.answer}${right ? "" : " DIFFERS"}: ${q.title.slice(0, 40)} | ${v.reason}`);
     } catch (e) { if (trouble(q.title, e)) break; }
