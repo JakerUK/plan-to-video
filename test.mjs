@@ -394,6 +394,8 @@ console.log("all good");
   assert.deepEqual(change(c, [[0, 10]], { op: "delete", layer: "graphics", item: 0 }), { graphics: [] });
   assert.throws(() => change(c, [[0, 10]], { op: "delete", layer: "text", item: 0 }), /gone/);
   assert.deepEqual(clean({ colors: { ink: "#ffffff", bad: "url(x)" }, font: "<script>", weight: 700 }), { colors: { ink: "#ffffff" }, weight: 700 });
+  assert.deepEqual(change({ text: [{ text: "a", start: 1, end: 3 }] }, [[0, 10]], { op: "duplicate", layer: "text", item: 0 }).text[1], { text: "a", start: 3, end: 5 });
+  assert.deepEqual(change({ hidden: ["text"] }, [[0, 10]], { op: "hide", layer: "sfx", on: true }), { hidden: ["text", "sfx"] });
   console.log("tweak: ok");
 }
 

@@ -17,7 +17,7 @@ const cuts = (dir) => join(dir, "transcript.cuts.json");
 export function desk(dir) {
   if (!existsSync(cuts(dir))) return {};
   const c = json(cuts(dir));
-  return { rev: statSync(cuts(dir)).mtimeMs, shape: c.shape, grade: typeof c.grade === "string" ? c.grade : "none", sfx: (c.sfx ?? []).map(({ name, volume = 0.25 }) => ({ name, volume })) };
+  return { rev: statSync(cuts(dir)).mtimeMs, shape: c.shape, grade: typeof c.grade === "string" ? c.grade : "none", hidden: c.hidden ?? [], sfx: (c.sfx ?? []).map(({ name, volume = 0.25 }) => ({ name, volume })) };
 }
 
 const files = (dir) => (existsSync(dir) ? readdirSync(dir, { recursive: true }).filter((f) => f.endsWith(".json")).map((f) => join(dir, f)) : []);
@@ -58,9 +58,26 @@ export function change(c, kept, a) {
     const x = item(), t = real(a.at);
     if (a.layer === "sfx") return swap(() => [{ ...x, at: t }]);
     if (a.edge === "end") return swap(() => [{ ...x, end: t }]);
+    // trimming the front of a recording also starts it later, so what is on screen stays in step
+    if (a.edge === "left") return swap(() => [{ ...x, start: t, ...(x.file && a.layer === "shots" ? { in: +Math.max(0, (x.in ?? 0) + t - x.start).toFixed(2) } : {}) }]);
     const by = (v) => +(v + t - x.start).toFixed(2); // what appears inside a graphic moves with it
     return swap(() => [{ ...x, ...Object.fromEntries(TIMES.filter((k) => x[k] !== undefined).map((k) => [k, by(x[k])])), ...(x.items ? { items: x.items.map((i) => (i.at === undefined ? i : { ...i, at: by(i.at) })) } : {}), start: t, end: by(x.end) }]);
   }
+  if (a.op === "split") {
+    const t = real(a.at);
+    if (a.layer === "camera") return { splits: [...(c.splits ?? []), t] };
+    const x = item();
+    assert(["text", "shots"].includes(a.layer), "this kind of clip cannot be split");
+    assert(t > x.start + 0.1 && t < x.end - 0.1, "put the playhead inside the clip first");
+    return swap(() => [{ ...x, end: t }, { ...x, start: t, ...(a.layer === "shots" ? { in: +((x.in ?? 0) + t - x.start).toFixed(2) } : {}) }]);
+  }
+  if (a.op === "duplicate") {
+    const x = item();
+    if (a.layer === "sfx") return swap(() => [x, { ...x, at: +(x.at + 0.5).toFixed(2) }]);
+    const by = (v) => +(v + x.end - x.start).toFixed(2);
+    return swap(() => [x, { ...x, ...Object.fromEntries(TIMES.filter((k) => x[k] !== undefined).map((k) => [k, by(x[k])])), ...(x.items ? { items: x.items.map((i) => (i.at === undefined ? i : { ...i, at: by(i.at) })) } : {}), start: x.end, end: by(x.end) }]);
+  }
+  if (a.op === "hide") return { hidden: a.on ? [...new Set([...(c.hidden ?? []), a.layer])] : (c.hidden ?? []).filter((k) => k !== a.layer) };
   if (a.op === "set") {
     item();
     if (a.layer === "sfx") return swap((x) => [{ ...x, name: String(a.name ?? x.name), volume: Math.min(1, Math.max(0, Number(a.volume ?? x.volume ?? 0.25))) }]);
@@ -79,6 +96,8 @@ export function change(c, kept, a) {
 
 const render = (dir, full) => new Promise((ok, no) => execFile(process.execPath, [join(ROOT, "draft.mjs"), "transcript.cuts.json", ...(full ? ["--full"] : [])], { cwd: dir, maxBuffer: 1 << 26 }, (e, _, err) => (e ? no(new Error(err.match(/Error(?: \[\w+\])?: (.*)/)?.[1] ?? (err || e.message).slice(-400))) : ok())));
 
+// ponytail: redo steps live as long as this window server; a change by anyone drops them
+const redos = new Map();
 let queue = Promise.resolve();
 // one change at a time: two renders of one video would tread on each other
 export const tweak = (dir, a) => {
@@ -107,8 +126,19 @@ async function apply(dir, a) {
   assert(existsSync(cuts(dir)), "nothing to change yet: your AI has to make a draft first");
   if (a.op === "full") return await render(dir, true), { ok: true };
   const { edit } = await import("./mcp.mjs");
-  if (a.op === "undo") edit(dir, { undo: true });
-  else {
+  const redo = redos.get(dir), mine = redo && redo.rev === statSync(cuts(dir)).mtimeMs ? redo.steps : [];
+  redos.delete(dir);
+  if (a.op === "undo") {
+    const before = readFileSync(cuts(dir), "utf8");
+    edit(dir, { undo: true });
+    redos.set(dir, { steps: [...mine, before], rev: statSync(cuts(dir)).mtimeMs });
+  } else if (a.op === "redo") {
+    assert(mine.length, "nothing to redo");
+    const back = join(dir, "transcript.cuts.undo.json"), history = existsSync(back) ? json(back) : [];
+    writeFileSync(back, JSON.stringify([...history, json(cuts(dir))].slice(-20)));
+    writeFileSync(cuts(dir), mine.at(-1));
+    redos.set(dir, { steps: mine.slice(0, -1), rev: statSync(cuts(dir)).mtimeMs });
+  } else {
     assert(a.rev === statSync(cuts(dir)).mtimeMs, "the video just changed: try again");
     const c = json(cuts(dir)), source = probe(resolve(dir, c.source));
     edit(dir, change(c, keeps(c.cuts, source.duration, source.fps), a));
@@ -117,7 +147,7 @@ async function apply(dir, a) {
     await render(dir);
   } catch (e) {
     // a change that cannot be drawn is taken back, so the video still renders
-    if (a.op !== "undo") (edit(dir, { undo: true }), await render(dir).catch(() => {}));
+    if (a.op !== "undo" && a.op !== "redo") (edit(dir, { undo: true }), await render(dir).catch(() => {}));
     throw e;
   }
   return { ok: true };

@@ -115,6 +115,8 @@ export function edit(dir, a) {
   if (a.grade !== undefined) (look(a.grade), (next.grade = a.grade));
   if (a.music !== undefined) (tune(a.music, dir, HOME), (next.music = a.music));
   if (a.shape !== undefined) (assert(["wide", "tall"].includes(a.shape), "shape is wide or tall"), (next.shape = a.shape));
+  if (a.hidden !== undefined) next.hidden = a.hidden.filter((k) => ["captions", "text", "graphics", "shots", "camera", "sfx", "music"].includes(k));
+  if (a.splits !== undefined) next.splits = a.splits.filter(Number.isFinite);
   if (a.face !== undefined) (assert(a.face >= 0 && a.face <= 1, "face goes from 0 (left) to 1 (right)"), (next.face = a.face));
 
   // only changes made after they could watch a draft say anything about quality

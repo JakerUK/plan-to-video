@@ -124,7 +124,8 @@ export function layers(edit, words, kept) {
     text: (edit.text ?? []).map((t) => clip(t.text, t.start, t.end)),
     graphics: (edit.graphics ?? []).map((g) => clip(g.title ?? g.text ?? g.sub ?? g.kind, g.start, g.end)),
     shots: (edit.shots ?? []).map((s) => clip(s.title || basename(s.file), s.start, s.end)),
-    camera: kept.map((k) => clip(said(k) || "pause", ...k)),
+    // a split only divides the clip on the timeline, so one piece can be picked and removed
+    camera: kept.flatMap(([a, b]) => { const at = [a, ...(edit.splits ?? []).filter((t) => t > a + 0.05 && t < b - 0.05).sort((x, y) => x - y), b]; return at.slice(1).map((end, i) => clip(said([at[i], end]) || "pause", at[i], end)); }),
     sfx: (edit.sfx ?? []).map((x) => ({ ...clip(x.name, x.at, x.at), end: +(to(x.at) + 0.3).toFixed(3) })),
     music: music && music !== "none" ? [clip(basename(music), kept[0][0], kept.at(-1)[1])] : [],
   } };
@@ -172,6 +173,9 @@ async function main(args) {
   assert(file, "usage: node draft.mjs transcript.cuts.json [--full]");
   const edit = JSON.parse(readFileSync(file, "utf8"));
   const dir = dirname(resolve(file));
+  // a track hidden in the studio window stays on the timeline but is left out of the picture and sound
+  const off = new Set(edit.hidden ?? []);
+  const on = { ...edit, ...Object.fromEntries(["shots", "text", "graphics", "sfx"].filter((k) => off.has(k)).map((k) => [k, []])), ...(off.has("music") ? { music: "none" } : {}) };
   const at = (p) => resolve(p).replaceAll("\\", "/"); // paths in the cut list are relative to where you run, as cut.mjs writes them
   const { words } = JSON.parse(readFileSync(edit.transcript, "utf8"));
   const { duration, fps } = probe(edit.source);
@@ -187,7 +191,8 @@ async function main(args) {
   const style = look();
   const home = process.env.PLAN_TO_VIDEO_HOME || join(homedir(), ".plan-to-video");
   const picture = edit.grade ?? style.grade;
-  const colour = grade(picture);
+  // a hidden webcam track leaves a dark background behind everything else
+  const colour = [grade(picture), (edit.hidden ?? []).includes("camera") ? "drawbox=c=0x050507:t=fill" : ""].filter(Boolean).join(",");
   if (picture?.lut) cpSync(join(home, "luts", basename(picture.lut)), join(cache, basename(picture.lut).replace(/[^\w.-]/g, "")));
   const gpu = nvenc();
   const codec = gpu
@@ -201,7 +206,7 @@ async function main(args) {
   const kept = keeps(edit.cuts, duration, fps);
   const to = retime(kept);
   // graphics and the windows round screen recordings are drawn first, in finished-video time
-  const shots = (edit.shots ?? []).map((s) => {
+  const shots = (on.shots ?? []).map((s) => {
     assert(existsSync(at(s.file)), `no such recording: ${s.file}`);
     if (s.crop) rect(s.crop, "crop");
     (s.hide ?? []).forEach((r) => rect(r, "hide"));
@@ -211,7 +216,7 @@ async function main(args) {
   });
   const long = (x) => to(x.end) - to(x.start);
   const drawn = [
-    ...(edit.graphics ?? []).map((g) => {
+    ...(on.graphics ?? []).map((g) => {
       const { start, end, ...rest } = g, local = (t) => (t === undefined ? undefined : +(to(t) - to(start)).toFixed(3));
       const times = Object.fromEntries(["sub_at", "cut_at", "becomes_at", "down", "up"].filter((k) => g[k] !== undefined).map((k) => [k, local(g[k])]));
       return { ...rest, ...times, ...(g.items ? { items: g.items.map((i) => ({ ...i, at: local(i.at) })) } : {}), ...(g.file ? { file: at(g.file) } : {}), length: long(g) };
@@ -220,12 +225,13 @@ async function main(args) {
   ];
   drawn.forEach((g) => assert(g.length > 0.3, `"${g.title ?? g.text ?? g.kind}" sits in a part that is cut out: move it`));
   const art = drawn.length ? await graphics(drawn, { style: style.all, home, shape, cache: join(dir, "graphics") }) : { files: [], made: 0 };
-  const cards = (edit.graphics ?? []).map((g, i) => ({ ...g, file: art.files[i] }));
+  const cards = (on.graphics ?? []).map((g, i) => ({ ...g, file: art.files[i] }));
   let w = cards.length;
   for (const s of shots) if (s.box) s.back = art.files[w++];
 
   const names = kept.map((span) => {
-    const p = part(span, words, { shots, text: edit.text, sfx: edit.sfx, graphics: cards, most: tall ? 24 : 42 }, to);
+    const p = part(span, words, { shots, text: on.text, sfx: on.sfx, graphics: cards, most: tall ? 24 : 42 }, to);
+    if (off.has("captions")) p.captions = [];
     const stamps = [edit.source, ...p.shots.map((s) => s.file)].map((f) => statSync(f).mtimeMs);
     const name = createHash("sha1").update(JSON.stringify([span, p, stamps, height, shape, edit.face, at(edit.source), style, colour, gpu])).digest("hex").slice(0, 16);
     const out = join(cache, `${name}.mkv`);
@@ -285,7 +291,7 @@ async function main(args) {
   const output = join(dir, full ? "final.mp4" : "draft.mp4");
   assert(![edit.source, edit.output].some((f) => f && resolve(f) === resolve(output)), `${output} would overwrite an input`);
   const loud = full ? "loudnorm=I=-14:TP=-1.5:LRA=7,aresample=48000" : "anull";
-  const total = to(duration), m = tune(edit.music ?? style.music, dir, home);
+  const total = to(duration), m = tune(on.music ?? style.music, dir, home);
   const audio = m
     ? ["-stream_loop", "-1", "-i", m.file, "-filter_complex", `[0:a]${loud}[voice];[1:a]aresample=48000,volume=${(m.lufs - loudness(m.file)).toFixed(1)}dB,afade=t=in:d=1.5,afade=t=out:st=${Math.max(0, total - 3).toFixed(2)}:d=3[music];[voice][music]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.84:level=0[a]`, "-map", "0:v", "-map", "[a]"]
     : ["-af", loud];
