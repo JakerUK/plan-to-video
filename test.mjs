@@ -6,6 +6,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { keeps, probe, propose, remap, render, retime, silence } from "./cut.mjs";
 import { review, RULES } from "./review.mjs";
 import { check as checkSound, effects, find, music } from "./sound.mjs";
@@ -392,7 +393,7 @@ console.log("all good");
   assert.throws(() => kit(home, "../wall"), /no style called/);
   assert.equal(genres(home).find((g) => g.id === "mine/wall").genre, "Documentary");
   assert.match(direction(saveMix(home, { base: "mine/wall" }, home), home), /in_style with id "wall"/);
-  assert.equal(search("paper wall", new URL(".", import.meta.url).pathname.replace(/^\/(\w:)/, "$1"), home)[0].title, "Paper wall");
+  assert.equal(search("paper wall", fileURLToPath(new URL(".", import.meta.url)), home)[0].title, "Paper wall");
   rmSync(home, { recursive: true, force: true });
   console.log("kits: ok");
 }
