@@ -1,5 +1,7 @@
 // npm test: styles are valid, examples build a valid plan, and the library is complete and findable.
 import assert from "node:assert";
+import { Readable } from "node:stream";
+import { planChange, upload } from "./planning.mjs";
 import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -397,6 +399,7 @@ console.log("all good");
   assert.deepEqual(change({ text: [{ text: "a", start: 1, end: 3 }] }, [[0, 10]], { op: "duplicate", layer: "text", item: 0 }).text[1], { text: "a", start: 3, end: 5 });
   assert.deepEqual(change({ hidden: ["text"] }, [[0, 10]], { op: "hide", layer: "sfx", on: true }), { hidden: ["text", "sfx"] });
   assert.deepEqual(change({ text: [{ text: "a", start: 1, end: 3 }] }, [[0, 10]], { op: "adjust", layer: "text", item: 0, set: { scale: 500, x: 0, opacity: "1;drop" } }).text[0].adjust, { scale: 200 });
+  assert.deepEqual(change({ shots: [{ file: "a.mp4", start: 1, end: 3 }] }, [[0, 10]], { op: "adjust", layer: "shots", item: 0, set: { cropL: 25, cropB: 99 } }).shots[0].adjust, { cropL: 25, cropB: 90 });
   assert.deepEqual(change({ frames: [{ start: 0, end: 6, adjust: { scale: 115 } }] }, [[0, 10]], { op: "adjust", layer: "camera", from: 2, until: 4, reset: true }).frames.map((f) => [f.start, f.end]), [[0, 2], [4, 6]]);
   console.log("tweak: ok");
 }
@@ -410,4 +413,18 @@ console.log("all good");
   assert(parts.every((p, i) => p.to <= 842 && (!i || p.from >= parts[i - 1].to)));
   assert(parts.some((p) => p.kind === "an ordinary stretch"));
   console.log("fill: ok");
+}
+// the planning side of the window: only its own block of brief.md changes, and footage never lands on another file
+{
+  const dir = mkdtempSync(join(tmpdir(), "planning-"));
+  writeFileSync(join(dir, "brief.md"), "# Brief\nwritten by the AI\n");
+  planChange(dir, { op: "brief", brief: { what: "a demo" } });
+  planChange(dir, { op: "brief", brief: { viewer: "beginners" } });
+  const md = readFileSync(join(dir, "brief.md"), "utf8");
+  assert(md.includes("written by the AI") && md.includes("a demo") && md.split("studio window: start").length === 2);
+  assert.equal((await upload(dir, "../take.mp4", Readable.from("a"))).name, "_take.mp4");
+  assert.equal((await upload(dir, "../take.mp4", Readable.from("b"))).name, "_take 2.mp4");
+  await assert.rejects(upload(dir, "final.mp4", Readable.from("c")));
+  rmSync(dir, { recursive: true, force: true });
+  console.log("planning: ok");
 }

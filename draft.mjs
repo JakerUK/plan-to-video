@@ -10,6 +10,7 @@
 //   "sfx":   [{ "name": "pop", "at": 3 }]                  CC0 sounds listed in sounds.json
 //   "grade": "clean" | "bright" | "warm" | "cool" | "none" or { "brightness", "contrast", "saturation", "gamma", "lut" }
 //   "adjust" on any text, graphic or shot: { "scale": 100, "x": 0, "y": 0, "rotate": 0, "opacity": 100, "fadeIn": 0, "fadeOut": 0 }
+//   and on pictures "cropL", "cropT", "cropR", "cropB": percent trimmed off that side
 //   "frames": [{ "start": 3, "end": 6, "adjust": { "scale": 115 } }]   the same for the camera over that stretch
 import assert from "node:assert";
 import { execFile, execFileSync, spawnSync } from "node:child_process";
@@ -63,7 +64,7 @@ export function look(home = process.env.PLAN_TO_VIDEO_HOME || join(homedir(), ".
 }
 
 // how a clip is placed: percent, pixels of the full-size frame, degrees, seconds. Only these numbers reach the filters.
-export const ADJUST = { scale: [10, 200, 100], x: [-960, 960, 0], y: [-960, 960, 0], rotate: [-180, 180, 0], opacity: [0, 100, 100], fadeIn: [0, 3, 0], fadeOut: [0, 3, 0] };
+export const ADJUST = { scale: [10, 200, 100], x: [-960, 960, 0], y: [-960, 960, 0], rotate: [-180, 180, 0], opacity: [0, 100, 100], fadeIn: [0, 3, 0], fadeOut: [0, 3, 0], cropL: [0, 90, 0], cropT: [0, 90, 0], cropR: [0, 90, 0], cropB: [0, 90, 0] };
 export function tidy(adjust) {
   const out = Object.entries(ADJUST).flatMap(([k, [low, high, usual]]) => {
     const v = adjust?.[k];
@@ -279,6 +280,11 @@ async function main(args) {
       const tx = (a.x ?? 0) * scale + k * (Math.cos(turn) * vx - Math.sin(turn) * vy), ty = (a.y ?? 0) * scale + k * (Math.sin(turn) * vx + Math.cos(turn) * vy);
       const late = Math.max(0, s.played);
       const chain = [`setpts=PTS-STARTPTS+${late.toFixed(3)}/TB`, "format=rgba"];
+      // a cropped side turns see-through, so what is left stays where it was
+      for (const [side, x, y, w, h] of [["cropL", 0, 0, "iw*", "ih"], ["cropT", 0, 0, "iw", "ih*"], ["cropR", "iw-iw*", 0, "iw*", "ih"], ["cropB", 0, "ih-ih*", "iw", "ih*"]]) {
+        const by = a[side] / 100, of = (v) => (String(v).endsWith("*") ? `${v}${by}` : v);
+        if (by) chain.push(`drawbox=x=${of(x)}:y=${of(y)}:w=${of(w)}:h=${of(h)}:color=black@0:replace=1:t=fill`);
+      }
       if (a.fadeIn) chain.push(`fade=t=in:st=0:d=${a.fadeIn}:alpha=1`);
       if (a.fadeOut) chain.push(`fade=t=out:st=${Math.max(0, s.length - a.fadeOut).toFixed(3)}:d=${a.fadeOut}:alpha=1`);
       if (a.opacity !== undefined) chain.push(`colorchannelmixer=aa=${a.opacity / 100}`);
