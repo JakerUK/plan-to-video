@@ -6,11 +6,12 @@ import { execFile, execFileSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { closeSync, existsSync, openSync, readFileSync, readSync, renameSync, statSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
-import { basename, dirname, join, resolve } from "node:path";
+import { basename, dirname, extname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { keeps, probe } from "./cut.mjs";
 import { layers, sound } from "./draft.mjs";
 import { desk, library, tweak } from "./tweak.mjs";
+import { planChange, planRev, planState, upload } from "./planning.mjs";
 
 const json = (f) => JSON.parse(readFileSync(f, "utf8"));
 const save = (f, v) => (writeFileSync(`${f}.tmp`, JSON.stringify(v, null, 1)), renameSync(`${f}.tmp`, f));
@@ -41,7 +42,7 @@ function edit(dir, file) {
 }
 export function state(dir) {
   const file = latest(dir), notes = all(dir), title = existsSync(join(dir, "plan.json")) ? json(join(dir, "plan.json")).title : undefined;
-  const base = { title: title ?? basename(dir), notes };
+  const base = { title: title ?? basename(dir), notes, planRev: planRev(dir) };
   if (!file) return base;
   const { layers: rows, fps, seconds } = edit(dir, file);
   return { ...base, video: basename(file), version: statSync(file).mtimeMs, fps, seconds, layers: rows, ...desk(dir) };
@@ -97,6 +98,20 @@ export async function notes(dir, { wait, done = [], patience = 45000 } = {}) {
   return { text: `${found.map(line).join("\n")}\nMake each change with edit, render, look at it with frames, then call notes with done (id and a short reply) and wait.`, images: latest(dir) ? found.slice(0, 4).map((n) => picture(dir, n)) : [] };
 }
 
+// one picture holding up to 60 frames of the render, for the timeline thumbnails. Made once for each render
+let strip = [];
+function frames(file) {
+  const key = `${file}|${statSync(file).mtimeMs}`;
+  if (strip[0] !== key) {
+    const { duration } = probe(file), n = Math.min(60, Math.max(2, Math.ceil(duration)));
+    const made = new Promise((ok, no) => execFile("ffmpeg", ["-v", "error", "-i", file, "-vf", `fps=${n}/${duration},scale=-2:72,tile=${n}x1`, "-frames:v", "1", "-q:v", "5", "-f", "mjpeg", "-"], { encoding: "buffer", maxBuffer: 1 << 26, timeout: 120000 }, (e, out) => (e ? no(e) : ok({ n, out }))));
+    made.catch(() => (strip = []));
+    strip = [key, made];
+  }
+  return strip[1];
+}
+const TYPES = { ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".mp3": "audio/mpeg", ".m4a": "audio/mp4", ".wav": "audio/wav", ".webm": "video/webm" };
+
 const windows = new Map();
 export async function open(dir, show = !process.env.PLAN_TO_VIDEO_QUIET) {
   if (!windows.has(dir)) {
@@ -122,12 +137,25 @@ async function answer(dir, key, port, q, r) {
     if (q.method === "GET" && what === "state") return say(200, state(dir));
     if (q.method === "GET" && what === "video") return film(latest(dir), q, r);
     if (q.method === "GET" && what === "library") return say(200, library());
+    if (q.method === "GET" && what === "frames") {
+      const { n, out } = await frames(latest(dir));
+      return r.writeHead(200, { "content-type": "image/jpeg", "cache-control": "max-age=31536000", "x-frames": n }).end(out);
+    }
+    // footage thumbnails: only media files that sit in the video folder
+    if (q.method === "GET" && what.startsWith("media/")) {
+      const name = decodeURIComponent(what.slice(6));
+      assert(planState(dir).files.includes(name), "no such file");
+      return film(join(dir, name), q, r, TYPES[extname(name).toLowerCase()]);
+    }
+    if (q.method === "GET" && what === "plan") return say(200, planState(dir));
+    // footage is far bigger than a note, so it goes straight to disk
+    if (q.method === "POST" && what === "footage") return say(200, await upload(dir, new URL(q.url, `http://${here}`).searchParams.get("name"), q));
     // only names listed in sounds.json reach the disk
     if (q.method === "GET" && what.startsWith("sfx/")) return r.writeHead(200, { "content-type": "audio/mpeg" }).end(readFileSync(join(dirname(PAGE), sound(what.slice(4)).file)));
-    if (q.method === "POST" && (what === "notes" || what === "tweak")) {
+    if (q.method === "POST" && ["notes", "tweak", "plan"].includes(what)) {
       let body = "";
       for await (const part of q) if ((body += part).length > 20000) return say(413, { error: "too long" });
-      return say(200, what === "notes" ? add(dir, JSON.parse(body)) : await tweak(dir, JSON.parse(body)));
+      return say(200, await { notes: add, tweak, plan: planChange }[what](dir, JSON.parse(body)));
     }
     say(404, { error: "nothing here" });
   } catch (e) {
@@ -135,12 +163,12 @@ async function answer(dir, key, port, q, r) {
   }
 }
 // small pieces, and the file is never held open: a new render has to be able to replace it
-function film(file, q, r) {
+function film(file, q, r, type = "video/mp4") {
   assert(file, "nothing rendered yet");
   const size = statSync(file).size, [, a, b] = q.headers.range?.match(/^bytes=(\d+)-(\d*)$/) ?? [, 0, ""];
   const start = +a, end = Math.min(b ? +b : size - 1, size - 1, start + (1 << 21) - 1);
   if (start > end) return r.writeHead(416, { "content-range": `bytes */${size}` }).end();
   const piece = Buffer.alloc(end - start + 1), f = openSync(file, "r");
   try { readSync(f, piece, 0, piece.length, start); } finally { closeSync(f); }
-  r.writeHead(206, { "content-type": "video/mp4", "accept-ranges": "bytes", "cache-control": "no-store", "content-range": `bytes ${start}-${end}/${size}`, "content-length": piece.length }).end(piece);
+  r.writeHead(206, { "content-type": type, "accept-ranges": "bytes", "cache-control": "no-store", "content-range": `bytes ${start}-${end}/${size}`, "content-length": piece.length }).end(piece);
 }

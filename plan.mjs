@@ -106,7 +106,7 @@ export const outline = (p) => [`${p.title ?? "Plan"}: ${clock(p.beats.at(-1).end
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const hex = (c, or) => (/^#[\da-f]{6}$/i.test(c ?? "") ? c : or);
 // a plain drawing of each beat: enough to see the rhythm and spot what is missing
-function sketch(b, k, tall) {
+export function sketch(b, k, tall) {
   const [w, h] = tall ? [180, 320] : [320, 180], x = w / 2, y = h / 2, line = `fill="none" stroke="${k.muted}" stroke-width="2"`;
   const art = {
     face: `<circle cx="${x}" cy="${y - 18}" r="26" fill="${k.muted}"/><path d="M${x - 55} ${h}q0-62 55-62t55 62z" fill="${k.muted}"/>`,

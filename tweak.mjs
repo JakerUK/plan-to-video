@@ -27,7 +27,7 @@ const styles = () => [...files(join(ROOT, "styles")), ...files(join(home(), "sty
 export function library() {
   const current = existsSync(join(home(), "style.json")) ? JSON.stringify(json(join(home(), "style.json"))) : "";
   return {
-    styles: styles().map((f) => { const s = json(f); return { name: basename(f, ".json"), description: s.description ?? "", colors: Object.values(s.colors ?? {}).slice(0, 5), current: JSON.stringify(s) === current }; }),
+    styles: styles().map((f) => { const s = json(f); return { name: basename(f, ".json"), description: s.description ?? "", colors: Object.values(s.colors ?? {}).slice(0, 5), ground: s.colors?.ground, ink: s.colors?.ink, accent: s.colors?.anchor, current: JSON.stringify(s) === current }; }),
     sounds: Object.keys(json(join(ROOT, "sounds.json")).organic),
     ideas: files(join(ROOT, "references", "library")).map((f) => { const e = json(f); return { title: e.title, creator: e.creator, category: e.category, url: /^https:\/\//.test(e.url) ? e.url : null, summary: e.notes?.summary ?? "", borrow: e.borrow ?? [] }; }),
   };

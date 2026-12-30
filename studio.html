@@ -24,10 +24,16 @@ section,aside{display:flex;flex-direction:column;background:var(--pan);overflow:
 hr{border:0;width:1px;height:18px;background:var(--on);margin:0 6px;flex:none}
 .filters{flex:none;padding:8px;display:flex;flex-direction:column;gap:6px;border-bottom:1px solid var(--line)}.filters:not(:has(>:not([hidden]))){display:none}
 .list{overflow:auto;flex:1;scrollbar-width:thin}
-.card{padding:9px 10px;display:flex;flex-direction:column;gap:6px;border-bottom:1px solid var(--line)}.card a{color:var(--blue);text-decoration:none}.card button,.stack button,#quick button{border:1px solid var(--on)}.card .heart{border:0;width:26px;padding:0;color:var(--mut)}.heart[aria-pressed=true]{color:var(--blue)}.heart[aria-pressed=true] svg{fill:currentColor}
+.card>*{flex:none}.card{padding:9px 10px;display:flex;flex-direction:column;gap:6px;border-bottom:1px solid var(--line)}.card a{color:var(--blue);text-decoration:none}.card button,.stack button,#quick button{border:1px solid var(--on)}.card .heart{border:0;width:26px;padding:0;color:var(--mut)}.heart[aria-pressed=true]{color:var(--blue)}.heart[aria-pressed=true] svg{fill:currentColor}
 .line{display:flex;gap:6px;align-items:center}.line>span{flex:1}
-.swatch{display:flex;height:14px;border-radius:2px;overflow:hidden}.swatch i{flex:1}
+.thumb{position:relative;aspect-ratio:16/9;width:100%;border-radius:3px;overflow:hidden;background:var(--desk);display:grid;place-items:center}.thumb>*{width:100%;height:100%;object-fit:cover;border:0;pointer-events:none}.thumb>svg{stroke:none;fill:initial}
+.swatch{aspect-ratio:16/6;border-radius:3px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:22px;font-weight:700}.swatch i{width:28px;height:5px;border-radius:3px}
+canvas{width:100%;height:24px;flex:1}.files{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px}
+fieldset{border:0;margin:0;padding:0;display:flex;gap:6px}fieldset button{flex:1;height:44px;border:1px solid var(--on)}fieldset i{border:1.5px solid currentColor;border-radius:2px;width:28px;height:16px}fieldset [data-shape=tall] i{width:14px;height:24px}
+details summary{color:var(--mut);cursor:default}details[open]{display:flex;flex-direction:column;gap:6px}
+.lane button i{position:absolute;top:0;bottom:0;z-index:-1;pointer-events:none}.row.pic{height:42px}.row.pic .lane,.row.pic .lane button{height:36px}.row.pic .lane button{align-items:flex-end;text-shadow:0 0 3px #000,0 0 3px #000}
 .stack{display:flex;flex-direction:column;gap:6px}.stack,.stack>*{flex:none}
+.board{flex:1;overflow:auto;padding:10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;align-content:start;grid-auto-rows:max-content;scrollbar-width:thin}.board .card{border:1px solid var(--line);background:var(--pan);border-radius:4px}.board>p{grid-column:1/-1;text-align:center;padding:32px}.board textarea{height:44px}.card label,#shelf label{display:flex;flex-direction:column;gap:3px;color:var(--mut)}
 .room{flex:1;display:grid;place-items:center;padding:14px;container-type:size}
 .stage{position:relative;touch-action:none;cursor:crosshair;width:min(100cqw,calc(100cqh * var(--r,1.7778)));aspect-ratio:var(--r,1.7778);box-shadow:0 0 0 1px #0006;overflow:hidden}
 video{width:100%;height:100%;display:block;pointer-events:none}
@@ -45,7 +51,7 @@ video{width:100%;height:100%;display:block;pointer-events:none}
 .name button{height:22px;width:24px;padding:0;color:var(--mut)}.name button svg{width:14px;height:14px}.name button[aria-pressed=true]{color:var(--ink)}
 .row.off .lane{opacity:.35}.row.locked .lane button{cursor:default}
 .lane{position:relative;height:22px;flex:1}
-.lane button{touch-action:none;cursor:grab;position:absolute;top:0;height:22px;min-width:8px;justify-content:flex-start;padding:0 8px;border-radius:3px;overflow:hidden;box-shadow:inset 0 0 0 1px #0005;background:hsl(var(--h) 20% 36%)}
+.lane button{isolation:isolate;touch-action:none;cursor:grab;position:absolute;top:0;height:22px;min-width:8px;justify-content:flex-start;padding:0 8px;border-radius:3px;overflow:hidden;box-shadow:inset 0 0 0 1px #0005;background:hsl(var(--h) 20% 36%)}
 .lane button:hover{background:hsl(var(--h) 22% 42%)}.lane button[aria-pressed=true]{box-shadow:inset 0 0 0 1px #fff;background:hsl(var(--h) 26% 46%)}
 .lane button b{position:absolute;top:0;bottom:0;width:8px;cursor:ew-resize}.lane button b:first-of-type{left:0}.lane button b:last-of-type{right:0}.lane button[aria-pressed=true] b{background:#fff;width:5px}
 #ruler{position:sticky;top:0;z-index:4;background:var(--pan);cursor:pointer;touch-action:none;height:22px}#ruler .lane{height:100%}#ruler span{position:absolute;top:4px;font-size:10px;color:var(--mut);font-variant-numeric:tabular-nums;padding-left:4px;border-left:1px solid var(--on);pointer-events:none}
@@ -58,16 +64,16 @@ video{width:100%;height:100%;display:block;pointer-events:none}
 <i class="grip" id="gl" title="Drag to resize, double-click to reset"></i><i class="grip" id="gr" title="Drag to resize, double-click to reset"></i><i class="grip" id="gt" title="Drag to resize, double-click to reset"></i>
 <header><small>On your PC</small><h1 id="title">Video studio</h1><button id="full" class="go">Export</button></header>
 
-<section id="left"><div class="tabs" id="mode"><button data-mode="Inspire" aria-pressed="false">Inspire</button><button data-mode="Edit" aria-pressed="true">Edit</button></div><div class="tabs sub" id="tabs" role="tablist"></div>
-<div class="filters"><input id="find" type="search" placeholder="Search" aria-label="Search"><button id="import" hidden>Import a style…</button><input id="file" type="file" accept=".json" hidden></div>
+<section id="left"><div class="tabs" id="mode"><button data-mode="Plan" aria-pressed="false">1. Plan</button><button data-mode="Edit" aria-pressed="true">2. Edit</button></div><div class="tabs sub" id="tabs" role="tablist"></div>
+<div class="filters"><input id="find" type="search" placeholder="Search" aria-label="Search"><button id="import" hidden>Import a style file</button><input id="link" type="url" placeholder="Paste a link you like, then Enter" aria-label="Link you like" hidden><input id="file" type="file" accept=".json" hidden><input id="media" type="file" accept="video/*,audio/*,image/*" multiple hidden></div>
 <div class="list" id="shelf"></div></section>
 
-<section id="view"><p id="none">Nothing rendered yet. Browse ideas and styles on the left, tell your AI what you like, and your video appears here.</p>
+<section id="view"><p id="none">No video yet</p><div id="board" class="board" hidden></div>
 <div class="room" hidden><div class="stage" id="stage"><video id="film" playsinline preload="auto"></video></div></div>
-<div class="transport" hidden><button id="back" aria-label="One frame back">‹</button><button id="play">Play</button><button id="fwd" aria-label="One frame forward">›</button><output id="clock"></output></div></section>
+<div class="transport" hidden><button id="back" title="One frame back" aria-label="One frame back"></button><button id="play" title="Play or pause (Space)" aria-label="Play or pause"></button><button id="fwd" title="One frame forward" aria-label="One frame forward"></button><output id="clock"></output></div></section>
 
 <aside id="side"><div class="tabs" id="panes"><button data-pane="adjust" aria-pressed="true">Adjust</button><button data-pane="ai" aria-pressed="false">Ask AI</button></div>
-<div class="pane" id="adjust"><div id="inspect" class="stack"></div><div id="whole" class="stack"><h2>Whole video</h2><label for="shape">Shape</label><select id="shape"><option value="wide">Wide 16:9</option><option value="tall">Tall 9:16</option></select><label for="grade">Camera colour</label><select id="grade"><option value="none">As filmed</option><option value="clean">Clean</option><option value="bright">Bright</option><option value="warm">Warm</option><option value="cool">Cool</option></select></div></div>
+<div class="pane" id="adjust"><div id="inspect" class="stack"></div><div id="whole" class="stack"><fieldset id="shape" aria-label="Shape"><button data-shape="wide" title="Wide 16:9" aria-label="Wide 16:9"><i></i></button><button data-shape="tall" title="Tall 9:16" aria-label="Tall 9:16"><i></i></button></fieldset><label for="grade">Camera colour</label><select id="grade"><option value="none">As filmed</option><option value="clean">Clean</option><option value="bright">Bright</option><option value="warm">Warm</option><option value="cool">Cool</option></select></div></div>
 <div class="pane" id="ai" hidden><ol id="log"></ol><p id="about"></p><textarea id="note" placeholder="What should change here?" aria-label="Note" maxlength="1000"></textarea><div class="chips" id="quick"><button>Make this bigger</button><button>Remove this</button><button>Add a sound</button><button>Tighten this</button></div><button class="go" id="send">Send</button></div></aside>
 
 <section id="time"><div class="bar" id="bar"></div>
@@ -81,7 +87,7 @@ const NAMES = { text: "Text", graphics: "Graphics", shots: "Screen", camera: "We
 const el = (tag, set = {}, ...kids) => { const e = Object.assign(document.createElement(tag), set); e.append(...kids); return e; };
 const button = (textContent, onclick, set = {}) => el("button", { textContent, onclick, ...set });
 const clock = (t) => `${Math.floor(t / 60)}:${(Math.floor(t * 10) / 10 % 60).toFixed(1).padStart(4, "0")}`;
-let S = { notes: [] }, L, sel = null, area = null, range = null, zoom = 1, seen = "", tab = "Sounds", mode = "Edit", busy = false, snapping = true, hush;
+let S = { notes: [] }, L, sel = null, area = null, range = null, zoom = 1, seen = "", tab = "Sounds", mode = "Edit", P, planned = "", busy = false, snapping = true, hush;
 const X = (t) => `${(t / S.seconds) * 100}%`, now = () => film.currentTime || 0, clip = () => sel && S.layers[sel[0]]?.[sel[1]];
 const under = (k) => S.layers?.[k].findIndex((c) => now() >= c.start && now() < c.end) ?? -1;
 
@@ -89,6 +95,8 @@ const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const EYE = svg('<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'), EYE_OFF = svg('<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM4 4l16 16"/>');
 const SOUND = svg('<path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6"/>'), MUTE = svg('<path d="M4 9v6h4l5 4V5L8 9zM17 10l4 4M21 10l-4 4"/>');
 const LOCK = svg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'), UNLOCK = svg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/>');
+const PLAY = svg('<path d="M8 5v14l11-7z"/>'), PAUSE = svg('<path d="M9 5v14M15 5v14"/>'), PLUS = svg('<path d="M12 5v14M5 12h14"/>'), OPEN = svg('<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>');
+$("play").innerHTML = PLAY; $("back").innerHTML = svg('<path d="m15 6-6 6 6 6"/>'); $("fwd").innerHTML = svg('<path d="m9 6 6 6-6 6"/>');
 const icon = (mark, label, on, click) => { const b = button("", click, { title: label, innerHTML: mark }); b.setAttribute("aria-label", label); b.setAttribute("aria-pressed", !!on); return b; };
 function toast(words, stay) { clearTimeout(hush); $("toast").textContent = words; $("toast").hidden = !words; if (words && !stay) hush = setTimeout(toast, 5000, ""); }
 const post = async (path, body) => { const r = await fetch(path, { method: "POST", body: JSON.stringify(body) }), out = await r.json(); if (!r.ok) throw new Error(out.error); return out; };
@@ -142,7 +150,7 @@ function rows() {
   $("rows").replaceChildren(...Object.keys(NAMES).map((k) => {
     const lane = el("div", { className: "lane" }, ...S.layers[k].map((c, i) => { const b = el("button", { textContent: c.label, title: c.label }); b.style.cssText = `left:${X(c.start)};width:${X(c.end - c.start)};--h:${HUES[k]}`; b.dataset.k = k; b.dataset.i = i; return b; }));
     if (["text", "graphics", "shots", "camera"].includes(k)) for (const b of lane.children) b.append(el("b", { className: "l" }), el("b", { className: "r" }));
-    const off = S.hidden?.includes(k), locked = lock.has(k);
+    const off = S.hidden?.includes(k), locked = lock.has(k), pic = k === "camera" ? " pic" : "";
     const ends = [];
     if (k === "sfx") S.layers[k].map((c, i) => i).sort((a, b) => S.layers[k][a].start - S.layers[k][b].start).forEach((i) => {
       const c = S.layers[k][i], free = ends.findIndex((end) => end <= c.start), line = free < 0 ? ends.length : free;
@@ -153,14 +161,38 @@ function rows() {
     const name = el("div", { className: "name" }, el("span", { textContent: NAMES[k] }),
       icon(["sfx", "music"].includes(k) ? (off ? MUTE : SOUND) : off ? EYE_OFF : EYE, `${off ? "Show" : "Hide"} ${NAMES[k]}`, off, () => change({ op: "hide", layer: k, on: !off })),
       icon(locked ? LOCK : UNLOCK, `${locked ? "Unlock" : "Lock"} ${NAMES[k]}`, locked, () => { locked ? lock.delete(k) : lock.add(k); localStorage.setItem("locked", JSON.stringify([...lock])); rows(); }));
-    const row = el("div", { className: `row${off ? " off" : ""}${locked ? " locked" : ""}` }, name, lane);
+    const row = el("div", { className: `row${pic}${off ? " off" : ""}${locked ? " locked" : ""}` }, name, lane);
     if (ends.length > 1) row.style.height = `${ends.length * 24 + 4}px`;
     return row;
   }));
   ruler();
   pick(sel);
 }
+// real frames along the picture clips, cut from one strip made once for each render
+let film_ = { version: 0, n: 0, url: "" };
+async function thumbs() {
+  if (film_.version === S.version) return;
+  film_ = { version: S.version, n: 0, url: "" };
+  const r = await fetch(`frames?v=${S.version}`);
+  if (!r.ok) return;
+  Object.assign(film_, { n: +r.headers.get("x-frames"), url: URL.createObjectURL(await r.blob()) });
+  paint();
+}
+function paint() {
+  const { n, url } = film_, wide = $("marks").clientWidth;
+  for (const b of $("rows").querySelectorAll('[data-k=camera],[data-k=shots]')) {
+    b.querySelectorAll("i").forEach((i) => i.remove());
+    if (!n || !wide) continue;
+    const c = S.layers[b.dataset.k][b.dataset.i], tile = b.clientHeight * (film.videoWidth / film.videoHeight || 16 / 9), span = ((c.end - c.start) / S.seconds) * wide;
+    for (let x = 0; x < span && x < 6000; x += tile) {
+      const f = Math.min(n - 1, Math.floor(((c.start + ((x + tile / 2) / wide) * S.seconds) / S.seconds) * n)), i = el("i");
+      i.style.cssText = `left:${x}px;width:${tile}px;background:url(${url}) ${(f / (n - 1)) * 100}% 0/${n * 100}% 100%`;
+      b.append(i);
+    }
+  }
+}
 function ruler() {
+  paint();
   const every = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600].find((s) => ($("marks").clientWidth / S.seconds) * s > 56) ?? 600;
   $("marks").replaceChildren(...Array.from({ length: Math.ceil(S.seconds / every) }, (_, i) => { const e = el("span", { textContent: `${Math.floor(i * every / 60)}:${String(i * every % 60).padStart(2, "0")}` }); e.style.left = X(i * every); return e; }),
     ...S.notes.filter((n) => n.state !== "done").map((n) => { const e = el("i"); e.style.left = X(n.at); return e; }));
@@ -222,34 +254,126 @@ function inspect() {
 
 const hear = (name) => new Audio(`sfx/${name}`).play().catch(() => toast("Could not play that sound"));
 const TABS = {
-  Inspire: ["Styles", "Ideas", "Liked"],
+  Plan: ["Brief", "Styles", "Ideas", "Shots", "Footage"],
   Edit: ["Sounds"],
 };
 const HEART = '<path d="M12 20s-8-5-8-11a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z"/>';
+const waves = {};
 const liked = new Set(JSON.parse(localStorage.getItem("liked") ?? "[]"));
 function tabs() {
   if (!TABS[mode].includes(tab)) tab = TABS[mode][0];
   for (const b of $("mode").children) b.setAttribute("aria-pressed", b.dataset.mode === mode);
   $("tabs").replaceChildren(...TABS[mode].map((name) => { const b = button(name, () => { tab = name; tabs(); shelf(); }); b.setAttribute("role", "tab"); b.setAttribute("aria-selected", name === tab); return b; }));
 }
-$("mode").onclick = (e) => { if (!e.target.dataset.mode) return; mode = e.target.dataset.mode; tabs(); shelf(); };
+// planning shows the storyboard in the middle, editing shows the video
+function show(to) {
+  mode = to;
+  const plan = mode === "Plan";
+  $("board").hidden = !plan;
+  $("none").hidden = plan || !!S.video;
+  for (const e of [document.querySelector(".room"), document.querySelector(".transport")]) e.hidden = plan || !S.video;
+  if (plan) film.pause();
+  tabs();
+}
+$("mode").onclick = (e) => { if (!e.target.dataset.mode) return; show(e.target.dataset.mode); shelf(); };
+const plan = async (a) => { try { await post("plan", a); await load(); } catch (e) { toast(e.message); } };
+async function ask(text) { await send(text, true); pane("ai"); }
+// a thumbnail of one footage file, drawn by the browser itself; video plays while the pointer is on it
+function still(file) {
+  const src = `media/${encodeURIComponent(file)}`, box = el("div", { className: "thumb", title: file });
+  if (/\.(png|jpe?g)$/i.test(file)) box.append(el("img", { src, alt: file }));
+  else if (/\.(mp3|m4a|wav)$/i.test(file)) box.append(el("small", { textContent: file }));
+  else {
+    const v = el("video", { src: `${src}#t=0.5`, muted: true, preload: "metadata", loop: true });
+    box.onpointerenter = () => v.play().catch(() => {});
+    box.onpointerleave = () => v.pause();
+    box.append(v);
+  }
+  return box;
+}
+const frameOf = (b, i) => (P.brief.footage?.[b.start] ? still(P.brief.footage[b.start]) : el("div", { className: "thumb", title: b.show, innerHTML: P.sketches[i] }));
+// the storyboard: a frame for each shot, its words tucked underneath
+function cards() {
+  if (!P) return;
+  const field = (b, i, key, label, box = "textarea") => { const input = el(box, { value: b[key] === "none" ? "" : b[key] ?? "", onchange: () => plan({ op: "beat", index: i, start: b.start, beat: { [key]: input.value } }) }); input.setAttribute("aria-label", label); return el("label", {}, label, input); };
+  const pick = (label, options, value, onchange) => { const s = el("select", { onchange: () => onchange(s.value), ariaLabel: label, title: label }, ...options.map(([v, t]) => el("option", { value: v, textContent: t }))); s.value = value; return s; };
+  const open = new Set([...$("board").querySelectorAll("details[open]")].map((d) => d.dataset.i));
+  $("board").replaceChildren(...(P.beats.length ? P.beats.map((b, i) => {
+    const more = el("details", { open: open.has(String(i)) }, el("summary", { textContent: "Words and sound" }), field(b, i, "show", "What we see"), field(b, i, "say", "What you say"), field(b, i, "text", "On screen", "input"), field(b, i, "sound", "Sound", "input"),
+      pick("Picture kind", P.pictures.map((p) => [p, p]), b.picture, (v) => plan({ op: "beat", index: i, start: b.start, beat: { picture: v } })));
+    more.dataset.i = i;
+    return el("article", { className: "card" }, frameOf(b, i), el("h3", { textContent: `${i + 1} · ${clock(b.start)} – ${clock(b.end)}` }),
+      pick("Your footage", [["", "No footage"], ...P.files.map((f) => [f, f])], P.brief.footage?.[b.start] ?? "", (file) => plan({ op: "footage", at: b.start, file })), more);
+  }) : [el("p", { textContent: "No storyboard yet" })]));
+}
+// the left panel while planning, apart from the two libraries
+function planList() {
+  const block = (...kids) => el("div", { className: "card" }, ...kids);
+  if (tab === "Brief") {
+    const inputs = Object.entries(P.asks).map(([k, label]) => { const i = el(k === "what" ? "textarea" : "input", { value: P.brief[k] ?? "", onchange: () => plan({ op: "brief", brief: { [k]: i.value } }) }); return el("label", {}, label, i); });
+    return [block(...inputs, button("Make my storyboard", () => ask("Read brief.md and make the storyboard with the plan tool, then show me."), { className: "go" }))];
+  }
+  if (tab === "Shots") return P.beats.length
+    ? [block(button(P.approved ? "Approved" : "Approve storyboard", () => plan({ op: "approve" }), { disabled: P.approved, className: "go" })), el("div", { className: "files" }, ...P.beats.map(frameOf))]
+    : [block(el("p", { textContent: "No shots yet" }))];
+  return [block(button("Add files", () => $("media").click()), button("Send footage to AI", () => ask("My footage is in the video folder; brief.md says which file goes with which shot. Carry on from there."), { disabled: !P.files.length, className: "go" })),
+    el("div", { className: "files" }, ...P.files.map(still))];
+}
+$("media").onchange = async () => {
+  for (const f of $("media").files) {
+    toast(`Copying ${f.name}…`, true);
+    const r = await fetch(`footage?name=${encodeURIComponent(f.name)}`, { method: "POST", body: f });
+    toast(r.ok ? "Added" : (await r.json()).error);
+  }
+  $("media").value = "";
+  await readPlan();
+};
+$("link").onchange = async () => { const link = $("link").value.trim(); if (!link) return; await plan({ op: "brief", brief: { links: [P.brief.links, link].filter(Boolean).join(" ") } }); $("link").value = ""; toast("Saved to your brief"); };
+async function readPlan() { P = await (await fetch("plan")).json(); cards(); if (mode === "Plan") await shelf(); }
 async function shelf(again) {
   if (again || !L) L = await (await fetch("library")).json();
   const q = $("find").value.toLowerCase(), has = (...v) => v.join(" ").toLowerCase().includes(q);
-  $("import").hidden = tab !== "Styles";
+  $("import").hidden = $("link").hidden = tab !== "Styles";
+  $("find").hidden = !["Styles", "Ideas", "Sounds"].includes(tab);
+  if (mode === "Plan" && !["Styles", "Ideas"].includes(tab)) return P && $("shelf").replaceChildren(...planList());
   const card = (...kids) => el("article", { className: "card" }, ...kids);
-  const head = (title, under) => el("div", {}, el("h3", { textContent: title }), el("small", { textContent: under }));
   const heart = (key) => { const b = icon(svg(HEART), liked.has(key) ? "Unlike" : "Like", liked.has(key), () => { liked.has(key) ? liked.delete(key) : liked.add(key); localStorage.setItem("liked", JSON.stringify([...liked])); shelf(); }); b.className = "heart"; return b; };
-  const idea = (i) => card(head(i.title, `${i.creator} · ${i.category}`), el("p", { textContent: i.summary }),
-    el("div", { className: "line" }, button("Use this idea", () => send(`Use "${i.title}" by ${i.creator} as inspiration. Borrow: ${i.borrow.join("; ")}`.slice(0, 1000), true)), ...(i.url ? [el("a", { href: i.url, target: "_blank", rel: "noreferrer", textContent: "Watch" })] : []), el("span"), heart(i.title)));
-  const style = (s) => card(el("div", { className: "swatch" }, ...s.colors.map((c) => { const i = el("i"); i.style.background = c; return i; })),
-    head(s.name.replaceAll("-", " "), s.description), el("div", { className: "line" }, button(s.current ? "In use" : "Use style", () => change({ op: "style", name: s.name }), { disabled: s.current }), el("span"), heart(s.name)));
+  // a picture of the video it comes from; resting the pointer on it plays it, silently, from YouTube
+  const preview = (i) => {
+    const id = i.url?.match(/(?:v=|youtu\.be\/|shorts\/)([\w-]{11})/)?.[1], box = el("div", { className: "thumb", title: i.summary });
+    if (!id) return box;
+    const still = () => box.replaceChildren(el("img", { src: `https://i.ytimg.com/vi/${id}/mqdefault.jpg`, alt: i.title, loading: "lazy" }));
+    box.onpointerenter = () => box.replaceChildren(el("iframe", { src: `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&controls=0`, allow: "autoplay", referrerPolicy: "strict-origin-when-cross-origin", title: i.title }));
+    box.onpointerleave = still;
+    still();
+    return box;
+  };
+  const idea = (i) => card(preview(i), el("h3", { textContent: i.title }),
+    el("div", { className: "line" }, el("span", {}, el("small", { textContent: i.creator })), icon(PLUS, "Use this idea", false, () => send(`Use "${i.title}" by ${i.creator} as inspiration. Borrow: ${i.borrow.join("; ")}`.slice(0, 1000), true)), ...(i.url ? [el("a", { href: i.url, target: "_blank", rel: "noreferrer", title: "Watch", ariaLabel: "Watch", innerHTML: OPEN })] : []), heart(i.title)));
+  const style = (s) => {
+    const look = el("div", { className: "swatch", title: s.description }, "Aa", el("i"));
+    look.style.background = s.ground ?? s.colors[0]; look.style.color = s.ink ?? s.colors.at(-1); look.lastChild.style.background = s.accent ?? s.colors[1];
+    return card(look, el("div", { className: "line" }, el("span", { textContent: s.name.replaceAll("-", " ") }), button(s.current ? "In use" : "Use", () => change({ op: "style", name: s.name }), { disabled: s.current }), heart(s.name)));
+  };
+  // the shape of each sound, read once and kept
+  const peaks = async (name) => {
+    const data = (await new OfflineAudioContext(1, 1, 44100).decodeAudioData(await (await fetch(`sfx/${name}`)).arrayBuffer())).getChannelData(0);
+    const step = Math.floor(data.length / 60), out = Array.from({ length: 60 }, (_, i) => data.subarray(i * step, (i + 1) * step).reduce((m, v) => Math.max(m, Math.abs(v)), 0));
+    return out.map((v) => v / (Math.max(...out) || 1));
+  };
+  const wave = (name) => {
+    const c = el("canvas", { width: 180, height: 48, title: "Hear it", onclick: () => hear(name) });
+    (waves[name] ??= peaks(name)).then((p) => { const g = c.getContext("2d"); g.fillStyle = "#a0a0a5"; p.forEach((v, i) => g.fillRect(i * 3, 24 - v * 23, 2, Math.max(2, v * 46))); }, () => {});
+    return c;
+  };
+  const sound = (n) => card(el("small", { textContent: n.replaceAll("-", " ") }), el("div", { className: "line" }, icon(PLAY, "Hear it", false, () => hear(n)), wave(n), icon(PLUS, "Add at the playhead", false, () => (S.rev ? change({ op: "sfx", name: n, at: now() }) : toast("Make a draft first")))));
   const ideas = L.ideas.filter((i) => has(i.title, i.creator, i.category, i.summary)), styles = L.styles.filter((s) => has(s.name, s.description));
-  const cards = tab === "Ideas" ? ideas.map(idea)
-    : tab === "Styles" ? styles.map(style)
-    : tab === "Liked" ? [...styles.filter((s) => liked.has(s.name)).map(style), ...ideas.filter((i) => liked.has(i.title)).map(idea)]
-    : L.sounds.filter((n) => has(n)).map((n) => card(el("div", { className: "line" }, el("span", { textContent: n.replaceAll("-", " ") }), button("Play", () => hear(n), { title: "Hear it" }), button("Add", () => (S.rev ? change({ op: "sfx", name: n, at: now() }) : toast("Make a draft first")), { title: "Add at the playhead" }))));
-  $("shelf").replaceChildren(...(cards.length ? cards : [el("p", { textContent: tab === "Liked" ? "Tap a heart on a style or idea to keep it here." : "Nothing matches." })]));
+  // liked ones come first
+  const first = (list, key) => list.sort((a, b) => liked.has(b[key]) - liked.has(a[key]));
+  const list = tab === "Ideas" ? first(ideas, "title").map(idea)
+    : tab === "Styles" ? first(styles, "name").map(style)
+    : L.sounds.filter((n) => has(n)).map(sound);
+  $("shelf").replaceChildren(...(list.length ? list : [el("p", { textContent: "Nothing matches." })]));
 }
 $("find").oninput = () => shelf();
 $("import").onclick = () => $("file").click();
@@ -270,8 +394,8 @@ function tick() {
   if (!film.paused && (x > tl.scrollLeft + tl.clientWidth - 40 || x < tl.scrollLeft + edge)) tl.scrollLeft = x - edge - 40;
 }
 const loop = () => { tick(); if (!film.paused) requestAnimationFrame(loop); };
-film.onplay = () => { $("play").textContent = "Pause"; clear(); loop(); };
-film.onpause = () => { $("play").textContent = "Play"; about(); };
+film.onplay = () => { $("play").innerHTML = PAUSE; clear(); loop(); };
+film.onpause = () => { $("play").innerHTML = PLAY; about(); };
 film.onseeked = () => { tick(); about(); };
 film.onloadedmetadata = () => { $("stage").style.setProperty("--r", film.videoWidth / film.videoHeight); requestAnimationFrame(tick); };
 const front = () => { const k = ["text", "graphics", "shots", "camera"].find((k) => under(k) >= 0); return k ? [k, under(k)] : null; };
@@ -414,7 +538,7 @@ $("punch").onclick = () => { const to = target(); if (to?.[0] !== "camera") retu
 $("cut").onclick = () => range && change({ op: "cut", from: range[0], to: range[1] });
 $("del").onclick = () => sel && (sel[0] === "camera" ? change({ op: "cut", from: clip().start, to: clip().end }) : change({ op: "delete", layer: sel[0], item: sel[1] }));
 $("addText").onclick = () => { const words = prompt("Words to show for two seconds at the playhead"); if (words?.trim()) change({ op: "text", text: words, at: now() }); };
-$("shape").onchange = () => change({ op: "look", shape: $("shape").value });
+$("shape").onclick = (e) => { const b = e.target.closest("button"); if (b) change({ op: "look", shape: b.dataset.shape }); };
 $("grade").onchange = () => change({ op: "look", grade: $("grade").value });
 $("full").onclick = () => change({ op: "full" });
 addEventListener("keydown", (e) => {
@@ -436,9 +560,11 @@ async function load() {
   seen = key;
   S = next;
   $("title").textContent = document.title = S.title;
-  $("none").hidden = !!S.video;
-  for (const e of [document.querySelector(".room"), document.querySelector(".transport"), $("head")]) e.hidden = !S.video;
-  $("shape").value = S.shape ?? "wide";
+  $("head").hidden = !S.video;
+  // with nothing to edit yet, start where the work starts
+  show(!was.title && !S.video ? "Plan" : mode);
+  if (S.planRev !== planned) (planned = S.planRev), await readPlan();
+  for (const b of $("shape").children) b.setAttribute("aria-pressed", b.dataset.shape === (S.shape ?? "wide"));
   $("grade").value = S.grade ?? "none";
   log(); about(); tools();
   if (!S.video) return;
@@ -449,6 +575,7 @@ async function load() {
   film.src = `video?v=${S.version}`;
   film.currentTime = Math.min(at, S.seconds - 0.04);
   rows();
+  thumbs();
 }
 new ResizeObserver(() => S.seconds && (ruler(), tick(), highlight())).observe($("tl"));
 let lost = false;
