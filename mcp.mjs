@@ -10,7 +10,7 @@ import { dirname, extname, isAbsolute, join, relative, resolve } from "node:path
 import { createInterface } from "node:readline";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { check, note, rename, score } from "./feedback.mjs";
-import { grade as look, sound, tune } from "./draft.mjs";
+import { grade as look, sound, sounds, tune } from "./draft.mjs";
 import { probe } from "./cut.mjs";
 import { frames } from "./frames.mjs";
 import { KINDS, valid } from "./graphics.mjs";
@@ -210,7 +210,11 @@ export const TOOLS = {
     found.forEach((n) => used.add(n.id));
     const notes = found.map((n) => `## ${n.title}  (${n.from}${n.trial ? ", on trial" : ""}${n.source ? `, ${n.source}` : ""})\n${n.text}`);
     const music = /\b(music|song|track|tune)\b/i.test(query) ? tracks(query, json(join(ROOT, "references", "sound.json")).music).filter((m) => m.use !== "ask").slice(0, 3).map((m) => `- ${m.title}, ${m.artist}: ${USE[m.use]} (${m.licence}). ${m.note} ${m.url}${m.credit ? `\n  Credit: ${m.credit}` : ""}`) : [];
-    return [...notes, ...(music.length ? [`## Music that fits (they download it)\n${music.join("\n")}`] : [])].join("\n\n") || "nothing found; try other words";
+    // their own effects, only the few that fit
+    const pack = /\b(sfx|sounds?|effects?|\w*whoosh|swoosh|riser|click|music)\b/i.test(query) ? tracks(query, sounds(HOME).filter((x) => x.when).map((x) => ({ ...x, moment: `${x.when} ${x.kind} ${x.group}` }))).slice(0, 6) : [];
+    const effects = pack.map((x) => `- ${x.name} (${x.kind}, ${x.feel?.join(", ")}, ${x.seconds}s): ${x.when}`);
+    if (pack[0]?.licence) effects.push(`Licence: ${pack[0].licence}`);
+    return [...notes, ...(effects.length ? [`## Their own sound effects: use the name in edit's sfx\n${effects.join("\n")}`] : []), ...(music.length ? [`## Music that fits (they download it)\n${music.join("\n")}`] : [])].join("\n\n") || "nothing found; try other words";
   }),
   plan: tool("The whole video on paper before any edit. With only category: its guardrails and what a beat needs. With beats: checks it and draws storyboard.html. With approve, only after they said yes: unlocks edit. With read: what is saved.",
     { ...folder, category: { ...S, enum: CATEGORIES }, title: S, goal: { ...S, description: "what the viewer should think or do at the end" }, reference: { ...S, description: "the style it follows" }, shape: { ...S, enum: ["wide", "tall"] },
@@ -304,7 +308,7 @@ export const TOOLS = {
       graphics: many({ kind: { ...S, enum: KINDS }, start: S, end: S }, ["kind", "start", "end"], "full-screen animated graphics in their style. Read guide \"graphics\" for the other fields"),
       shots: many({ file: S, start: S, end: S, in: N, title: S, frame: { ...S, enum: ["window", "full"] }, crop: area, hide: { type: "array", items: area } }, ["file", "start", "end"], "screen recordings or pictures over the voice. in: seconds into the file. crop and each hide (blurs private things) are [left, top, width, height] from 0 to 1"),
       text: many({ text: S, start: S, end: S, place: { ...S, enum: ["top", "middle"] }, accent: { type: "boolean" } }, ["text", "start", "end"], "a few words over the picture"),
-      sfx: many({ name: { ...S, description: "click, swoosh, swoosh-out, key, land or pop" }, at: S, volume: N }, ["name", "at"]),
+      sfx: many({ name: { ...S, description: "click, swoosh, swoosh-out, key, land, pop, or one of their own that search found" }, at: { ...S, description: "the moment the hit lands" }, volume: N, seconds: { ...N, description: "stop a long one after this" } }, ["name", "at"]),
       music: { ...S, description: "a file name, or none. Theirs applies by itself" },
       grade: { ...S, description: "camera colour: clean, bright, warm, cool or none" },
       shape: { ...S, enum: ["wide", "tall"], description: "tall is for Shorts, Reels and TikTok" }, face: { ...N, description: "tall only: where the face is, 0 left to 1 right" },

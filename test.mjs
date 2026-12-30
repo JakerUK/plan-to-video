@@ -1,10 +1,10 @@
 // npm test: styles are valid, examples build a valid plan, and the library is complete and findable.
 import assert from "node:assert";
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { keeps, propose, remap, render, silence } from "./cut.mjs";
+import { keeps, propose, remap, render, retime, silence } from "./cut.mjs";
 import { review, RULES } from "./review.mjs";
 import { check as checkSound, effects, find, music } from "./sound.mjs";
 import { missing, page, screen } from "./broll.mjs";
@@ -307,14 +307,34 @@ console.log("all good");
   console.log("feedback: ok");
 }
 
-// draft.mjs: text holds across a join without fading twice, sounds land in their own part, grades take numbers only
+// draft.mjs: text holds across a join without fading twice, grades take numbers only
 {
-  const { part, grade, sound } = await import("./draft.mjs");
-  const p = part([10, 15], [], { text: [{ text: "Hi", start: 8, end: 12 }], sfx: [{ name: "pop", at: 11 }, { name: "pop", at: 20 }] });
-  assert.deepStrictEqual([p.text[0].fadeIn, p.text[0].start, p.sfx.length, p.sfx[0].at], [0, 0, 1, 1]);
+  const { part, grade, sound, cues } = await import("./draft.mjs");
+  const p = part([10, 15], [], { text: [{ text: "Hi", start: 8, end: 12 }] });
+  assert.deepStrictEqual([p.text[0].fadeIn, p.text[0].start], [0, 0]);
   assert.equal(grade({ gamma: "1,movie=x" }), "");
   assert.throws(() => grade("neon"));
-  assert.throws(() => sound("nope"));
+  assert.throws(() => sound("nope"), /Included: click/);
+  // their own pack: the hit lands on the moment, silence is skipped, a cut-out moment takes its sound with it
+  const was = process.env.PLAN_TO_VIDEO_HOME, dir = process.env.PLAN_TO_VIDEO_HOME = mkdtempSync(join(tmpdir(), "sfx-"));
+  mkdirSync(join(dir, "sfx"));
+  execFileSync("ffmpeg", ["-v", "error", "-f", "lavfi", "-i", "aevalsrc='if(gte(t,2.5),sin(6283*t),0)':s=48000:d=3", join(dir, "sfx", "rise.wav")]);
+  writeFileSync(join(dir, "sfx", "sfx.json"), JSON.stringify({ sounds: [{ file: "rise.wav", name: "dark-riser", kind: "riser", group: "motion", feel: ["cinematic"], energy: 3, when: "Build into a reveal", trim: 0.5, hit_s: 2, length_s: 2.5, gain_db: -6 }, { file: "x.wav", name: "pop" }] }));
+  const kept = [[0, 4], [5, 9]], to = retime(kept);
+  assert.deepEqual(cues([{ name: "dark-riser", at: 6 }, { name: "pop", at: 4.5 }, { name: "dark-riser", at: 1, volume: 1 }], kept, to).map((x) => [x.at, x.trim, x.volume]), [[3, 0.5, 0.2255], [0, 1.5, 0.5012]]);
+  assert.throws(() => sound("riser"), /Close: dark-riser/);
+  assert.match(sound("pop").file, /assets/);
+  // rendered: the beep starts at 5s in the finished video although the riser began before the join, and no picture is redrawn
+  execFileSync("ffmpeg", ["-v", "error", "-f", "lavfi", "-i", "color=s=160x90:r=30:d=9", "-f", "lavfi", "-i", "anullsrc=r=48000:cl=mono", "-shortest", join(dir, "take.mp4")]);
+  writeFileSync(join(dir, "words.json"), JSON.stringify({ words: [] }));
+  const draw = (sfx) => (writeFileSync(join(dir, "cuts.json"), JSON.stringify({ source: "take.mp4", transcript: "words.json", cuts: [{ start: 4, end: 5 }], music: "none", sfx })), execFileSync(process.execPath, [join(import.meta.dirname, "draft.mjs"), "cuts.json"], { cwd: dir, encoding: "utf8" }));
+  draw([]);
+  assert.match(draw([{ name: "dark-riser", at: 6 }]), /2 parts, 0 rendered, 2 reused/);
+  const wave = execFileSync("ffmpeg", ["-v", "error", "-i", join(dir, "draft.mp4"), "-vn", "-ac", "1", "-ar", "8000", "-f", "s16le", "-"], { maxBuffer: 1 << 26 });
+  const first = Array.from({ length: wave.length / 2 }, (_, i) => Math.abs(wave.readInt16LE(i * 2))).findIndex((v) => v > 1000) / 8000;
+  assert(Math.abs(first - 5) < 0.03, `the hit landed at ${first}`);
+  if (was === undefined) delete process.env.PLAN_TO_VIDEO_HOME; else process.env.PLAN_TO_VIDEO_HOME = was;
+  rmSync(dir, { recursive: true, force: true });
   console.log("edit extras: ok");
 }
 
