@@ -9,7 +9,8 @@ import { createServer } from "node:http";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { keeps, probe } from "./cut.mjs";
-import { layers } from "./draft.mjs";
+import { layers, sound } from "./draft.mjs";
+import { desk, library, tweak } from "./tweak.mjs";
 
 const json = (f) => JSON.parse(readFileSync(f, "utf8"));
 const save = (f, v) => (writeFileSync(`${f}.tmp`, JSON.stringify(v, null, 1)), renameSync(`${f}.tmp`, f));
@@ -43,21 +44,25 @@ export function state(dir) {
   const base = { title: title ?? basename(dir), notes };
   if (!file) return base;
   const { layers: rows, fps, seconds } = edit(dir, file);
-  return { ...base, video: basename(file), version: statSync(file).mtimeMs, fps, seconds, layers: rows };
+  return { ...base, video: basename(file), version: statSync(file).mtimeMs, fps, seconds, layers: rows, ...desk(dir) };
 }
 
 const text = (v, most) => String(v ?? "").trim().slice(0, most);
+// finished time back to the recording, which is what edit wants
+export function original(kept, at) {
+  let left = at;
+  for (const [a, b] of kept) { if (left <= b - a) return a + left; left -= b - a; }
+  return kept.at(-1)[1];
+}
 export function add(dir, n) {
-  const file = latest(dir);
-  assert(file, "nothing rendered yet");
-  const e = edit(dir, file), at = Math.min(Math.max(Number(n.at) || 0, 0), e.seconds), says = text(n.text, 1000);
+  const file = latest(dir), e = file && edit(dir, file), says = text(n.text, 1000);
   assert(says, "the note is empty");
-  // finished time back to the recording, which is what edit wants
-  let left = at, original = e.kept.at(-1)[1];
-  for (const [a, b] of e.kept) { if (left <= b - a) { original = a + left; break; } left -= b - a; }
-  const item = LAYERS.includes(n.layer) ? e.layers[n.layer]?.[n.item] : undefined;
-  const area = Array.isArray(n.area) && n.area.length === 4 && n.area.every((x) => x >= 0 && x <= 1) ? n.area.map((x) => +x.toFixed(3)) : undefined;
-  const list = all(dir), note = { id: (list.at(-1)?.id ?? 0) + 1, at: +at.toFixed(2), original: +original.toFixed(2), ...(item ? { layer: n.layer, item: Number(n.item), label: item.label } : {}), ...(area ? { area } : {}), text: says, state: "new" };
+  // before the first render there is no timeline yet: the note is about the video as a whole
+  const clamp = (v) => (e ? Math.min(Math.max(Number(v) || 0, 0), e.seconds) : 0), at = clamp(n.at), until = clamp(n.until);
+  const real = (t) => +(e ? original(e.kept, t) : 0).toFixed(2);
+  const item = e && LAYERS.includes(n.layer) ? e.layers[n.layer]?.[n.item] : undefined;
+  const area = e && Array.isArray(n.area) && n.area.length === 4 && n.area.every((x) => x >= 0 && x <= 1) ? n.area.map((x) => +x.toFixed(3)) : undefined;
+  const list = all(dir), note = { id: (list.at(-1)?.id ?? 0) + 1, at: +at.toFixed(2), original: real(at), ...(until > at ? { until: +until.toFixed(2), originalUntil: real(until) } : {}), ...(item ? { layer: n.layer, item: Number(n.item), label: item.label } : {}), ...(area ? { area } : {}), text: says, state: "new" };
   save(join(dir, "notes.json"), [...list, note]);
   return note;
 }
@@ -68,7 +73,7 @@ function picture(dir, n) {
   const draw = n.area ? `drawbox=x=iw*${x}:y=ih*${y}:w=iw*${w}:h=ih*${h}:color=0xa64dff:t=4,` : "";
   return execFileSync("ffmpeg", ["-v", "error", "-ss", Math.max(0, n.at - 0.02).toFixed(3), "-i", file, "-vf", `${draw}scale=640:-2`, "-frames:v", "1", "-q:v", "5", "-f", "mjpeg", "-"], { maxBuffer: 1 << 26 }).toString("base64");
 }
-const line = (n) => `note ${n.id}, ${clock(n.at)} in the video (${n.original}s in the recording), ${n.layer ? `on ${n.layer}[${n.item}] "${n.label}"` : "on the whole picture"}${n.area ? ", see the box in the picture" : ""}: ${n.text}`;
+const line = (n) => `note ${n.id}, ${clock(n.at)}${n.until ? ` to ${clock(n.until)}` : ""} in the video (${n.original}${n.until ? `-${n.originalUntil}` : ""}s in the recording), ${n.layer ? `on ${n.layer}[${n.item}] "${n.label}"` : "on the whole picture"}${n.area ? ", see the box in the picture" : ""}: ${n.text}`;
 
 // hands over new notes, waiting for one if asked, and closes the ones that are done
 export async function notes(dir, { wait, done = [], patience = 45000 } = {}) {
@@ -116,10 +121,13 @@ async function answer(dir, key, port, q, r) {
     if (q.method === "GET" && !what) return say(200, readFileSync(PAGE, "utf8"), "text/html; charset=utf-8");
     if (q.method === "GET" && what === "state") return say(200, state(dir));
     if (q.method === "GET" && what === "video") return film(latest(dir), q, r);
-    if (q.method === "POST" && what === "notes") {
+    if (q.method === "GET" && what === "library") return say(200, library());
+    // only names listed in sounds.json reach the disk
+    if (q.method === "GET" && what.startsWith("sfx/")) return r.writeHead(200, { "content-type": "audio/mpeg" }).end(readFileSync(join(dirname(PAGE), sound(what.slice(4)).file)));
+    if (q.method === "POST" && (what === "notes" || what === "tweak")) {
       let body = "";
-      for await (const part of q) if ((body += part).length > 10000) return say(413, { error: "too long" });
-      return say(200, add(dir, JSON.parse(body)));
+      for await (const part of q) if ((body += part).length > 20000) return say(413, { error: "too long" });
+      return say(200, what === "notes" ? add(dir, JSON.parse(body)) : await tweak(dir, JSON.parse(body)));
     }
     say(404, { error: "nothing here" });
   } catch (e) {

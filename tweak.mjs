@@ -1,0 +1,124 @@
+// Small changes made by hand in the studio window. No AI, so no tokens: the same edit and render the AI uses.
+import assert from "node:assert";
+import { execFile } from "node:child_process";
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { homedir } from "node:os";
+import { basename, dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { keeps, probe } from "./cut.mjs";
+import { original } from "./studio.mjs";
+
+const ROOT = dirname(fileURLToPath(import.meta.url));
+const home = () => process.env.PLAN_TO_VIDEO_HOME || join(homedir(), ".plan-to-video");
+const json = (f) => JSON.parse(readFileSync(f, "utf8"));
+const cuts = (dir) => join(dir, "transcript.cuts.json");
+
+// what the toolbar and inspector need. rev changes when anyone edits, so a stale window cannot change the wrong clip
+export function desk(dir) {
+  if (!existsSync(cuts(dir))) return {};
+  const c = json(cuts(dir));
+  return { rev: statSync(cuts(dir)).mtimeMs, shape: c.shape, grade: typeof c.grade === "string" ? c.grade : "none", sfx: (c.sfx ?? []).map(({ name, volume = 0.25 }) => ({ name, volume })) };
+}
+
+const files = (dir) => (existsSync(dir) ? readdirSync(dir, { recursive: true }).filter((f) => f.endsWith(".json")).map((f) => join(dir, f)) : []);
+const styles = () => [...files(join(ROOT, "styles")), ...files(join(home(), "styles"))];
+export function library() {
+  const current = existsSync(join(home(), "style.json")) ? JSON.stringify(json(join(home(), "style.json"))) : "";
+  return {
+    styles: styles().map((f) => { const s = json(f); return { name: basename(f, ".json"), description: s.description ?? "", colors: Object.values(s.colors ?? {}).slice(0, 5), current: JSON.stringify(s) === current }; }),
+    sounds: Object.keys(json(join(ROOT, "sounds.json")).organic),
+    ideas: files(join(ROOT, "references", "library")).map((f) => { const e = json(f); return { title: e.title, creator: e.creator, category: e.category, url: /^https:\/\//.test(e.url) ? e.url : null, summary: e.notes?.summary ?? "", borrow: e.borrow ?? [] }; }),
+  };
+}
+
+// an imported style is a stranger's file: keep only known settings in plain shapes, since they end up in drawn graphics
+export function clean(s) {
+  const out = {}, word = (v) => typeof v === "string" && /^[\w -]{1,40}$/.test(v), hex = (v) => /^#[\da-f]{6}$/i.test(v);
+  const colors = Object.entries(s?.colors ?? {}).filter(([k, v]) => /^\w{1,20}$/.test(k) && hex(v));
+  assert(colors.length, 'not a style file: it needs "colors" such as {"ground": "#161617", "ink": "#F5F5F7"}');
+  out.colors = Object.fromEntries(colors);
+  for (const k of ["font", "captionFont", "animation", "reveal"]) if (word(s[k])) out[k] = s[k];
+  for (const k of ["weight", "radius", "tilt", "glow", "shadow"]) if (Number.isFinite(s[k])) out[k] = s[k];
+  if (hex(s.captionColor)) out.captionColor = s.captionColor;
+  if (Number.isFinite(s.room?.blur) && Number.isFinite(s.room?.darken)) out.room = { blur: s.room.blur, darken: s.room.darken };
+  if (typeof s.description === "string") out.description = s.description.slice(0, 200);
+  return out;
+}
+
+const LISTS = ["text", "graphics", "shots", "sfx"];
+const TIMES = ["sub_at", "cut_at", "becomes_at", "down", "up"];
+// one button press as the change the edit tool understands
+export function change(c, kept, a) {
+  const real = (t) => +original(kept, Number(t)).toFixed(2);
+  const item = () => { const x = LISTS.includes(a.layer) && c[a.layer]?.[a.item]; assert(x, "that clip is gone"); return x; };
+  const swap = (to) => ({ [a.layer]: c[a.layer].flatMap((x, i) => (i === a.item ? to(x) : [x])) });
+  if (a.op === "cut") return { add: [{ start: real(a.from), end: real(a.to) }] };
+  if (a.op === "delete") return a.layer === "music" ? { music: "none" } : (item(), swap(() => []));
+  if (a.op === "move") {
+    const x = item(), t = real(a.at);
+    if (a.layer === "sfx") return swap(() => [{ ...x, at: t }]);
+    if (a.edge === "end") return swap(() => [{ ...x, end: t }]);
+    const by = (v) => +(v + t - x.start).toFixed(2); // what appears inside a graphic moves with it
+    return swap(() => [{ ...x, ...Object.fromEntries(TIMES.filter((k) => x[k] !== undefined).map((k) => [k, by(x[k])])), ...(x.items ? { items: x.items.map((i) => (i.at === undefined ? i : { ...i, at: by(i.at) })) } : {}), start: t, end: by(x.end) }]);
+  }
+  if (a.op === "set") {
+    item();
+    if (a.layer === "sfx") return swap((x) => [{ ...x, name: String(a.name ?? x.name), volume: Math.min(1, Math.max(0, Number(a.volume ?? x.volume ?? 0.25))) }]);
+    assert(a.layer === "text" && String(a.text ?? "").trim(), "type the words first");
+    return swap((x) => [{ ...x, text: String(a.text).slice(0, 120) }]);
+  }
+  if (a.op === "text") {
+    assert(String(a.text ?? "").trim(), "type the words first");
+    return { text: [...(c.text ?? []), { text: String(a.text).slice(0, 120), start: real(a.at), end: real(Number(a.at) + 2) }] };
+  }
+  if (a.op === "sfx") return { sfx: [...(c.sfx ?? []), { name: String(a.name), at: real(a.at) }] };
+  if (a.op === "word") return { fix: [{ from: String(a.from), to: String(a.to).slice(0, 60) }] };
+  if (a.op === "look") return { ...(a.grade ? { grade: String(a.grade) } : {}), ...(a.shape ? { shape: a.shape } : {}) };
+  assert.fail(`unknown change: ${a.op}`);
+}
+
+const render = (dir, full) => new Promise((ok, no) => execFile(process.execPath, [join(ROOT, "draft.mjs"), "transcript.cuts.json", ...(full ? ["--full"] : [])], { cwd: dir, maxBuffer: 1 << 26 }, (e, _, err) => (e ? no(new Error(err.match(/Error(?: \[\w+\])?: (.*)/)?.[1] ?? (err || e.message).slice(-400))) : ok())));
+
+let queue = Promise.resolve();
+// one change at a time: two renders of one video would tread on each other
+export const tweak = (dir, a) => {
+  const job = queue.then(() => apply(dir, a));
+  queue = job.catch(() => {});
+  return job;
+};
+async function apply(dir, a) {
+  if (a.op === "import") {
+    const name = String(a.name).toLowerCase().replace(/\.json$/, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "my-style";
+    const style = clean(a.style), mine = join(home(), "styles");
+    mkdirSync(mine, { recursive: true });
+    writeFileSync(join(mine, `${name}.json`), JSON.stringify(style, null, 1));
+    return { ok: true, name };
+  }
+  if (a.op === "style") {
+    const file = styles().find((f) => basename(f, ".json") === a.name);
+    assert(file, "no such style");
+    mkdirSync(home(), { recursive: true });
+    const current = join(home(), "style.json");
+    if (existsSync(current)) copyFileSync(current, join(home(), "style.previous.json"));
+    copyFileSync(file, current);
+    if (existsSync(cuts(dir))) await render(dir);
+    return { ok: true };
+  }
+  assert(existsSync(cuts(dir)), "nothing to change yet: your AI has to make a draft first");
+  if (a.op === "full") return await render(dir, true), { ok: true };
+  const { edit } = await import("./mcp.mjs");
+  if (a.op === "undo") edit(dir, { undo: true });
+  else {
+    assert(a.rev === statSync(cuts(dir)).mtimeMs, "the video just changed: try again");
+    const c = json(cuts(dir)), source = probe(resolve(dir, c.source));
+    edit(dir, change(c, keeps(c.cuts, source.duration, source.fps), a));
+  }
+  try {
+    await render(dir);
+  } catch (e) {
+    // a change that cannot be drawn is taken back, so the video still renders
+    if (a.op !== "undo") (edit(dir, { undo: true }), await render(dir).catch(() => {}));
+    throw e;
+  }
+  return { ok: true };
+}

@@ -1,101 +1,214 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Video studio</title><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,">
 <style>
-:root{--bg:#0b0b0d;--up:#151518;--line:#2b2b31;--ink:#f1f1f3;--dim:#a3a2ac;--pop:#a64dff;--names:104px}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);color-scheme:dark;font:16px/1.5 Geist,Inter,system-ui,sans-serif;overflow-x:clip}
-button,textarea{font:inherit;color:inherit}
-button{background:none;border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer;white-space:nowrap}
-button:hover{border-color:var(--dim)}:focus-visible{outline:2px solid var(--pop);outline-offset:2px}
-button.go{background:var(--ink);color:#0b0b0d;border-color:var(--ink);font-weight:600}
-header{padding:12px 20px;border-bottom:1px solid var(--line)}h1{font-size:18px;font-weight:600;margin:0}h2{font-size:18px;font-weight:600;margin:0}p{margin:0;color:var(--dim)}
-main{padding:16px 20px 32px;max-width:1600px;margin:auto}[hidden]{display:none!important}
-.desk{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px}
-.room{background:#050507;border-radius:12px;display:grid;place-items:center;overflow:hidden}
-.stage{position:relative;height:max(230px,calc(100vh - 470px));max-width:100%;touch-action:none;cursor:crosshair}
+:root{--bg:#161617;--panel:#1d1d1f;--card:#2c2c2e;--line:#3a3a3c;--ink:#f5f5f7;--dim:#a1a1a6;--blue:#0a84ff;--names:88px}
+*{box-sizing:border-box;min-width:0;min-height:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);color-scheme:dark;font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI Variable Text",Inter,"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button,select{background:var(--card);border:0;border-radius:8px;min-height:32px;padding:0 12px;cursor:pointer;white-space:nowrap;transition:background .15s,transform .1s}
+button:hover,select:hover{background:var(--line)}button:active{transform:scale(.97)}button:disabled{opacity:.4;cursor:default;transform:none}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.go,.card .go{background:var(--blue);color:#fff;font-weight:600}.go:hover,.card .go:hover{background:#3b9bff}
+input,textarea{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 10px;width:100%}
+input[type=range]{padding:0;border:0;accent-color:var(--blue)}
+h1,h2,h3,p{margin:0}h1{font-size:15px;font-weight:600}h2{font-size:13px;font-weight:600}h3{font-size:14px;font-weight:600}p,small{color:var(--dim)}small{display:block;font-size:12px}
+.app{height:100%;display:grid;grid-template:"top top top" 52px "left view side" minmax(0,1fr) "time time time" minmax(150px,34vh)/300px minmax(0,1fr) 300px;gap:1px;background:#000}
+header{grid-area:top;display:flex;align-items:center;gap:8px;padding:0 16px;background:var(--panel);overflow-x:auto}
+header h1{margin-right:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px}header hr{border:0;border-left:1px solid var(--line);height:20px;margin:0 4px}.push{margin-left:auto}
+#left{grid-area:left}#view{grid-area:view}#side{grid-area:side}#time{grid-area:time}
+section,aside{background:var(--panel);display:flex;flex-direction:column}
+.tabs{display:flex;flex:none;gap:2px;margin:12px 12px 0;padding:2px;background:var(--bg);border-radius:9px}.tabs button{flex:1;background:none;min-height:28px;color:var(--dim)}.tabs [aria-selected=true]{background:var(--card);color:var(--ink)}
+.filters{flex:none;padding:8px 12px;display:flex;flex-direction:column;gap:8px}
+.list{overflow:auto;padding:0 12px 16px;display:flex;flex-direction:column;gap:8px;flex:1}.list>*{flex:none}
+.card{background:var(--card);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}.card a{color:var(--blue);text-decoration:none}
+.line{display:flex;gap:8px;align-items:center}.line>span{flex:1}
+.swatch{display:flex;height:28px;border-radius:8px;overflow:hidden}.swatch i{flex:1}
+.card button{background:var(--line)}.card button:hover{background:#48484a}
+#view{background:var(--bg)}
+.room{flex:1;display:grid;place-items:center;padding:16px;container-type:size}
+.stage{position:relative;touch-action:none;cursor:crosshair;width:min(100cqw,calc(100cqh * var(--r,1.7778)));aspect-ratio:var(--r,1.7778);box-shadow:0 8px 32px #0008;border-radius:8px;overflow:hidden}
 video{width:100%;height:100%;display:block;pointer-events:none}
-.ring{position:absolute;border:3px solid var(--pop);border-radius:14px;pointer-events:none}
-.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:10px 0}output{font-variant-numeric:tabular-nums;color:var(--dim)}.push{margin-left:auto}
-.tl{background:var(--up);border-radius:12px;overflow:auto hidden;touch-action:pan-x}
-.wide{position:relative;padding:8px 12px 8px 0;min-width:100%}
-.row{display:flex;height:34px;align-items:center}.name{position:sticky;left:0;z-index:2;flex:none;width:var(--names);padding-left:12px;background:var(--up);font-size:14px;color:var(--dim);height:34px;line-height:34px}
-.lane{position:relative;height:26px;flex:1}
-.lane button{position:absolute;top:0;height:26px;min-height:0;padding:0 7px;border-radius:6px;background:#2a2a30;border:1px solid var(--up);font-size:13px;line-height:24px;overflow:hidden;text-align:left}
-.lane button[aria-pressed=true]{background:var(--ink);color:#0b0b0d}
-#ruler{height:30px;cursor:pointer;touch-action:none}#ruler .lane{height:30px}#ruler span{position:absolute;top:4px;font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums;padding-left:5px;border-left:1px solid var(--line);pointer-events:none}
-#ruler i{position:absolute;bottom:0;width:8px;height:8px;border-radius:50%;background:var(--pop);transform:translateX(-4px);pointer-events:none}
-#head{position:absolute;top:6px;bottom:6px;width:2px;background:var(--pop);pointer-events:none;z-index:1}
-aside{display:flex;flex-direction:column;background:var(--up);border-radius:12px;padding:16px;gap:12px}
-ol{list-style:none;margin:0;padding:0;overflow:auto;flex:1 1 180px;max-height:calc(100vh - 380px)}
-li button{display:block;width:100%;text-align:left;white-space:normal;border:0;border-top:1px solid var(--line);border-radius:0;padding:10px 0;font-size:15px;overflow-wrap:anywhere}li small{display:block;color:var(--dim);font-size:13px}
-textarea{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;min-height:76px;resize:vertical;width:100%;display:block}
-#about{font-size:14px;margin-bottom:8px;overflow-wrap:anywhere}.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.chips button{font-size:14px;padding:0 12px}#send{width:100%}#none{padding:18vh 0;text-align:center}
-@media(max-width:860px){.desk{grid-template-columns:minmax(0,1fr)}.stage{height:auto;width:100%}ol{max-height:260px}:root{--names:86px}main{padding:12px}}
+.ring{position:absolute;border:3px solid var(--blue);border-radius:12px;pointer-events:none}
+.transport{display:flex;align-items:center;justify-content:center;gap:8px;padding:0 0 12px}output{font-variant-numeric:tabular-nums;color:var(--dim);min-width:110px}
+#none{margin:auto;max-width:36ch;text-align:center;padding:24px}
+#side>div{padding:12px 16px;display:flex;flex-direction:column;gap:8px}#inspect{border-bottom:1px solid var(--line)}
+#log{list-style:none;margin:0;padding:0 16px;overflow:auto;flex:1}#log button{display:block;width:100%;text-align:left;white-space:normal;background:none;border-top:1px solid var(--line);border-radius:0;padding:8px 0;overflow-wrap:anywhere}
+#note{resize:none;height:64px}.chips{display:flex;gap:6px;flex-wrap:wrap}.chips button{font-size:12px;min-height:28px;padding:0 10px}
+.zoom{display:flex;align-items:center;gap:6px;padding:6px 12px}.zoom small{margin-right:auto}
+#tl{flex:1;overflow:auto;touch-action:pan-x pan-y}
+.wide{user-select:none;position:relative;padding-right:12px;min-width:100%;min-height:100%}
+.row{display:flex;height:30px;align-items:center}.name{position:sticky;left:0;z-index:3;flex:none;width:var(--names);padding-left:16px;background:var(--panel);font-size:12px;color:var(--dim);line-height:30px}
+.lane{position:relative;height:24px;flex:1}
+.lane button{position:absolute;top:0;height:24px;min-height:0;padding:0 8px;border-radius:6px;font-size:12px;overflow:hidden;text-align:left;border:1px solid var(--panel);background:hsl(var(--h) 35% 30%)}
+.lane button:hover{background:hsl(var(--h) 35% 38%)}.lane button[aria-pressed=true]{background:var(--blue);color:#fff}
+#ruler{position:sticky;top:0;z-index:4;background:var(--panel);cursor:pointer;touch-action:none}#ruler span{position:absolute;top:3px;font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums;padding-left:4px;border-left:1px solid var(--line);pointer-events:none}
+#ruler i{position:absolute;bottom:0;width:7px;height:7px;border-radius:50%;background:#ffd60a;transform:translateX(-3px);pointer-events:none}
+#head,#range{position:absolute;top:0;bottom:0;pointer-events:none;z-index:2}#head{width:2px;background:var(--blue)}#range{background:#0a84ff33;border-inline:1px solid var(--blue)}
+#toast{position:fixed;left:50%;top:60px;transform:translateX(-50%);background:#48484acc;backdrop-filter:blur(20px);padding:8px 16px;border-radius:20px;z-index:9;max-width:80vw}
+@media(max-width:900px){body{overflow:auto}.app{height:auto;grid-template:"top" 52px "view" 60vh "time" 260px "side" auto "left" 60vh/minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<header><h1 id="title">Video studio</h1></header>
-<main><p id="none">Nothing rendered yet. Your video appears here once your AI has made a draft.</p>
-<div class="desk" id="desk" hidden><div>
-<div class="room"><div class="stage" id="stage"><video id="film" playsinline preload="auto"></video></div></div>
-<div class="bar"><button class="go" id="play">Play</button><button id="back" aria-label="One frame back">‹ frame</button><button id="fwd" aria-label="One frame forward">frame ›</button><output id="clock"></output><button class="push" id="out" aria-label="Zoom the timeline out">−</button><button id="in" aria-label="Zoom the timeline in">+</button></div>
-<div class="tl" id="tl"><div class="wide" id="wide"><div class="row" id="ruler"><div class="name"></div><div class="lane" id="marks"></div></div><div id="rows"></div><div id="head"></div></div></div>
+<div class="app">
+<header><h1 id="title">Video studio</h1>
+<button id="undo" title="Undo the last change (Ctrl+Z)">Undo</button><hr>
+<button id="cut" title="Cut out the highlighted stretch">Cut</button><button id="del" title="Delete the selected clip (Delete)">Delete</button><button id="addText">Add text</button><hr>
+<select id="shape" aria-label="Shape"><option value="wide">Wide 16:9</option><option value="tall">Tall 9:16</option></select>
+<select id="grade" aria-label="Camera colour"><option value="none">Colour: as filmed</option><option value="clean">Clean</option><option value="bright">Bright</option><option value="warm">Warm</option><option value="cool">Cool</option></select>
+<button id="full" class="go push">Export full quality</button></header>
+
+<section id="left"><div class="tabs" role="tablist"><button data-tab="ideas" role="tab" aria-selected="true">Ideas</button><button data-tab="styles" role="tab" aria-selected="false">Styles</button><button data-tab="sounds" role="tab" aria-selected="false">Sounds</button></div>
+<div class="filters"><input id="find" type="search" placeholder="Search" aria-label="Search"><button id="import" hidden>Import a style…</button><input id="file" type="file" accept=".json" hidden></div>
+<div class="list" id="shelf"></div></section>
+
+<section id="view"><p id="none">Nothing rendered yet. Browse ideas and styles on the left, tell your AI what you like, and your video appears here.</p>
+<div class="room" hidden><div class="stage" id="stage"><video id="film" playsinline preload="auto"></video></div></div>
+<div class="transport" hidden><button id="back" aria-label="One frame back">‹</button><button id="play">Play</button><button id="fwd" aria-label="One frame forward">›</button><output id="clock"></output></div></section>
+
+<aside id="side"><div id="inspect" hidden></div>
+<div><h2>Tell your AI</h2></div><ol id="log"></ol><div><p id="about"></p><textarea id="note" placeholder="What should change here?" aria-label="Note" maxlength="1000"></textarea><div class="chips" id="quick"><button>Make this bigger</button><button>Remove this</button><button>Fix this</button></div><button class="go" id="send">Send</button></div></aside>
+
+<section id="time"><div class="zoom"><small>Click the numbers to move. Drag across them to highlight a stretch.</small><button id="out" aria-label="Zoom the timeline out">−</button><button id="in" aria-label="Zoom the timeline in">+</button></div>
+<div id="tl"><div class="wide" id="wide"><div class="row" id="ruler"><div class="name"></div><div class="lane" id="marks"></div></div><div id="rows"></div><div id="range" hidden></div><div id="head" hidden></div></div></div></section>
 </div>
-<aside><h2>Notes to your AI</h2><ol id="log"></ol><div><p id="about"></p><textarea id="note" placeholder="What should change here?" aria-label="Note" maxlength="1000"></textarea><div class="chips" id="quick"><button>Make this bigger</button><button>Remove this</button></div><button class="go" id="send">Send to your AI</button><p id="oops" role="alert"></p></div></aside>
-</div></main>
+<div id="toast" role="status" hidden></div>
+
 <script type="module">
-const $ = (i) => document.getElementById(i), film = $("film"), NAMES = { captions: "Subtitles", text: "Text", graphics: "Graphics", shots: "Screen", camera: "Webcam", sfx: "Sounds", music: "Music" };
-const el = (tag, set = {}, style = {}) => { const e = Object.assign(document.createElement(tag), set); Object.assign(e.style, style); return e; };
+const $ = (i) => document.getElementById(i), film = $("film");
+const NAMES = { text: "Text", graphics: "Graphics", captions: "Subtitles", shots: "Screen", camera: "Video", sfx: "Sounds", music: "Music" }, HUES = { text: 280, graphics: 320, captions: 40, shots: 160, camera: 210, sfx: 100, music: 260 };
+const el = (tag, set = {}, ...kids) => { const e = Object.assign(document.createElement(tag), set); e.append(...kids); return e; };
+const button = (textContent, onclick, set = {}) => el("button", { textContent, onclick, ...set });
 const clock = (t) => `${Math.floor(t / 60)}:${(Math.floor(t * 10) / 10 % 60).toFixed(1).padStart(4, "0")}`;
-let S = {}, sel = null, area = null, zoom = 1, seen = "";
-const X = (t) => `${(t / S.seconds) * 100}%`, now = () => film.currentTime, clip = () => sel && S.layers[sel[0]]?.[sel[1]];
-const under = (k) => S.layers[k].findIndex((c) => now() >= c.start && now() < c.end);
+let S = { notes: [] }, L, sel = null, area = null, range = null, zoom = 1, seen = "", tab = "ideas", busy = false, hush;
+const X = (t) => `${(t / S.seconds) * 100}%`, now = () => film.currentTime || 0, clip = () => sel && S.layers[sel[0]]?.[sel[1]];
+const under = (k) => S.layers?.[k].findIndex((c) => now() >= c.start && now() < c.end) ?? -1;
+
+function toast(words, stay) { clearTimeout(hush); $("toast").textContent = words; $("toast").hidden = !words; if (words && !stay) hush = setTimeout(toast, 5000, ""); }
+const post = async (path, body) => { const r = await fetch(path, { method: "POST", body: JSON.stringify(body) }), out = await r.json(); if (!r.ok) throw new Error(out.error); return out; };
+// a change made by hand: no AI, so no tokens
+async function change(a) {
+  if (busy) return;
+  busy = true; tools(); toast("Updating your video…", true);
+  try { await post("tweak", { rev: S.rev, ...a }); sel = range = null; highlight(); await load(); await shelf(true); toast("Done"); }
+  catch (e) { toast(e.message); }
+  busy = false; tools(); inspect();
+}
+function tools() {
+  const no = busy || !S.rev;
+  for (const id of ["undo", "addText", "shape", "grade", "full"]) $(id).disabled = no;
+  $("cut").disabled = no || !range;
+  $("del").disabled = no || !sel || sel[0] === "captions";
+}
 
 function rows() {
   $("rows").replaceChildren(...Object.keys(NAMES).filter((k) => S.layers[k].length).map((k) => {
-    const row = el("div", { className: "row" }), lane = el("div", { className: "lane" });
-    lane.append(...S.layers[k].map((c, i) => { const b = el("button", { textContent: c.label, title: c.label }, { left: X(c.start), width: X(c.end - c.start) }); b.dataset.k = k; b.dataset.i = i; return b; }));
-    row.append(el("div", { className: "name", textContent: NAMES[k] }), lane);
-    return row;
+    const lane = el("div", { className: "lane" }, ...S.layers[k].map((c, i) => { const b = el("button", { textContent: c.label, title: c.label }); b.style.cssText = `left:${X(c.start)};width:${X(c.end - c.start)};--h:${HUES[k]}`; b.dataset.k = k; b.dataset.i = i; return b; }));
+    return el("div", { className: "row" }, el("div", { className: "name", textContent: NAMES[k] }), lane);
   }));
   ruler();
   pick(sel);
 }
 function ruler() {
-  const every = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600].find((s) => ($("marks").clientWidth / S.seconds) * s > 64) ?? 600;
-  $("marks").replaceChildren(...Array.from({ length: Math.ceil(S.seconds / every) }, (_, i) => el("span", { textContent: `${Math.floor(i * every / 60)}:${String(i * every % 60).padStart(2, "0")}` }, { left: X(i * every) })), ...S.notes.filter((n) => n.state !== "done").map((n) => el("i", {}, { left: X(n.at) })));
+  const every = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600].find((s) => ($("marks").clientWidth / S.seconds) * s > 56) ?? 600;
+  $("marks").replaceChildren(...Array.from({ length: Math.ceil(S.seconds / every) }, (_, i) => { const e = el("span", { textContent: `${Math.floor(i * every / 60)}:${String(i * every % 60).padStart(2, "0")}` }); e.style.left = X(i * every); return e; }),
+    ...S.notes.filter((n) => n.state !== "done").map((n) => { const e = el("i"); e.style.left = X(n.at); return e; }));
+}
+const px = (t) => $("marks").offsetLeft + ($("marks").clientWidth * t) / S.seconds;
+function highlight() {
+  $("range").hidden = !range;
+  if (range) Object.assign($("range").style, { left: `${px(range[0])}px`, width: `${px(range[1]) - px(range[0])}px` });
 }
 function pick(to) {
-  sel = to && S.layers[to[0]]?.[to[1]] ? to : null;
+  sel = to && S.layers?.[to[0]]?.[to[1]] ? to : null;
   for (const b of $("rows").querySelectorAll("button")) b.setAttribute("aria-pressed", !!sel && b.dataset.k === sel[0] && +b.dataset.i === sel[1]);
-  about();
+  about(); inspect(); tools();
 }
-function about() { $("about").textContent = `About ${sel ? `“${clip().label}” (${NAMES[sel[0]]})` : "the whole picture"} at ${clock(now())}${area ? ", inside your circle" : ""}`; }
+function about() {
+  const where = range ? `from ${clock(range[0])} to ${clock(range[1])}` : `at ${clock(now())}`;
+  $("about").textContent = S.video ? `About ${sel ? `“${clip().label}”` : "the whole picture"} ${where}${area ? ", inside your box" : ""}` : "About the video you want";
+}
+// the few things worth changing by hand for the selected clip
+function inspect() {
+  const box = $("inspect");
+  box.hidden = !sel || !S.rev;
+  if (box.hidden) return box.replaceChildren();
+  const [layer, item] = sel, c = clip(), at = { layer, item };
+  const parts = [el("h2", { textContent: NAMES[layer] }), el("p", { textContent: c.label })];
+  const line = (...k) => el("div", { className: "line" }, ...k);
+  const field = (label, set) => { const i = el("input", set); i.setAttribute("aria-label", label); return i; };
+  if (layer === "text") { const i = field("Words", { value: c.label }); parts.push(line(i, button("Save", () => change({ op: "set", ...at, text: i.value })))); }
+  if (layer === "captions") {
+    const from = field("Wrong word", { placeholder: "Wrong word" }), to = field("Right word", { placeholder: "Right word" });
+    parts.push(line(from, to), button("Fix word everywhere", () => change({ op: "word", from: from.value.trim(), to: to.value.trim() })));
+  }
+  if (layer === "sfx" && L) {
+    const s = S.sfx[item];
+    const name = el("select", { onchange: () => change({ op: "set", ...at, name: name.value }) }, ...L.sounds.map((n) => el("option", { value: n, textContent: n, selected: n === s.name })));
+    const loud = field("Volume", { type: "range", min: 0, max: 1, step: 0.05, value: s.volume, onchange: () => change({ op: "set", ...at, volume: +loud.value }) });
+    parts.push(line(name, button("▶", () => hear(s.name), { title: "Hear it" })), line(el("small", { textContent: "Volume" }), loud));
+  }
+  if (["text", "graphics", "shots", "sfx"].includes(layer)) parts.push(line(button("Start at playhead", () => change({ op: "move", ...at, at: now(), edge: "start" })), ...(layer === "sfx" ? [] : [button("End at playhead", () => change({ op: "move", ...at, at: now(), edge: "end" }))])));
+  if (layer === "camera") parts.push(button("Cut this piece out", () => change({ op: "cut", from: c.start, to: c.end })));
+  box.replaceChildren(...parts);
+}
+
+const hear = (name) => new Audio(`sfx/${name}`).play().catch(() => toast("Could not play that sound"));
+async function shelf(again) {
+  if (again || !L) L = await (await fetch("library")).json();
+  const q = $("find").value.toLowerCase(), has = (...v) => v.join(" ").toLowerCase().includes(q);
+  $("import").hidden = tab !== "styles";
+  const card = (...kids) => el("article", { className: "card" }, ...kids);
+  const head = (title, under) => el("div", {}, el("h3", { textContent: title }), el("small", { textContent: under }));
+  const cards = tab === "ideas"
+    ? L.ideas.filter((i) => has(i.title, i.creator, i.category, i.summary)).map((i) => card(head(i.title, `${i.creator} · ${i.category}`), el("p", { textContent: i.summary }),
+      el("div", { className: "line" }, button("Use this idea", () => send(`Use "${i.title}" by ${i.creator} as inspiration. Borrow: ${i.borrow.join("; ")}`.slice(0, 1000), true)), ...(i.url ? [el("a", { href: i.url, target: "_blank", rel: "noreferrer", textContent: "Watch" })] : []))))
+    : tab === "styles"
+      ? L.styles.filter((s) => has(s.name, s.description)).map((s) => card(el("div", { className: "swatch" }, ...s.colors.map((c) => { const i = el("i"); i.style.background = c; return i; })),
+        head(s.name.replaceAll("-", " "), s.description), button(s.current ? "In use" : "Use style", () => change({ op: "style", name: s.name }), { disabled: s.current })))
+      : L.sounds.filter((n) => has(n)).map((n) => card(el("div", { className: "line" }, el("span", { textContent: n }), button("▶", () => hear(n), { title: "Hear it" }), button("Add", () => (S.rev ? change({ op: "sfx", name: n, at: now() }) : toast("Make a draft first")), { title: "Add at the playhead" }))));
+  $("shelf").replaceChildren(...(cards.length ? cards : [el("p", { textContent: "Nothing matches." })]));
+}
+document.querySelector(".tabs").onclick = (e) => { const t = e.target.dataset.tab; if (!t) return; tab = t; for (const b of e.currentTarget.children) b.setAttribute("aria-selected", b === e.target); shelf(); };
+$("find").oninput = () => shelf();
+$("import").onclick = () => $("file").click();
+$("file").onchange = async () => {
+  const f = $("file").files[0];
+  if (!f) return;
+  try { await post("tweak", { op: "import", name: f.name, style: JSON.parse(await f.text()) }); await shelf(true); toast("Style imported"); }
+  catch (e) { toast(e instanceof SyntaxError ? "That file is not a style (.json)" : e.message); }
+  $("file").value = "";
+};
+
 function tick() {
   if (!S.seconds) return;
   $("clock").textContent = `${clock(now())} of ${clock(S.seconds)}`;
-  const lane = $("marks"), x = lane.offsetLeft + (lane.clientWidth * now()) / S.seconds, tl = $("tl");
+  const x = px(now()), tl = $("tl"), edge = $("marks").offsetLeft;
   $("head").style.left = `${x}px`;
-  if (!film.paused && (x > tl.scrollLeft + tl.clientWidth - 40 || x < tl.scrollLeft + lane.offsetLeft)) tl.scrollLeft = x - lane.offsetLeft - 40;
+  if (!film.paused && (x > tl.scrollLeft + tl.clientWidth - 40 || x < tl.scrollLeft + edge)) tl.scrollLeft = x - edge - 40;
 }
 const loop = () => { tick(); if (!film.paused) requestAnimationFrame(loop); };
 film.onplay = () => { $("play").textContent = "Pause"; clear(); loop(); };
-film.onpause = () => { $("play").textContent = "Play"; pick(front()); };
+film.onpause = () => { $("play").textContent = "Play"; about(); };
 film.onseeked = () => { tick(); about(); };
-film.onloadedmetadata = () => { $("stage").style.aspectRatio = `${film.videoWidth}/${film.videoHeight}`; requestAnimationFrame(tick); };
+film.onloadedmetadata = () => { $("stage").style.setProperty("--r", film.videoWidth / film.videoHeight); requestAnimationFrame(tick); };
 const front = () => { const k = ["text", "graphics", "shots", "camera"].find((k) => under(k) >= 0); return k ? [k, under(k)] : null; };
 const go = (t) => { film.pause(); clear(); film.currentTime = Math.min(S.seconds - 0.04, Math.max(0, t)); };
 const toggle = () => (film.paused ? film.play() : film.pause());
 $("play").onclick = toggle;
 $("back").onclick = () => go(now() - 1 / S.fps);
 $("fwd").onclick = () => go(now() + 1 / S.fps);
-$("rows").onclick = (e) => { const { k, i } = e.target.dataset; if (!k) return; const c = S.layers[k][i]; if (now() < c.start || now() >= c.end) go((c.start + c.end) / 2); else film.pause(); requestAnimationFrame(() => pick([k, +i])); };
-// drag along the numbers to move through the video
-const drag = (e) => { const r = $("marks").getBoundingClientRect(); go(((e.clientX - r.left) / r.width) * S.seconds); pick(null); };
-$("ruler").onpointerdown = (e) => { $("ruler").setPointerCapture(e.pointerId); drag(e); };
-$("ruler").onpointermove = (e) => { if (e.buttons) drag(e); };
+$("rows").onclick = (e) => { const { k, i } = e.target.dataset; if (!k) return; const c = S.layers[k][i]; range = null; highlight(); if (now() < c.start || now() >= c.end) go((c.start + c.end) / 2); else film.pause(); pick([k, +i]); };
+// click the numbers to move, drag to highlight a stretch
+const second = (e) => { const r = $("marks").getBoundingClientRect(); return Math.min(S.seconds, Math.max(0, ((e.clientX - r.left) / r.width) * S.seconds)); };
+let down = null;
+$("ruler").onpointerdown = (e) => { if (!S.seconds) return; $("ruler").setPointerCapture(e.pointerId); down = second(e); range = null; highlight(); go(down); pick(null); };
+$("ruler").onpointermove = (e) => { if (down === null) return; const t = second(e); range = Math.abs(t - down) > S.seconds / 200 ? [Math.min(t, down), Math.max(t, down)] : null; highlight(); go(t); about(); tools(); };
+$("ruler").onpointerup = $("ruler").onpointercancel = () => (down = null);
 function scale(by) {
+  if (!S.seconds) return;
   zoom = Math.min(Math.max(zoom * by, 1), Math.max(1, S.seconds / 5));
   $("wide").style.width = `${zoom * 100}%`;
-  ruler(); tick();
+  ruler(); tick(); highlight();
   $("tl").scrollLeft = $("head").offsetLeft - $("tl").clientWidth / 2;
 }
 $("in").onclick = () => scale(2);
@@ -117,33 +230,37 @@ $("stage").onpointerup = $("stage").onpointercancel = () => {
   if (!area || area[2] * area[3] < 0.0005) clear();
   pick(low && under("captions") >= 0 ? ["captions", under("captions")] : front());
 };
-async function send(says) {
-  $("oops").textContent = "";
+async function send(says, idea) {
   if (!says.trim()) return $("note").focus();
   try {
-    const r = await fetch("notes", { method: "POST", body: JSON.stringify({ at: now(), layer: sel?.[0], item: sel?.[1], area, text: says }) });
-    if (!r.ok) throw 0;
-    $("note").value = "";
-    clear();
+    await post("notes", idea ? { at: 0, text: says } : { at: range ? range[0] : now(), until: range?.[1], layer: sel?.[0], item: sel?.[1], area, text: says });
+    if (!idea) { $("note").value = ""; clear(); }
     await load();
     $("log").scrollTop = 1e6;
-  } catch { $("oops").textContent = "Not sent. Is your AI chat still open?"; }
+    toast("Sent to your AI");
+  } catch { toast("Not sent. Is your AI chat still open?"); }
 }
 $("send").onclick = () => send($("note").value);
 $("quick").onclick = (e) => e.target.tagName === "BUTTON" && send(e.target.textContent);
-$("log").onclick = (e) => { const n = e.target.closest("button")?.dataset.at; if (n) go(+n); };
+$("log").onclick = (e) => { const n = e.target.closest("button")?.dataset.at; if (n && S.video) go(+n); };
+$("undo").onclick = () => change({ op: "undo" });
+$("cut").onclick = () => range && change({ op: "cut", from: range[0], to: range[1] });
+$("del").onclick = () => sel && (sel[0] === "camera" ? change({ op: "cut", from: clip().start, to: clip().end }) : change({ op: "delete", layer: sel[0], item: sel[1] }));
+$("addText").onclick = () => { const words = prompt("Words to show for two seconds at the playhead"); if (words?.trim()) change({ op: "text", text: words, at: now() }); };
+$("shape").onchange = () => change({ op: "look", shape: $("shape").value });
+$("grade").onchange = () => change({ op: "look", grade: $("grade").value });
+$("full").onclick = () => change({ op: "full" });
 addEventListener("keydown", (e) => {
-  if (/TEXTAREA|BUTTON/.test(e.target.tagName) || !S.seconds) return;
-  const act = { Space: toggle, ArrowLeft: $("back").onclick, ArrowRight: $("fwd").onclick }[e.code];
+  if (/TEXTAREA|BUTTON|INPUT|SELECT/.test(e.target.tagName) || !S.seconds) return;
+  const act = (e.ctrlKey || e.metaKey) && e.code === "KeyZ" ? $("undo").onclick : { Space: toggle, ArrowLeft: $("back").onclick, ArrowRight: $("fwd").onclick, Delete: () => $("del").disabled || $("del").onclick() }[e.code];
   if (act) (e.preventDefault(), act());
 });
 function log() {
   $("log").replaceChildren(...S.notes.map((n) => {
-    const li = el("li"), b = el("button", { textContent: n.text });
+    const b = button(n.text, null);
     b.dataset.at = n.at;
-    b.append(el("small", { textContent: `${clock(n.at)}, ${NAMES[n.layer] ?? "Whole picture"}. ${{ new: "Waiting for your AI", read: "Your AI is on it", done: n.reply || "Done" }[n.state]}` }));
-    li.append(b);
-    return li;
+    b.append(el("small", { textContent: `${clock(n.at)}${n.until ? `–${clock(n.until)}` : ""}, ${NAMES[n.layer] ?? "Whole picture"}. ${{ new: "Waiting for your AI", read: "Your AI is on it", done: n.reply || "Done" }[n.state]}` }));
+    return el("li", {}, b);
   }));
 }
 async function load() {
@@ -153,18 +270,21 @@ async function load() {
   S = next;
   $("title").textContent = document.title = S.title;
   $("none").hidden = !!S.video;
-  $("desk").hidden = !S.video;
-  log();
+  for (const e of [document.querySelector(".room"), document.querySelector(".transport"), $("head")]) e.hidden = !S.video;
+  $("shape").value = S.shape ?? "wide";
+  $("grade").value = S.grade ?? "none";
+  log(); about(); tools();
   if (!S.video) return;
-  if (S.version === was.version) return ruler();
-  // the AI has made a new version: same place, new picture
+  if (S.version === was.version) return ruler(), inspect();
+  // a new version: same place, new picture
   const at = film.currentTime;
-  clear();
+  clear(); range = null; highlight();
   film.src = `video?v=${S.version}`;
   film.currentTime = Math.min(at, S.seconds - 0.04);
   rows();
 }
-new ResizeObserver(() => S.seconds && (ruler(), tick())).observe($("tl"));
-setInterval(() => load().then(() => ($("oops").textContent = ""), () => ($("oops").textContent = "Your AI chat is closed. Open it again to send notes.")), 1500);
-load();
+new ResizeObserver(() => S.seconds && (ruler(), tick(), highlight())).observe($("tl"));
+let lost = false;
+setInterval(() => load().then(() => { if (lost) (lost = false), toast(""); }, () => { lost = true; toast("Your AI chat is closed. Open it again to carry on.", true); }), 1500);
+load().then(() => shelf());
 </script></body></html>

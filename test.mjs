@@ -386,6 +386,17 @@ console.log("all good");
   console.log("studio: ok");
 }
 
+// tweak.mjs: a button press becomes the right edit, and an imported style keeps only safe settings
+{
+  const { change, clean } = await import("./tweak.mjs");
+  const c = { graphics: [{ kind: "count", start: 6, end: 9, items: [{ at: 7 }] }] };
+  assert.deepEqual(change(c, [[0, 1], [3, 10]], { op: "move", layer: "graphics", item: 0, at: 2 }).graphics[0], { kind: "count", start: 4, end: 7, items: [{ at: 5 }] });
+  assert.deepEqual(change(c, [[0, 10]], { op: "delete", layer: "graphics", item: 0 }), { graphics: [] });
+  assert.throws(() => change(c, [[0, 10]], { op: "delete", layer: "text", item: 0 }), /gone/);
+  assert.deepEqual(clean({ colors: { ink: "#ffffff", bad: "url(x)" }, font: "<script>", weight: 700 }), { colors: { ink: "#ffffff" }, weight: 700 });
+  console.log("tweak: ok");
+}
+
 // fill.mjs: the parts chosen for a close look never overlap, and always hold an ordinary stretch
 {
   const { choose } = await import("./fill.mjs");

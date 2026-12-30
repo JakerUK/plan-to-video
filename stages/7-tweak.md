@@ -5,5 +5,7 @@ reply; the window shows the new version by itself. Keep waiting until they say t
 Make the smallest change with `edit`, then `render`; only changed parts are redone.
 "cut that bit" = `add`; "put it back" = `remove`; wrong caption = `fix`; a different recording = `shots`;
 "no, go back" = `undo`.
+They can also make small changes in the window themselves (cut, delete, retime, text, sounds, style). Before replacing a
+list such as `text` or `sfx`, read transcript.cuts.json again so their changes survive.
 What they change after watching is noted on their computer by itself, and fixed names carry over to the next video.
 Render `full` once they are happy. If the same note comes up twice, keep it with `learn`, or add it to their style rules.
