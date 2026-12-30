@@ -388,7 +388,13 @@ console.log("all good");
 
 // fill.mjs: the parts chosen for a close look never overlap, and always hold an ordinary stretch
 {
-  const { choose } = await import("./fill.mjs");
+  const { choose, spread } = await import("./fill.mjs");
+  assert.deepEqual(spread(58), [{ kind: "the whole video", from: 0, to: 58 }]);
+  for (const long of [201, 4627]) {
+    const all = spread(long);
+    assert.equal(all.reduce((sum, c) => sum + c.to - c.from, 0), 180);
+    assert.ok(all.every((c, i) => c.to <= long && (!i || c.from >= all[i - 1].to)), "moments stay inside the video and do not overlap");
+  }
   assert.deepEqual(choose({ seconds: 90, best: [], plain: 10 }), [{ kind: "the whole video", from: 0, to: 90 }]);
   const parts = choose({ seconds: 842, best: [{ at: 20 }, { at: 200 }, { at: 210 }, { at: 840 }], plain: 205 }).sort((a, b) => a.from - b.from);
   assert.equal(parts.length, 4);
