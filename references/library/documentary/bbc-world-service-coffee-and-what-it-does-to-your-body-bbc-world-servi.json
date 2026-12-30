@@ -1,0 +1,145 @@
+{
+ "title": "Coffee and what it does to your body - BBC World Service",
+ "creator": "BBC World Service",
+ "url": "https://www.youtube.com/watch?v=62wEk02YKs0",
+ "category": "documentary",
+ "tags": {
+  "length": [
+   "long-form"
+  ],
+  "orientation": [
+   "horizontal"
+  ],
+  "voice": [
+   "voice-only"
+  ],
+  "pace": [
+   "steady"
+  ],
+  "purpose": [
+   "learning",
+   "informing"
+  ],
+  "topic": [
+   "science",
+   "history",
+   "culture"
+  ],
+  "feel": [
+   "clean",
+   "cinematic",
+   "techy"
+  ],
+  "colour": [
+   "dark",
+   "monochrome",
+   "one-accent"
+  ],
+  "camera": [
+   "static",
+   "3d-move"
+  ],
+  "graphics": [
+   "3d-objects",
+   "diagram",
+   "archive-footage"
+  ],
+  "transitions": [
+   "hard-cut",
+   "morph",
+   "slide"
+  ],
+  "sound": [
+   "quiet-music",
+   "many-effects"
+  ],
+  "hook": [
+   "claim",
+   "reveal"
+  ],
+  "structure": [
+   "story",
+   "investigation"
+  ]
+ },
+ "measured": {
+  "width": null,
+  "height": null,
+  "words_per_min": null,
+  "loudness_lufs": null,
+  "palette": [],
+  "seconds": 377,
+  "changes_per_min": 15.7
+ },
+ "notes": {
+  "summary": "A documentary motion graphic explores the history, economic impact, and biological effects of coffee on the human body and mind.",
+  "hook": "The video opens on a macro eye reflecting coffee statistics to illustrate the immense global scale of coffee drinking in minutes.",
+  "pacing": "The pacing remains calm and rhythmic, pairing informative spoken narration with continuous, mechanical object transitions.",
+  "visuals": "Visuals rely on a minimalist black stage where cut-out archive etchings, stylized 3D human anatomy, and coffee beans interact.",
+  "text": "Text is kept minimal, appearing primarily as retro terminal labels or key statistical numbers cleanly integrated into the scenes.",
+  "sound": "Foley effects drive the tactile feel, blending coffee grinding, mechanical clicks, and biological heartbeats over ambient music.",
+  "script": "The narration proceeds methodically from cultural origins to physiological mechanisms and practical daily consumption limits."
+ },
+ "craft": {
+  "hook": "Macro eye pupil zooms into swirling coffee beans paired with an arresting global consumption stat.",
+  "pacing": "Steady, rhythmic educational delivery without abrupt pauses, advancing every three to five seconds.",
+  "cuts": "Objects drop, rotate, or slide off a dark platform to introduce the next visual metaphor.",
+  "sfx": "Crisp tactile sound design accompanying liquid pours, sliding slates, clicks, and heart thumps.",
+  "music": "Understated electronic ambiance that maintains steady focus beneath the narration.",
+  "animation": "Clean 2.5D collage movement mixing paper cutout mechanics with rotating 3D polygonal models.",
+  "text": "Sparse typewriting captions and bold digital stats placed neatly within negative space.",
+  "broll": "Archival historical engravings, vintage photos, and coffee preparation footage.",
+  "colour": "Deep black backgrounds punctured by stark white cutouts, coffee brown, and selective neon tones.",
+  "camera": "Locked front-facing studio perspective looking down at an isolated tabletop display pedestal."
+ },
+ "borrow": [
+  "Place 2D vintage engravings inside 3D setups on a pure black background for instant prestige.",
+  "Use everyday physical props like saucers and cups as platforms for complex abstract explanations.",
+  "Represent biological receptors and molecules with simplified toy-like geometric puzzles."
+ ],
+ "avoid": [
+  "Do not overload educational explainers with walls of written text when mechanical models can convey the fact."
+ ],
+ "effects": [
+  {
+   "at": 26,
+   "looks": "A dotted circle highlights a tumbling coffee bean before tethering out into a 3D caffeine molecule model.",
+   "build": "Tracked callout circle with stroke dash offset animation, parented to a 3D ball-and-stick chemical model in 3D space.",
+   "sound": "Digital high-frequency chime and whoosh."
+  },
+  {
+   "at": 55,
+   "looks": "A vertical wipe splits a vintage engraving of a goat into a glowing neon geometric slice.",
+   "build": "Linear wipe transition masked down the center with contrasting glowing edge strokes applied to the left layer.",
+   "sound": "Electric hum and subtle mechanical snap."
+  },
+  {
+   "at": 338,
+   "looks": "A stylized golden padlock clamps onto an anatomical brain model before sliding apart horizontally.",
+   "build": "3D asset parented to brain rotation; scale keys on the lock shackle followed by a split-screen displacement wipe.",
+   "sound": "Heavy metallic latch click."
+  }
+ ],
+ "why": [
+  [
+   2,
+   "Pouring espresso transitions directly through the center of spinning coffee beans to reveal latte art."
+  ],
+  [
+   25,
+   "Floating beans align to spawn a molecular diagram and 3D bust, anchoring the chemistry lesson visually."
+  ],
+  [
+   109,
+   "An Ottoman illustration drops neatly onto a traditional copper cezve over an animated flame."
+  ]
+ ],
+ "picked": "https://winners.webbyawards.com/2025/video-film/general-video-film/how-to-explainer-diy/340181/coffee-and-what-it-does-to-your-body--bbc-world-service",
+ "studied": {
+  "by": "gemini-3.8-flash",
+  "checked_by": "gemini-3.6-flash",
+  "on": "2026-12-30",
+  "looked_closely": 180
+ },
+ "approved": "2026-12-29"
+}
