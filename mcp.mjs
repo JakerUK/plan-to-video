@@ -13,7 +13,7 @@ import { check, note, rename, score } from "./feedback.mjs";
 import { grade as look, sound, tune, tidy, TRANSITIONS } from "./draft.mjs";
 import { keeps, probe } from "./cut.mjs";
 import { frames } from "./frames.mjs";
-import { KINDS, valid } from "./graphics.mjs";
+import { dress, KINDS, valid } from "./graphics.mjs";
 import { USE, find as tracks } from "./sound.mjs";
 import { search } from "./library.mjs";
 import { CRAFT, LOOKS, folder as studied, keep, measure, moment, name as nameShots, report, sheet } from "./study.mjs";
@@ -87,10 +87,17 @@ export function edit(dir, a) {
   const history = existsSync(back) ? json(back) : [];
   if (undo) {
     assert(history.length, "nothing to undo");
-    write(file, JSON.stringify(history.pop(), null, 1));
+    const { said, ...was } = history.pop();
+    // words fixed everywhere are put back too
+    if (said) {
+      const t = json(resolve(dir, was.transcript));
+      t.words.forEach((w, i) => (w.word = said[i] ?? w.word));
+      write(resolve(dir, was.transcript), JSON.stringify(t, null, 1));
+    }
+    write(file, JSON.stringify(was, null, 1));
     write(back, JSON.stringify(history));
     if (existsSync(join(dir, "draft.mp4"))) note(HOME, [{ undone: "edit" }]);
-    return `went back one edit (${history.length} left). Misheard words that were fixed stay fixed.`;
+    return `went back one edit (${history.length} left).`;
   }
   const c = json(file), before = structuredClone(c), t = json(resolve(dir, c.transcript)), { words } = t;
   const span = (x, name) => {
@@ -126,6 +133,8 @@ export function edit(dir, a) {
     });
     next.speed = next.speed.map(({ start, end, rate }) => ({ start, end, rate }));
   }
+  if (a.subtitles !== undefined) next.subtitles = dress(a.subtitles);
+  if (a.respell !== undefined) next.respell = a.respell.filter((x) => x.end > x.start).map(({ start, end, text }) => ({ start, end, text: String(text).slice(0, 200) }));
   if (a.face !== undefined) (assert(a.face >= 0 && a.face <= 1, "face goes from 0 (left) to 1 (right)"), (next.face = a.face));
 
   // only changes made after they could watch a draft say anything about quality
@@ -160,7 +169,7 @@ export function edit(dir, a) {
     const kept = keeps(c.cuts, t.duration, 1000);
     c.transitions = c.transitions.filter((x) => kept.some(([, end], i) => kept[i + 1] && kept[i + 1][0] - end > 0.001 && x.at >= end - 0.05 && x.at <= kept[i + 1][0] + 0.05));
   }
-  if (JSON.stringify(c) !== JSON.stringify(before)) write(back, JSON.stringify([...history, before].slice(-20)));
+  if (fix.length || JSON.stringify(c) !== JSON.stringify(before)) write(back, JSON.stringify([...history, fix.length ? { ...before, said: words.map((w) => w.word) } : before].slice(-20)));
   write(file, JSON.stringify(c, null, 1));
   let fixed = 0;
   if (fix.length) {

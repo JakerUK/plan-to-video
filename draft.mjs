@@ -22,7 +22,7 @@ import { homedir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { keeps, probe, retime } from "./cut.mjs";
-import { FRAME, graphics } from "./graphics.mjs";
+import { FRAME, graphics, dress } from "./graphics.mjs";
 
 // one line of subtitle at a time: a sentence, or the words between two pauses. A long one is shared out evenly over
 // as few lines as fit, so a line never ends up as one lonely word.
@@ -56,13 +56,24 @@ const stamp = (t) => {
   return `${Math.floor(c / 360000)}:${String(Math.floor(c / 6000) % 60).padStart(2, "0")}:${String(Math.floor(c / 100) % 60).padStart(2, "0")}.${String(c % 100).padStart(2, "0")}`;
 };
 
+// subtitle files write colours backwards
+const bgr = (hex) => `&H00${hex.slice(5)}${hex.slice(3, 5)}${hex.slice(1, 3)}`;
+// lines of subtitles rewritten by hand, over what was heard: { start, end, text } in recording time
+export const respell = (words, edits = []) => edits.reduce((list, e) => {
+  const old = list.filter((w) => (w.start + w.end) / 2 >= e.start && (w.start + w.end) / 2 < e.end), now = String(e.text).split(/\s+/).filter(Boolean);
+  if (!old.length) return list;
+  const from = old[0].start, each = (old.at(-1).end - from) / now.length, at = list.indexOf(old[0]);
+  const next = now.map((word, i) => (now.length === old.length ? { ...old[i], word } : { ...old[0], word, start: from + i * each, end: from + (i + 1) * each }));
+  return [...list.slice(0, at), ...next, ...list.slice(at + old.length)];
+}, words);
+
 // the person's caption look, from their own style file: { "captionFont": "Geist", "colors": { "ink": "#EDEDF0" } }
 export function look(home = process.env.PLAN_TO_VIDEO_HOME || join(homedir(), ".plan-to-video")) {
   const file = join(home, "style.json");
   const s = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {};
   const hex = s.captionColor?.match(/^#([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i);
   const accent = s.colors?.anchor?.match(/^#([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i);
-  return { all: s, screen: s.screen, music: s.music, grade: s.grade, accent: accent ? `&H00${accent[3]}${accent[2]}${accent[1]}` : "&H00FF4DA6", font: String(s.captionFont ?? s.font ?? "Arial").replace(/[,\r\n]/g, ""), colour: hex ? `&H00${hex[3]}${hex[2]}${hex[1]}` : "&H00FFFFFF" };
+  return { all: s, screen: s.screen, music: s.music, grade: s.grade, accent: accent ? bgr(accent[0]) : "&H00FF4DA6", font: String(s.captionFont ?? s.font ?? "Arial").replace(/[,\r\n]/g, ""), colour: hex ? bgr(hex[0]) : "&H00FFFFFF" };
 }
 
 // how a clip is placed: percent, pixels of the full-size frame, degrees, seconds. Only these numbers reach the filters.
@@ -77,23 +88,23 @@ export function tidy(adjust) {
 }
 
 // text on screen: flat fade and a short rise, never a zoom
-const PLACES = { wide: { top: [960, 190], middle: [960, 520] }, tall: { top: [540, 420], middle: [540, 860] } };
+const PLACES = { wide: { top: [960, 190], middle: [960, 520], bottom: [960, 860] }, tall: { top: [540, 420], middle: [540, 860], bottom: [540, 1400] } };
 const title = (t, accent, shape) => {
   const at = PLACES[shape][t.place] ?? PLACES[shape].top, a = t.adjust ?? {};
   const x = at[0] + (a.x ?? 0), y = at[1] + (a.y ?? 0);
   const placed = `${a.scale ? `\\fscx${a.scale}\\fscy${a.scale}` : ""}${a.rotate ? `\\frz${-a.rotate}` : ""}${a.opacity === undefined ? "" : `\\alpha&H${Math.round(255 * (1 - a.opacity / 100)).toString(16).padStart(2, "0").toUpperCase()}&`}`;
   const words = String(t.text).replace(/[{}\\]/g, "").replace(/\r?\n/g, "\\N");
-  return `Dialogue: 1,${stamp(t.start)},${stamp(t.end)},Title,,0,0,0,,{\\an5\\move(${x},${y + 30},${x},${y},0,250)${placed}\\fad(${t.fadeIn ?? 250},${t.fadeOut ?? 150})${t.accent ? `\\c${accent}&` : ""}}${words}\n`;
+  return `Dialogue: 1,${stamp(t.start)},${stamp(t.end)},Title,,0,0,0,,{\\an5\\move(${x},${y + 30},${x},${y},0,250)${placed}\\fad(${t.fadeIn ?? 250},${t.fadeOut ?? 150})${t.colour ? `\\c${bgr(t.colour)}&` : t.accent ? `\\c${accent}&` : ""}${t.font ? `\\fn${t.font}` : ""}}${words}\n`;
 };
 
-export const ass = (list, { font, colour, accent } = { font: "Arial", colour: "&H00FFFFFF", accent: "&H00FF4DA6" }, text = [], shape = "wide") => `[Script Info]
+export const ass = (list, { font, colour, accent } = { font: "Arial", colour: "&H00FFFFFF", accent: "&H00FF4DA6" }, text = [], shape = "wide", subs = {}, cap = subs.colour ? bgr(subs.colour) : colour) => `[Script Info]
 ScriptType: v4.00+
 PlayResX: ${FRAME[shape].w}
 PlayResY: ${FRAME[shape].h}
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Cap,${font},58,${colour},${colour},&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,4,1,2,${shape === "tall" ? "90,150,470" : "80,80,44"},1
+Style: Cap,${subs.font ?? font},${Math.round(0.58 * (subs.size ?? 100))},${cap},${cap},&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,4,1,${{ top: 8, middle: 5 }[subs.place] ?? 2},${shape === "tall" ? `90,150,${subs.place === "top" ? 220 : 470}` : "80,80,44"},1
 Style: Title,${font},92,${colour},${colour},&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,4,2,5,80,80,44,1
 
 [Events]
@@ -139,7 +150,7 @@ export function part([a, b], words, { shots = [], text = [], sfx = [], graphics 
   const placed = (s) => { const adjust = tidy(s.adjust); return adjust ? { adjust, played: played(s), length: +(to(s.end) - to(s.start)).toFixed(4) } : {}; };
   const words_on = (t) => {
     const adjust = tidy(t.adjust);
-    return { text: t.text, place: t.place, accent: t.accent, ...(adjust ? { adjust, ...(adjust.fadeIn ? { fadeIn: adjust.fadeIn * 1000 } : {}), ...(adjust.fadeOut ? { fadeOut: adjust.fadeOut * 1000 } : {}) } : {}), ...clip(t.start, t.end), ...(t.start < a ? { fadeIn: 0 } : {}), ...(t.end > b ? { fadeOut: 0 } : {}) };
+    return { text: t.text, ...dress(t), place: t.place, accent: t.accent, ...(adjust ? { adjust, ...(adjust.fadeIn ? { fadeIn: adjust.fadeIn * 1000 } : {}), ...(adjust.fadeOut ? { fadeOut: adjust.fadeOut * 1000 } : {}) } : {}), ...clip(t.start, t.end), ...(t.start < a ? { fadeIn: 0 } : {}), ...(t.end > b ? { fadeOut: 0 } : {}) };
   };
   return {
     // text carried over a join does not fade again
@@ -157,6 +168,7 @@ export function part([a, b], words, { shots = [], text = [], sfx = [], graphics 
 
 // everything on screen and in the ear as named clips, in finished-video time, for the studio window
 export function layers(edit, words, kept) {
+  words = respell(words, edit.respell);
   const to = retime(kept), clip = (label, from, until) => ({ label: String(label), start: +to(from).toFixed(3), end: +to(until).toFixed(3) });
   const said = ([a, b]) => words.filter((w) => w.start < b && w.end > a).slice(0, 6).map((w) => w.word).join(" ");
   const music = edit.music?.file ?? edit.music;
@@ -235,7 +247,7 @@ async function main(args) {
   const off = new Set(edit.hidden ?? []);
   const on = { ...edit, ...Object.fromEntries(["shots", "text", "graphics", "sfx"].filter((k) => off.has(k)).map((k) => [k, []])), ...(off.has("music") ? { music: "none" } : {}) };
   const at = (p) => resolve(p).replaceAll("\\", "/"); // paths in the cut list are relative to where you run, as cut.mjs writes them
-  const { words } = JSON.parse(readFileSync(edit.transcript, "utf8"));
+  const words = respell(JSON.parse(readFileSync(edit.transcript, "utf8")).words, edit.respell);
   const { duration, fps } = probe(edit.source);
   assert(fps, "the source has no picture");
   const measure = (f) => execFileSync("ffprobe", ["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0", f], { encoding: "utf8" }).trim().split(",").map(Number);
@@ -292,6 +304,7 @@ async function main(args) {
   const names = kept.map((span, index) => {
     const p = part(span, words, { shots, text: on.text, sfx: on.sfx, graphics: cards, frames: off.has("camera") ? [] : on.frames, most: tall ? 24 : 42 }, to);
     if (off.has("captions")) p.captions = [];
+    else if (edit.subtitles) p.subtitles = dress(edit.subtitles);
     const rate = span[2] ?? 1;
     if (!off.has("camera")) Object.assign(p, joins(kept, index, edit.transitions));
     const stamps = [edit.source, ...p.shots.map((s) => s.file)].map((f) => statSync(f).mtimeMs);
@@ -378,7 +391,7 @@ async function main(args) {
         put(s.file, s.from, s, (pad, n) => `${prepare(s)(pad, n)}scale=${even(b.w)}:${even(b.h)}:flags=lanczos,setsar=1,fps=${fps}`, `${even(b.x)}:${even(b.y)}`, { x: even(b.x), y: even(b.y), w: even(b.w), h: even(b.h) });
       } else put(s.file, s.from, s, (pad, n) => `${prepare(s)(pad, n)}${fit}`);
     }
-    writeFileSync(join(cache, `${name}.ass`), ass(p.captions, style, p.text, shape));
+    writeFileSync(join(cache, `${name}.ass`), ass(p.captions, style, p.text, shape, p.subtitles));
     graph.push(`[v${layer}]subtitles=${name}.ass${fonts ? ":fontsdir=fonts" : ""}[v]`);
     const effects = p.sfx.map((x) => ({ ...x, ...sound(x.name) }));
     graph.push(`[0:a]${rate === 1 ? "" : `atempo=${Math.sqrt(rate)},atempo=${Math.sqrt(rate)},apad,atrim=end=${length.toFixed(6)},`}afade=t=in:d=0.008,afade=t=out:st=${Math.max(length - 0.008, 0).toFixed(3)}:d=0.008,aresample=48000${effects.length ? "[voice]" : "[a]"}`);

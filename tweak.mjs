@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import { keeps, probe } from "./cut.mjs";
 import { tidy } from "./draft.mjs";
 import { original } from "./studio.mjs";
+import { dress } from "./graphics.mjs";
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const home = () => process.env.PLAN_TO_VIDEO_HOME || join(homedir(), ".plan-to-video");
@@ -19,7 +20,9 @@ export function desk(dir) {
   if (!existsSync(cuts(dir))) return {};
   const c = json(cuts(dir));
   const adjust = Object.fromEntries(["text", "graphics", "shots"].map((k) => [k, (c[k] ?? []).map((x) => x.adjust ?? {})]));
-  return { rev: statSync(cuts(dir)).mtimeMs, shape: c.shape, grade: typeof c.grade === "string" ? c.grade : "none", hidden: c.hidden ?? [], frames: c.frames ?? [], transitions: c.transitions ?? [], speed: c.speed ?? [], adjust, sfx: (c.sfx ?? []).map(({ name, volume = 0.25 }) => ({ name, volume })) };
+  return { rev: statSync(cuts(dir)).mtimeMs, shape: c.shape, grade: typeof c.grade === "string" ? c.grade : "none", hidden: c.hidden ?? [], frames: c.frames ?? [], transitions: c.transitions ?? [], speed: c.speed ?? [], adjust, subtitles: c.subtitles ?? {},
+    text: (c.text ?? []).map(({ text, place, colour, font }) => ({ text, place, colour, font })),
+    graphics: (c.graphics ?? []).map(({ title, text, sub, value, items, size, colour, font }) => ({ title, text, sub, value, items: items?.map((i) => i.text), size, colour, font })), sfx: (c.sfx ?? []).map(({ name, volume = 0.25 }) => ({ name, volume })) };
 }
 
 const files = (dir) => (existsSync(dir) ? readdirSync(dir, { recursive: true }).filter((f) => f.endsWith(".json")).map((f) => join(dir, f)) : []);
@@ -119,11 +122,28 @@ export function change(c, kept, a) {
   }
   if (a.op === "hide") return { hidden: a.on ? [...new Set([...(c.hidden ?? []), a.layer])] : (c.hidden ?? []).filter((k) => k !== a.layer) };
   if (a.op === "set") {
-    item();
+    const x = item();
     if (a.layer === "sfx") return swap((x) => [{ ...x, name: String(a.name ?? x.name), volume: Math.min(1, Math.max(0, Number(a.volume ?? x.volume ?? 0.25))) }]);
-    assert(a.layer === "text" && String(a.text ?? "").trim(), "type the words first");
-    return swap((x) => [{ ...x, text: String(a.text).slice(0, 120) }]);
+    assert(["text", "graphics"].includes(a.layer), "this kind of clip has no words");
+    const { size, colour, font, ...rest } = x, next = { ...rest, ...dress({ size, colour, font, ...a.look }) };
+    const say = (v, most = 160) => String(v).slice(0, most).trim();
+    if (a.layer === "text") {
+      if (a.text !== undefined) (assert(say(a.text), "type the words first"), (next.text = say(a.text, 120)));
+      if (a.look?.place) next.place = dress(a.look).place;
+    } else {
+      for (const k of ["title", "text", "sub"]) if (a.words?.[k] !== undefined) say(a.words[k]) ? (next[k] = say(a.words[k])) : delete next[k];
+      if (a.words?.value !== undefined) next.value = Number(String(a.words.value).replace(/[, ]/g, ""));
+      if (a.words?.items) next.items = x.items.map((i, n) => ({ ...i, text: say(a.words.items[n] ?? i.text) }));
+    }
+    return swap(() => [next]);
   }
+  // one line of subtitles rewritten, and the look of all of them
+  if (a.op === "line") {
+    const start = real(a.from), end = real(a.to);
+    assert(end > start, "that line is gone");
+    return { respell: [...(c.respell ?? []).filter((e) => e.start < start - 0.05 || e.end > end + 0.05), { start, end, text: String(a.text) }] };
+  }
+  if (a.op === "subtitles") return { subtitles: { ...c.subtitles, ...a.set } };
   if (a.op === "text") {
     assert(String(a.text ?? "").trim(), "type the words first");
     return { text: [...(c.text ?? []), { text: String(a.text).slice(0, 120), start: real(a.at), end: real(Number(a.at) + 2), ...(a.place === "middle" ? { place: "middle" } : {}), ...(a.accent ? { accent: true } : {}) }] };

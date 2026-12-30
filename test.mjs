@@ -505,3 +505,29 @@ console.log("all good");
   rmSync(dir, { recursive: true, force: true });
   console.log("sync, style and leftovers: ok");
 }
+// text edited by hand: a subtitle line, its look, a title and a graphic's words all reach the files the renderer draws, and undo
+{
+  const { change } = await import("./tweak.mjs");
+  const { ass, respell } = await import("./draft.mjs");
+  const { edit } = await import("./mcp.mjs");
+  const dir = mkdtempSync(join(tmpdir(), "words-")), heard = [{ word: "Helo", start: 1, end: 1.4 }, { word: "there.", start: 1.5, end: 2 }];
+  assert.deepEqual(respell(heard, [{ start: 0.9, end: 2.1, text: "Hello there." }]).map((w) => w.word), ["Hello", "there."]);
+  assert.equal(respell(heard, [{ start: 0.9, end: 2.1, text: "Hello" }]).length, 1);
+  const drawn = ass([{ start: 0, end: 1, text: "Hi" }], { font: "Arial", colour: "&H00FFFFFF" }, [{ text: "T", colour: "#112233", font: "Impact", start: 0, end: 1 }], "wide", { size: 150, colour: "#FF0000", place: "top" });
+  assert.match(drawn, /Style: Cap,Arial,87,&H000000FF,.*,8,80,80,44,1/);
+  assert.match(drawn, /\\c&H00332211&\\fnImpact/);
+  const c = { source: "a.mp4", transcript: "words.json", cuts: [], maybe: [], text: [{ text: "Old", start: 1, end: 2 }], graphics: [{ kind: "list", title: "A", items: [{ text: "one" }], start: 3, end: 5 }] };
+  const kept = [[0, 10]];
+  assert.deepEqual(change(c, kept, { op: "set", layer: "text", item: 0, text: "New", look: { colour: "#112233", place: "middle" } }).text[0], { text: "New", start: 1, end: 2, colour: "#112233", place: "middle" });
+  const g = change(c, kept, { op: "set", layer: "graphics", item: 0, words: { title: "B", items: ["two"] }, look: { size: 140 } }).graphics[0];
+  assert.deepEqual([g.title, g.items[0].text, g.size], ["B", "two", 140]);
+  writeFileSync(join(dir, "words.json"), JSON.stringify({ duration: 10, words: heard }));
+  writeFileSync(join(dir, "transcript.cuts.json"), JSON.stringify(c));
+  const said = () => JSON.parse(readFileSync(join(dir, "words.json"), "utf8")).words[0].word;
+  edit(dir, { fix: [{ from: "Helo", to: "Hello" }] });
+  assert.equal(said(), "Hello");
+  edit(dir, { undo: true });
+  assert.equal(said(), "Helo");
+  rmSync(dir, { recursive: true, force: true });
+  console.log("text by hand: ok");
+}

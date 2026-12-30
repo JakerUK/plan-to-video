@@ -116,7 +116,7 @@ const post = async (path, body) => { const r = await fetch(path, { method: "POST
 async function change(a) {
   if (busy) return toast("Still updating the last change: try again in a moment", true);
   busy = true; tools(); toast("Updating your video…", true);
-  try { await post("tweak", { rev: S.rev, ...a }); if (!["move", "set", "hide", "look", "style", "adjust"].includes(a.op)) sel = null; range = null; highlight(); await load(); if (a.op === "style") await shelf(true); toast("Done"); }
+  try { await post("tweak", { rev: S.rev, ...a }); if (!["move", "set", "line", "subtitles", "hide", "look", "style", "adjust"].includes(a.op)) sel = null; range = null; highlight(); await load(); if (a.op === "style") await shelf(true); toast("Done"); }
   catch (e) { toast(e.message); }
   busy = false; tools(); inspect();
 }
@@ -283,6 +283,7 @@ gizmo.onpointerup = gizmo.onpointercancel = (e) => {
   const d = held;
   held = null;
   if (d?.set && e.type === "pointerup") adjust(...sel, { set: d.set });
+  else if (d && e.type === "pointerup") (frame(), tap(...spot(e)));
   else frame();
 };
 // how this clip is placed now
@@ -293,12 +294,27 @@ function placed(layer, item) {
 }
 const adjust = (layer, item, what) => { const c = S.layers[layer][item]; return change({ op: "adjust", layer, item, from: c.from, until: c.until, ...what }); };
 const SLIDERS = [["scale", "Scale", 10, 200, 1, 100, "%"], ["x", "X", -960, 960, 10, 0, ""], ["y", "Y", -540, 540, 10, 0, ""], ["rotate", "Rotate", -180, 180, 1, 0, "°"], ["opacity", "Opacity", 0, 100, 1, 100, "%"], ["fadeIn", "Fade in", 0, 3, 0.1, 0, "s"], ["fadeOut", "Fade out", 0, 3, 0.1, 0, "s"]];
+const FONTS = [["", "Style font"], ...["Arial", "Arial Black", "Georgia", "Impact", "Verdana", "Courier New"].map((f) => [f, f])];
+const choice = (label, options, value, onchange) => { const s = el("select", { onchange: () => onchange(s.value), ariaLabel: label }, ...options.map(([v, t]) => el("option", { value: v, textContent: t }))); s.value = value; return el("div", { className: "slide" }, el("label", { textContent: label }), s); };
+// words typed here are saved on Enter or on clicking away
+const typing = (label, value, save) => { const i = el("textarea", { value: value ?? "", rows: 2, ariaLabel: label, placeholder: label, onchange: () => save(i.value), onkeydown: (e) => e.key === "Enter" && !e.shiftKey && (e.preventDefault(), i.blur()) }); return i; };
+// colour, font and, where it can move, position: the same three for every kind of text
+function looks(now, set, places) {
+  const colour = el("input", { type: "color", value: now.colour ?? "#ffffff", ariaLabel: "Colour", onchange: () => set({ colour: colour.value }) });
+  return [el("div", { className: "slide" }, el("label", { textContent: "Colour" }), colour, button("Default", () => set({ colour: "" }), { disabled: !now.colour })),
+    choice("Font", FONTS, now.font ?? "", (font) => set({ font })),
+    ...(places ? [choice("Position", places.map((p) => [p, p[0].toUpperCase() + p.slice(1)]), now.place ?? places[0], (place) => set({ place }))] : [])];
+}
+const bigger = (value, set) => {
+  const shown = el("small", { textContent: value + "%" }), i = el("input", { type: "range", min: 50, max: 200, step: 5, value, ariaLabel: "Text size", oninput: () => (shown.textContent = i.value + "%"), onchange: () => set({ size: +i.value }) });
+  return el("div", { className: "slide" }, el("label", { textContent: "Size" }), i, shown);
+};
 function sliders(layer, item) {
   const now = placed(layer, item), no = busy || lock.has(layer);
-  return [...SLIDERS.map(([key, label, min, max, step, usual, unit]) => {
+  return [...SLIDERS.filter(([key]) => layer !== "graphics" || key !== "scale").map(([key, label, min, max, step, usual, unit]) => {
     const value = now[key] ?? usual, shown = el("small", { textContent: value + unit });
     const input = el("input", { type: "range", id: `adj-${key}`, min, max, step, value, disabled: no, ariaLabel: label, oninput: () => (shown.textContent = input.value + unit), onchange: () => adjust(layer, item, { set: { [key]: +input.value } }) });
-    return el("div", { className: "slide" }, el("label", { textContent: label, htmlFor: input.id }), input, shown);
+    return el("div", { className: "slide" }, el("label", { textContent: layer === "text" && key === "scale" ? "Size" : label, htmlFor: input.id }), input, shown);
   }), button("Reset", () => adjust(layer, item, { reset: true }), { disabled: no || !Object.keys(now).length })];
 }
 // the few things worth changing by hand for the selected clip
@@ -312,8 +328,20 @@ function inspect() {
   const parts = [el("h2", { textContent: NAMES[layer] }), el("p", { textContent: c.label })];
   const line = (...k) => el("div", { className: "line" }, ...k);
   const field = (label, set) => { const i = el("input", set); i.setAttribute("aria-label", label); return i; };
-  if (layer === "text") { const i = field("Words", { value: c.label }); parts.push(line(i, button("Save", () => change({ op: "set", ...at, text: i.value })))); }
+  if (layer === "text") {
+    const x = S.text[item], set = (look) => change({ op: "set", ...at, look });
+    parts.push(typing("Words", x.text, (text) => change({ op: "set", ...at, text })), ...looks(x, set, ["top", "middle", "bottom"]));
+  }
+  if (layer === "graphics") {
+    const x = S.graphics[item], set = (look) => change({ op: "set", ...at, look }), say = (w) => change({ op: "set", ...at, words: w });
+    for (const k of ["title", "text", "sub", "value"]) if (x[k] !== undefined) parts.push(typing(k, x[k], (v) => say({ [k]: v })));
+    (x.items ?? []).forEach((t, n) => parts.push(typing("Item " + (n + 1), t, (v) => say({ items: x.items.map((o, m) => (m === n ? v : o)) }))));
+    parts.push(bigger(x.size ?? 100, set), ...looks(x, set));
+  }
   if (layer === "captions") {
+    const set = (next) => change({ op: "subtitles", set: next });
+    parts.push(typing("Words in this line", c.label, (text) => change({ op: "line", from: c.start, to: c.end, text })),
+      el("small", { textContent: "All subtitles" }), bigger(S.subtitles.size ?? 100, set), ...looks(S.subtitles, set, ["bottom", "middle", "top"]));
     const from = field("Wrong word", { placeholder: "Wrong word" }), to = field("Right word", { placeholder: "Right word" });
     parts.push(line(from, to), button("Fix word everywhere", () => change({ op: "word", from: from.value.trim(), to: to.value.trim() })));
   }
@@ -648,13 +676,21 @@ $("stage").onpointermove = (e) => {
 };
 $("stage").onpointerup = $("stage").onpointercancel = () => {
   if (!from) return;
-  const low = (area ? area[1] + area[3] / 2 : from[1]) > 0.84;
+  const at = area ? [area[0] + area[2] / 2, area[1] + area[3] / 2] : from;
   from = null;
   const boxed = area && area[2] * area[3] >= 0.0005;
   if (!boxed) clear();
-  pick(low && under("captions") >= 0 ? ["captions", under("captions")] : front());
-  pane(boxed ? "ai" : "adjust");
+  tap(...at);
+  if (boxed) pane("ai");
 };
+// a click on words on the video opens their controls: a title where it sits, then the subtitle band
+function tap(x, y) {
+  const tall = S.shape === "tall", t = under("text"), c = under("captions"), g = under("graphics");
+  const title = t >= 0 && Math.abs(y - ({ top: 0.19, middle: 0.48, bottom: 0.79 }[S.text[t].place ?? "top"] + (S.adjust.text[t].y ?? 0) / size()[1])) < 0.1;
+  const band = { top: [0, 0.18], middle: [0.4, 0.6], bottom: tall ? [0.66, 0.82] : [0.84, 1] }[S.subtitles?.place ?? "bottom"];
+  pick(title ? ["text", t] : c >= 0 && y >= band[0] && y <= band[1] ? ["captions", c] : g >= 0 ? ["graphics", g] : front());
+  pane("adjust");
+}
 async function send(says, idea) {
   if (!says.trim()) return $("note").focus();
   try {
