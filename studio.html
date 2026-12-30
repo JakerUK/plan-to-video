@@ -46,7 +46,7 @@ details summary{color:var(--mut);cursor:default}details[open]{display:flex;flex-
 .room{flex:1;display:grid;place-items:center;padding:14px;container-type:size}
 .stage{position:relative;touch-action:none;cursor:crosshair;width:min(100cqw,calc(100cqh * var(--r,1.7778)));aspect-ratio:var(--r,1.7778);box-shadow:0 0 0 1px #0006}
 video{width:100%;height:100%;display:block;pointer-events:none}
-#film{position:absolute;inset:0;overflow:hidden;background:#050507;container-type:size;pointer-events:none}.ly,#film video,#film img{position:absolute;inset:0;width:100%;height:100%}.screen{position:absolute;inset:0;overflow:hidden}.screen i{position:absolute;backdrop-filter:blur(20px)}.standin{display:grid;place-items:center;text-align:center;padding:8%;background:#101012;color:#fff;font:700 6cqh sans-serif}.title,.caption{position:absolute;white-space:pre;font-weight:700;line-height:1.1;-webkit-text-stroke:.14em #000;paint-order:stroke fill}.caption{left:50%;transform:translateX(-50%);bottom:4%}.caption.middle{bottom:auto;top:50%;transform:translate(-50%,-50%)}.caption.top{bottom:auto;top:4%}
+#film{position:absolute;inset:0;overflow:hidden;background:#050507;container-type:size;pointer-events:none}.ly,#film video,#film img{position:absolute;inset:0;width:100%;height:100%}.screen{position:absolute;inset:0;overflow:hidden}.ly.cam{overflow:hidden}.screen i{position:absolute;backdrop-filter:blur(20px)}.standin{display:grid;place-items:center;text-align:center;padding:8%;background:#101012;color:#fff;font:700 6cqh sans-serif}.title,.caption{position:absolute;white-space:pre;font-weight:700;line-height:1.1;-webkit-text-stroke:.14em #000;paint-order:stroke fill}.caption{left:50%;transform:translateX(-50%);bottom:4%}.caption.middle{bottom:auto;top:50%;transform:translate(-50%,-50%)}.caption.top{bottom:auto;top:4%}
 .gizmo{z-index:3;position:absolute;border:1px solid var(--blue);box-shadow:0 0 0 1px #0008;cursor:move;touch-action:none}.gizmo i{position:absolute;background:#fff;border:1px solid var(--blue)}.gizmo .nw,.gizmo .ne,.gizmo .sw,.gizmo .se{width:10px;height:10px}.gizmo .nw{left:0;top:0;cursor:nwse-resize}.gizmo .se{right:0;bottom:0;cursor:nwse-resize}.gizmo .ne{right:0;top:0;cursor:nesw-resize}.gizmo .sw{left:0;bottom:0;cursor:nesw-resize}.gizmo .l,.gizmo .r{width:5px;height:28px;top:calc(50% - 14px);cursor:ew-resize}.gizmo .t,.gizmo .b{height:5px;width:28px;left:calc(50% - 14px);cursor:ns-resize}.gizmo .l{left:0}.gizmo .r{right:0}.gizmo .t{top:0}.gizmo .b{bottom:0}.warn{color:#ffd60a}.mix{padding:8px;display:flex;flex-direction:column;gap:6px}.mix.chips{flex-direction:row}.mix button{border:1px solid var(--on);height:auto;min-height:22px;padding:2px 8px;border-radius:5px;text-transform:capitalize}.mix button small{margin-left:4px;color:var(--mut)}.mix button[aria-pressed=true]{border-color:var(--blue)}.likes button{text-transform:none}#shelf h2{padding:8px 8px 0;margin:0}.collage{display:flex;overflow:hidden;aspect-ratio:16/9}.collage img{flex:1;min-width:0;height:100%;object-fit:cover}.tile.on .collage{outline:2px solid var(--blue)}.ghost{position:absolute;inset:0;width:100%;height:100%;display:none;pointer-events:none}.gizmo.peek .ghost{display:block;opacity:var(--o)}.stage.peeking video{filter:brightness(.35)}.gizmo.peek[data-words]:not([data-words=""])::after{content:attr(data-words);position:absolute;left:0;right:0;top:var(--at,48%);text-align:center;transform:translateY(-50%);font:700 2.2em var(--f,sans-serif);color:#fff;text-shadow:0 2px 6px #000;opacity:var(--o);pointer-events:none}.gizmo.flat .l,.gizmo.flat .r,.gizmo.flat .t,.gizmo.flat .b{display:none}
 .ring{position:absolute;border:1px solid var(--blue);outline:1px solid #0008;pointer-events:none}
 .transport{display:flex;align-items:center;justify-content:center;gap:4px;height:34px;flex:none;background:var(--pan);border-top:1px solid var(--line)}output{font-variant-numeric:tabular-nums;color:var(--mut);min-width:100px;padding-left:8px}
@@ -95,7 +95,8 @@ video{width:100%;height:100%;display:block;pointer-events:none}
 <script type="module">
 const { live } = await import("./live.js");
 const $ = (i) => document.getElementById(i), film = live($("film"), (words) => toast(words));
-const NAMES = { text: "Text", graphics: "Graphics", shots: "Screen", camera: "Webcam", captions: "Subtitles", sfx: "Sounds", music: "Music" }, HUES = { text: 280, graphics: 320, captions: 40, shots: 160, camera: 210, sfx: 100, music: 260 };
+const EDGES = ["text", "graphics", "zooms", "shots", "camera"];
+const NAMES = { text: "Text", graphics: "Graphics", zooms: "Zooms", shots: "Screen", camera: "Webcam", captions: "Subtitles", sfx: "Sounds", music: "Music" }, HUES = { text: 280, graphics: 320, zooms: 20, captions: 40, shots: 160, camera: 210, sfx: 100, music: 260 };
 const el = (tag, set = {}, ...kids) => { const e = Object.assign(document.createElement(tag), set); e.append(...kids); return e; };
 const button = (textContent, onclick, set = {}) => el("button", { textContent, onclick, ...set });
 const clock = (t) => `${Math.floor(t / 60)}:${(Math.floor(t * 10) / 10 % 60).toFixed(1).padStart(4, "0")}`;
@@ -133,7 +134,7 @@ const BAR = [
   ["dup", "Duplicate", '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/>'],
   ["del", "Delete (Delete)", '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'], null,
   ["addText", "Add text (T)", '<path d="M5 6h14M12 6v13"/>'],
-  ["punch", "Zoom in 15% on this piece of webcam", '<circle cx="11" cy="11" r="7"/><path d="m16 16 5 5M11 8v6M8 11h6"/>'],
+  ["punch", "Zoom in here (press again to remove)", '<circle cx="11" cy="11" r="7"/><path d="m16 16 5 5M11 8v6M8 11h6"/>'],
   ["snap", "Snap to edges", '<path d="M6 3v9a6 6 0 0 0 12 0V3M6 8h4M14 8h4M10 3v9a2 2 0 0 0 4 0V3"/>'],
   ["cut", "Cut out the highlighted stretch", '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8 16M14 14l6 6M8 8l4 4"/>'],
 ];
@@ -153,20 +154,19 @@ function tools() {
   for (const id of ["undo", "redo", "addText", "shape", "grade", "full"]) $(id).disabled = no;
   const free = !no && sel && !lock.has(sel[0]);
   $("cut").disabled = no || !range;
-  const piece = no || lock.has("camera") ? null : target();
-  $("punch").disabled = piece?.[0] !== "camera";
-  $("punch").setAttribute("aria-pressed", piece?.[0] === "camera" && (placed(...piece).scale ?? 100) > 100);
+  $("punch").disabled = no || lock.has("zooms");
+  $("punch").setAttribute("aria-pressed", !no && under("zooms") >= 0);
   $("del").disabled = !free || sel[0] === "captions";
-  $("dup").disabled = !free || !["text", "graphics", "shots", "sfx"].includes(sel[0]);
+  $("dup").disabled = !free || !["text", "graphics", "zooms", "shots", "sfx"].includes(sel[0]);
   $("split").disabled = no || (!!sel && (!free || !["text", "shots", "camera"].includes(sel[0])));
-  $("trimL").disabled = $("trimR").disabled = !free || !["text", "graphics", "shots", "camera"].includes(sel[0]);
+  $("trimL").disabled = $("trimR").disabled = !free || !EDGES.includes(sel[0]);
 }
 
 const lock = new Set(JSON.parse(localStorage.getItem("locked") ?? "[]"));
 function rows() {
   $("rows").replaceChildren(...Object.keys(NAMES).map((k) => {
     const lane = el("div", { className: "lane" }, ...S.layers[k].map((c, i) => { const b = el("button", { textContent: c.label, title: c.label }); b.style.cssText = `left:${X(c.start)};width:${X(c.end - c.start)};--h:${HUES[k]}`; b.dataset.k = k; b.dataset.i = i; if (changed.has(`${k} ${i}`)) b.classList.add("new"); return b; }));
-    if (["text", "graphics", "shots", "camera"].includes(k)) for (const b of lane.children) b.append(el("b", { className: "l" }), el("b", { className: "r" }));
+    if (EDGES.includes(k)) for (const b of lane.children) b.append(el("b", { className: "l" }), el("b", { className: "r" }));
     const off = S.hidden?.includes(k), locked = lock.has(k), pic = k === "camera" ? " pic" : "";
     const ends = [];
     if (k === "sfx") S.layers[k].map((c, i) => i).sort((a, b) => S.layers[k][a].start - S.layers[k][b].start).forEach((i) => {
@@ -364,6 +364,14 @@ function inspect() {
     const from = field("Wrong word", { placeholder: "Wrong word" }), to = field("Right word", { placeholder: "Right word" });
     parts.push(line(from, to), button("Fix word everywhere", () => change({ op: "word", from: from.value.trim(), to: to.value.trim() })));
   }
+  if (layer === "zooms") {
+    const z = S.zooms[item], spot = z.at ?? [z.on === undefined && S.shape !== "tall" ? (S.face ?? 0.5) : 0.5, 0.4];
+    for (const [key, label, min, max, step, value, unit] of [["scale", "How far", 100, 300, 5, z.scale, "%"], ["in", "Ease in", 0, 2, 0.1, z.in ?? 0, "s"], ["out", "Ease out", 0, 2, 0.1, z.out ?? 0, "s"], ["across", "Across", 0, 1, 0.05, spot[0], ""], ["down", "Down", 0, 1, 0.05, spot[1], ""]]) {
+      const shown = el("small", { textContent: value + unit });
+      const input = el("input", { type: "range", id: `zoom-${key}`, min, max, step, value, disabled: lock.has(layer), ariaLabel: label, oninput: () => (shown.textContent = input.value + unit), onchange: () => change({ op: "set", ...at, zoom: key === "across" ? { at: [+input.value, spot[1]] } : key === "down" ? { at: [spot[0], +input.value] } : { [key]: +input.value } }) });
+      parts.push(el("div", { className: "slide" }, el("label", { textContent: label, htmlFor: input.id }), input, shown));
+    }
+  }
   if (layer === "sfx" && L) {
     const s = S.sfx[item];
     const name = el("select", { onchange: () => change({ op: "set", ...at, name: name.value }) }, ...L.sounds.map(({ name: n }) => el("option", { value: n, textContent: n, selected: n === s.name })));
@@ -517,6 +525,10 @@ const across = (kind) => async () => {
   const joins = S.layers.camera.slice(0, -1).map((c) => c.end).sort((a, b) => Math.abs(a - now()) - Math.abs(b - now()));
   if (kind && over(joins[0])) toast(`That cut is under ${NAMES[over(joins[0])]}, so you will not see it there`);
 };
+const zoomIn = (scale) => async () => {
+  await change({ op: "zoom", at: now(), scale });
+  if (S.hidden?.includes("zooms")) toast("Zooms are hidden: press the eye on the Zooms row");
+};
 const speed = (rate) => () => {
   const i = sel?.[0] === "camera" ? sel[1] : under("camera"), c = S.layers.camera[i];
   if (c) change({ op: "speed", from: c.from, until: c.until, rate });
@@ -524,7 +536,7 @@ const speed = (rate) => () => {
 const ADDS = {
   Text: [["Title", "top", words("top")], ["Big middle", "middle", words("middle")], ["Highlight", "middle accent", words("middle", true)]],
   Graphics: [["Title card", "g-title", graphic("title", "Title")], ["Quote", "g-say", graphic("say", "The line to show big")], ["List", "g-list", graphic("list", "Up to five points, with commas between")], ["Number", "g-count", graphic("count", "The number to count up to")], ["Keys", "g-keys", graphic("keys", "Keys to press, with commas between")]],
-  Effects: [["Punch in", "punch", () => onClip({ scale: 115 })], ["Close up", "close", () => onClip({ scale: 140 })], ["Tilt", "tilt", () => onClip({ rotate: -4, scale: 112 })], ["Dim", "dim", () => onClip({ opacity: 55 })], ["2× speed", "fast", speed(2)], ["Half speed", "slow", speed(0.5)], ["Normal speed", "none", speed(1)], ["Remove", "none", () => onClip()]],
+  Effects: [["Zoom in", "punch", zoomIn(120)], ["Close up", "close", zoomIn(150)], ["Tilt", "tilt", () => onClip({ rotate: -4, scale: 112 })], ["Dim", "dim", () => onClip({ opacity: 55 })], ["2× speed", "fast", speed(2)], ["Half speed", "slow", speed(0.5)], ["Normal speed", "none", speed(1)], ["Remove", "none", () => onClip()]],
   Transitions: [["Dissolve", "dissolve", across("dissolve")], ["Zoom", "zoom", across("zoom")], ["Swipe", "swipe", across("swipe")], ["Shake", "shake", across("shake")], ["From black", "fin", () => onClip({ fadeIn: 0.4 })], ["To black", "fout", () => onClip({ fadeOut: 0.4 })], ["Plain cut", "none", across(null)]],
 };
 const adds = (kind) => el("div", { className: "tiles" }, ...ADDS[kind].map(([name, demo, click]) => {
@@ -641,6 +653,7 @@ function tick() {
   if ($("clock").textContent !== time) $("clock").textContent = time;
   const x = px(now()), tl = $("tl"), edge = $("marks").offsetLeft;
   $("head").style.transform = `translateX(${x}px)`; // moving it this way does not lay the page out again every frame
+  $("punch").setAttribute("aria-pressed", under("zooms") >= 0);
   if (!film.paused && (x > tl.scrollLeft + tl.clientWidth - 40 || x < tl.scrollLeft + edge)) tl.scrollLeft = x - edge - 40;
 }
 const loop = () => { tick(); if (!film.paused) requestAnimationFrame(loop); };
@@ -683,7 +696,7 @@ $("wide").onpointerdown = (e) => {
   if (b) {
     const k = b.dataset.k, i = +b.dataset.i, c = S.layers[k][i], edge = e.target.tagName === "B" ? e.target.className : "";
     film.pause(); range = null; highlight(); pick([k, i]);
-    const can = !busy && !lock.has(k) && (edge || ["text", "graphics", "shots", "sfx"].includes(k));
+    const can = !busy && !lock.has(k) && (edge || ["text", "graphics", "zooms", "shots", "sfx"].includes(k));
     drag = { kind: "clip", b, k, i, c, t, edge, can, x: e.clientX, start: c.start, end: c.end, moved: false };
   } else {
     const scrub = !!e.target.closest("#ruler, #head");
@@ -803,7 +816,8 @@ $("redo").onclick = () => change({ op: "redo" });
 $("dup").onclick = () => sel && change({ op: "duplicate", layer: sel[0], item: sel[1] });
 $("snap").onclick = () => { snapping = !snapping; $("snap").setAttribute("aria-pressed", snapping); };
 $("ask").onclick = () => { pane("ai"); $("note").focus(); };
-$("punch").onclick = () => { const to = target(); if (to?.[0] !== "camera") return; pick(to); adjust(...to, { set: { scale: (placed(...to).scale ?? 100) > 100 ? 100 : 115 } }); };
+// press for a zoom at the playhead, press again to take it away
+$("punch").onclick = () => (under("zooms") >= 0 ? change({ op: "delete", layer: "zooms", item: under("zooms") }) : zoomIn(120)());
 $("cut").onclick = () => range && change({ op: "cut", from: range[0], to: range[1] });
 $("del").onclick = () => sel && (sel[0] === "camera" ? change({ op: "cut", from: clip().start, to: clip().end }) : change({ op: "delete", layer: sel[0], item: sel[1] }));
 $("addText").onclick = words();

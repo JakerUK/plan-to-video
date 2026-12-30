@@ -159,14 +159,50 @@ export function part([a, b], words, { shots = [], text = [], graphics = [], fram
     captions: lines(words.filter((w) => (w.start + w.end) / 2 >= a && (w.start + w.end) / 2 < b), most).map((l) => ({ ...l, ...clip(l.start, l.end) })),
     // a graphic covers a shot, so it comes last
     shots: [
-      ...here(shots).map((s) => ({ file: s.file, ...clip(s.start, s.end), from: +((s.in ?? 0) + played(s)).toFixed(4), ...(s.back ? { back: s.back, played: played(s), box: s.box } : {}), ...(s.crop ? { crop: s.crop } : {}), ...(s.hide ? { hide: s.hide } : {}), ...placed(s) })),
+      ...here(shots).map((s) => ({ file: s.file, ...clip(s.start, s.end), from: +((s.in ?? 0) + played(s)).toFixed(4), ...(s.back ? { back: s.back, played: played(s), box: s.box } : {}), ...(s.crop ? { crop: s.crop } : {}), ...(s.hide ? { hide: s.hide } : {}), ...(s.zoom ? { zoom: s.zoom, zoomAt: s.zoomAt } : {}), ...placed(s) })),
       ...here(graphics).map((g) => ({ file: g.file, ...clip(g.start, g.end), from: played(g), ...placed(g) })),
     ],
   };
 }
 
+// zooms as plain stretches of [scale, across, down] to move between, in finished-video time, for what each is on
+// ("camera" or a shot's number). The export and the live view both follow these. Zooms that touch go straight on
+export function ramps(zooms = [], to = (t) => t, rest = [0.5, 0.4]) {
+  const out = {};
+  const list = zooms.map((z) => ({ ...z, on: String(z.on ?? "camera"), from: to(z.start), till: to(z.end) })).filter((z) => z.till - z.from > 0.05).sort((a, b) => a.from - b.from);
+  list.forEach((z, i) => {
+    const same = (x) => x.on === z.on, before = list.slice(0, i).findLast(same), after = list.slice(i + 1).find(same);
+    const goal = [z.scale / 100, ...(z.at ?? rest)];
+    const back = before && z.from - before.till < 0.05 ? [before.scale / 100, ...(before.at ?? rest)] : [1, goal[1], goal[2]];
+    let into = z.in ?? 0, out_ = after && after.from - z.till < 0.05 ? 0 : (z.out ?? 0);
+    const squeeze = Math.min(1, (z.till - z.from) / (into + out_ || 1));
+    (into *= squeeze), (out_ *= squeeze);
+    const stretch = (start, end, a, b) => end - start > 1e-3 && (out[z.on] ??= []).push({ start: +start.toFixed(4), end: +end.toFixed(4), a, b });
+    stretch(z.from, z.from + into, back, goal);
+    stretch(z.from + into, z.till - out_, goal, goal);
+    stretch(z.till - out_, z.till, goal, [1, goal[1], goal[2]]);
+  });
+  return out;
+}
+
+// the same stretches as an ffmpeg filter, for a stream whose first frame is at `base` seconds of the finished video
+function zoomed(list, base, fps) {
+  const t = `(${base.toFixed(4)}+(on-1)/${fps})`;
+  const sum = (c, rest) => list.reduce((all, r) => {
+    const p = `clip((${t}-${r.start})/${(r.end - r.start).toFixed(4)},0,1)`;
+    return `${all}+gte(${t},${(r.start - 0.001).toFixed(4)})*lt(${t},${(r.end - 0.001).toFixed(4)})*(${(r.a[c] - rest).toFixed(4)}+${(r.b[c] - r.a[c]).toFixed(4)}*${p}*${p}*(3-2*${p}))`;
+  }, String(rest));
+  // the part of the picture that fills the frame
+  const set = `st(0,${sum(0, 1)});st(1,${sum(1, 0)});st(2,${sum(2, 0)});`, left = "ld(1)*W*(1-1/ld(0))", top = "ld(2)*H*(1-1/ld(0))";
+  const corner = (name, value) => `${name}='${set}${value}'`;
+  return `perspective=${[["x0", left], ["y0", top], ["x1", `${left}+W/ld(0)`], ["y1", top], ["x2", left], ["y2", `${top}+H/ld(0)`], ["x3", `${left}+W/ld(0)`], ["y3", `${top}+H/ld(0)`]].map(([n, v]) => corner(n, v)).join(":")}:sense=source:eval=frame`;
+}
+// where the zooms rest when none is given: on the face
+const restOn = (edit, shape) => [shape === "tall" ? 0.5 : Math.min(1, Math.max(0, Number(edit.face ?? 0.5))), 0.4];
+
 // everything on screen and in the ear as named clips, in finished-video time, for the studio window
 export function layers(edit, words, kept) {
+  const zooms = (edit.zooms ?? []);
   const to = retime(kept), clip = (label, from, until) => ({ label: String(label), start: +to(from).toFixed(3), end: +to(until).toFixed(3) });
   const said = ([a, b]) => words.filter((w) => w.start < b && w.end > a).slice(0, 6).map((w) => w.word).join(" ");
   const music = edit.music?.file ?? edit.music;
@@ -174,6 +210,7 @@ export function layers(edit, words, kept) {
     captions: kept.flatMap((k) => part(k, words, { most: edit.shape === "tall" ? 24 : 42 }, to).captions.map((c) => ({ label: String(c.text), start: +(to(k[0]) + c.start).toFixed(3), end: +(to(k[0]) + c.end).toFixed(3) }))),
     text: (edit.text ?? []).map((t) => clip(t.text, t.start, t.end)),
     graphics: (edit.graphics ?? []).map((g) => clip(g.title ?? g.text ?? g.sub ?? g.kind, g.start, g.end)),
+    zooms: zooms.map((z) => clip(`Zoom ${z.scale}%`, z.start, z.end)),
     shots: (edit.shots ?? []).map((s) => clip(s.title || basename(s.file), s.start, s.end)),
     // a split only divides the clip on the timeline, so one piece can be picked and removed
     camera: kept.flatMap(([a, b]) => { const at = [a, ...(edit.splits ?? []).filter((t) => t > a + 0.05 && t < b - 0.05).sort((x, y) => x - y), b]; return at.slice(1).map((end, i) => ({ ...clip(said([at[i], end]) || "pause", at[i], end), from: at[i], until: end })); }),
@@ -265,7 +302,7 @@ const measure = (f) => once(f, "size", () => execFileSync("ffprobe", ["-v", "err
 function prepare(edit, at) {
   // a track hidden in the studio window stays on the timeline but is left out of the picture and sound
   const off = new Set(edit.hidden ?? []);
-  const on = { ...edit, ...Object.fromEntries(["shots", "text", "graphics", "sfx"].filter((k) => off.has(k)).map((k) => [k, []])), ...(off.has("music") ? { music: "none" } : {}) };
+  const on = { ...edit, ...Object.fromEntries(["shots", "text", "graphics", "sfx", "zooms"].filter((k) => off.has(k)).map((k) => [k, []])), ...(off.has("music") ? { music: "none" } : {}) };
   const words = respell(JSON.parse(readFileSync(at(edit.transcript), "utf8")).words, edit.respell);
   const { duration, fps } = once(at(edit.source), "source", probe), [W, H] = measure(at(edit.source));
   assert(fps, "the source has no picture");
@@ -309,6 +346,7 @@ export async function scene(dir) {
   const home = process.env.PLAN_TO_VIDEO_HOME || join(homedir(), ".plan-to-video"), style = look();
   const art = drawn.length ? await graphics(drawn, { style: style.all, home, shape, cache: join(dir, "graphics"), dry: true }) : { files: [] };
   const span = (x) => ({ start: to(x.start), end: to(x.end), adjust: tidy(x.adjust) });
+  const zooms = ramps(on.zooms, to, restOn(edit, shape));
   let w = (on.graphics ?? []).length;
   const spans = kept.map(([a, b, rate = 1], i) => ({ a, b, rate, at: to(a), join: off.has("camera") ? undefined : joins(kept, i, edit.transitions).join }));
   const most = shape === "tall" ? 24 : 42, m = tune(on.music ?? style.music, dir, home), picture = edit.grade ?? style.grade;
@@ -316,7 +354,8 @@ export async function scene(dir) {
     shape, fps, seconds: to(duration), frame: FRAME[shape], face: Math.min(1, Math.max(0, Number(edit.face ?? 0.5))), source: at(edit.source), camera: !off.has("camera"),
     grade: typeof picture === "string" ? GRADES[picture] : picture ?? {}, spans,
     frames: off.has("camera") ? [] : (on.frames ?? []).map(span).filter((f) => f.adjust),
-    shots: shots.map((s) => ({ file: at(s.file), ...span(s), in: s.in ?? 0, box: s.box, crop: s.crop, hide: s.hide, back: s.box ? art.files[w++] : undefined })),
+    zoom: zooms.camera,
+    shots: shots.map((s, i) => ({ zoom: zooms[i], file: at(s.file), ...span(s), in: s.in ?? 0, box: s.box, crop: s.crop, hide: s.hide, back: s.box ? art.files[w++] : undefined })),
     graphics: (on.graphics ?? []).map((g, i) => ({ file: art.files[i], words: g.title ?? g.text ?? g.sub ?? g.items?.map((x) => x.text).join(" · ") ?? String(g.value ?? g.kind), ...span(g) })),
     text: (on.text ?? []).map((t) => ({ ...dress(t), text: t.text, place: t.place, accent: t.accent, ...span(t) })),
     captions: off.has("captions") ? [] : kept.flatMap((k) => part(k, words, { most }, to).captions.map((c) => ({ text: c.text, start: to(k[0]) + c.start, end: to(k[0]) + c.end }))),
@@ -360,8 +399,13 @@ async function main(args) {
   let w = cards.length;
   for (const s of shots) if (s.box) s.back = art.files[w++];
 
+  const zooms = ramps(on.zooms, to, restOn(edit, shape));
   const names = kept.map((span, index) => {
-    const p = part(span, words, { shots, text: on.text, graphics: cards, frames: off.has("camera") ? [] : on.frames, most: tall ? 24 : 42 }, to);
+    const from = to(span[0]), till = to(span[1]), within = (list = []) => list.filter((r) => r.start < till && r.end > from);
+    // a recording carries the zooms on it, timed from the first frame this part plays of it
+    const zoomedShots = shots.map((s, i) => (within(zooms[i]).length ? { ...s, zoom: within(zooms[i]), zoomAt: +to(Math.max(span[0], s.start)).toFixed(4) } : s));
+    const p = part(span, words, { shots: zoomedShots, text: on.text, graphics: cards, frames: off.has("camera") ? [] : on.frames, most: tall ? 24 : 42 }, to);
+    if (!off.has("camera") && within(zooms.camera).length) (p.zoom = within(zooms.camera)), (p.zoomAt = +from.toFixed(4));
     if (off.has("captions")) p.captions = [];
     else if (edit.subtitles) p.subtitles = dress(edit.subtitles);
     const rate = span[2] ?? 1;
@@ -393,6 +437,7 @@ async function main(args) {
       graph.push(`[${base}][x${side}]overlay=enable='${late ? `gte(t,${(length - half - 0.001).toFixed(4)})` : `lt(t,${(half - 0.001).toFixed(4)})`}':eof_action=pass[b${side}]`);
       base = `b${side}`;
     }
+    if (p.zoom) (graph.push(`[${base}]${zoomed(p.zoom, p.zoomAt, fps)}[zoomed]`), (base = "zoomed"));
     graph.push(`[${base}]${frames.length ? `split=${frames.length + 1}[v0]${frames.map((_, i) => `[c${i}]`).join("")}` : "null[v0]"}`);
     const scale = height / FRAME[shape].h;
     // size, turn, see-through and fades for one overlay. `box` is where it sits, when it is not the whole frame
@@ -430,7 +475,7 @@ async function main(args) {
       const n = ++input;
       // a recording shorter than its slot holds its last frame
       const m = move(s, box);
-      graph.push(`${shape(`[${n}:v]`, n)},tpad=stop_mode=clone:stop_duration=${length.toFixed(3)},${m ? m.chain : `setpts=PTS-STARTPTS+${s.start.toFixed(3)}/TB`}[s${n}]`);
+      graph.push(`${shape(`[${n}:v]`, n)},tpad=stop_mode=clone:stop_duration=${length.toFixed(3)},${s.zoom ? `${zoomed(s.zoom, s.zoomAt, fps)},` : ""}${m ? m.chain : `setpts=PTS-STARTPTS+${s.start.toFixed(3)}/TB`}[s${n}]`);
       graph.push(`[v${layer}][s${n}]overlay=${m ? m.xy : xy}:${during(s)}:eof_action=pass[v${++layer}]`);
     };
     // private things are blurred before anything else happens to the picture

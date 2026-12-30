@@ -8,7 +8,9 @@ export function live(box, fail) {
   const [one, two] = [0, 1].map(() => el("video", { playsInline: true, preload: "auto" }));
   let main = one, other = two, S = null, t = 0, span = 0, playing = false, frame = 0, ready = 0;
   const filter = el("div", { className: "grade" });
-  cam.append(one, two);
+  const lens = layer("lens");
+  lens.append(one, two);
+  cam.append(lens);
   box.append(filter, cam, shots, cards, words);
   const emit = (name) => box.dispatchEvent(new Event(name));
   const inside = (x) => t >= x.start - 1e-3 && t < x.end - 1e-3;
@@ -27,11 +29,21 @@ export function live(box, fail) {
     node.style.clipPath = cropL || cropT || cropR || cropB ? `inset(${cropT}% ${cropR}% ${cropB}% ${cropL}%)` : "";
   }
 
+  // the same stretches the export's zoom filter follows
+  function zoom(node, list) {
+    const r = list?.find(inside);
+    if (!r) return (node.style.transform = "");
+    const p = Math.max(0, Math.min(1, (t - r.start) / (r.end - r.start))), [scale, x, y] = r.a.map((v, i) => v + (r.b[i] - v) * p * p * (3 - 2 * p));
+    node.style.transformOrigin = `${x * 100}% ${y * 100}%`;
+    node.style.transform = `scale(${scale})`;
+  }
+
   // ---- the webcam: two players, so the next piece is already there when this one ends
   function webcam() {
     const s = S.spans[span], frameNow = S.frames.find(inside);
     cam.style.visibility = S.camera ? "" : "hidden";
     place(cam, frameNow?.adjust, frameNow?.start, frameNow?.end);
+    zoom(lens, S.zoom);
     // a transition borrows the other side of the cut: half before it, half after
     let near = null;
     for (const [side, j] of Object.entries(s.join ?? {})) {
@@ -84,16 +96,17 @@ export function live(box, fail) {
       if (!inside(s)) return;
       const g = node(`shot ${i} ${s.file}`, () => {
         const picture = /\.(png|jpe?g|webp)$|[?]picture/i.test(s.file) ? el("img", { src: s.file }) : video(s.file);
-        return el("div", { className: "ly" }, ...(s.box ? [s.back ? video(s.back) : el("div", { className: "ly" })] : []), el("div", { className: "screen" }, picture));
+        return el("div", { className: "ly" }, ...(s.box ? [s.back ? video(s.back) : el("div", { className: "ly" })] : []), el("div", { className: "screen" }, el("div", { className: "ly" }, picture)));
       });
       place(g, s.adjust, s.start, s.end);
       if (s.box && s.back) follow(g.firstChild, t - s.start);
-      const screen = g.lastChild, picture = screen.firstChild;
+      const screen = g.lastChild, inner = screen.firstChild, picture = inner.firstChild;
+      zoom(inner, s.zoom);
       if (s.box) Object.assign(screen.style, { left: pc(s.box.x, w), top: pc(s.box.y, h), width: pc(s.box.w, w), height: pc(s.box.h, h) });
       picture.style.objectFit = s.box ? "fill" : "contain";
       picture.style.objectViewBox = s.crop ? `inset(${s.crop[1] * 100}% ${(1 - s.crop[0] - s.crop[2]) * 100}% ${(1 - s.crop[1] - s.crop[3]) * 100}% ${s.crop[0] * 100}%)` : "";
-      while (screen.children.length > 1 + (s.hide?.length ?? 0)) screen.lastChild.remove();
-      (s.hide ?? []).forEach(([x, y, bw, bh], n) => Object.assign((screen.children[n + 1] ?? screen.appendChild(el("i"))).style, { left: pc(x, 1), top: pc(y, 1), width: pc(bw, 1), height: pc(bh, 1) }));
+      while (inner.children.length > 1 + (s.hide?.length ?? 0)) inner.lastChild.remove();
+      (s.hide ?? []).forEach(([x, y, bw, bh], n) => Object.assign((inner.children[n + 1] ?? inner.appendChild(el("i"))).style, { left: pc(x, 1), top: pc(y, 1), width: pc(bw, 1), height: pc(bh, 1) }));
       follow(picture, s.in + t - s.start);
       wanted.push(g);
     });
@@ -112,6 +125,7 @@ export function live(box, fail) {
   const PLACES = { wide: { top: 190, middle: 520, bottom: 860 }, tall: { top: 420, middle: 860, bottom: 1400 } };
   // sizes are those of the full frame; a subtitle font's size is its line, a browser's is smaller
   const size = (px) => `${((px * 0.81) / S.frame.h) * 100}cqh`;
+  let said = "";
   function text() {
     const lines = S.text.filter(inside).map((x) => {
       const a = x.adjust ?? {}, p = Math.min(1, (t - x.start) / 0.25), out = Math.min(1, (x.end - t) / 0.15);
@@ -131,7 +145,9 @@ export function live(box, fail) {
       Object.assign(n.style, { fontSize: size(0.58 * (subs.size ?? 100)), fontFamily: `"${subs.font ?? S.look.font}", sans-serif`, color: subs.colour ?? S.look.colour ?? "#fff" });
       lines.push(n);
     }
-    words.replaceChildren(...lines);
+    // most frames change nothing: the page is left alone then
+    const key = lines.map((n) => n.outerHTML).join("");
+    if (key !== said) (said = key), words.replaceChildren(...lines);
   }
   function draw() {
     if (!S) return;

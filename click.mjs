@@ -41,8 +41,10 @@ const idle = async () => {
   await page.waitForFunction(async () => !/^Exporting/.test(document.getElementById("toast").hidden ? "" : document.getElementById("toast").textContent) && !(await (await fetch("state")).json()).behind, { timeout: 240000, polling: 500 });
   await sleep(1700); // the window asks for the new state every 1.5s
 };
+// tried a few times: the timeline draws its rows again when a render behind finishes
 const $ = async (sel, words) => {
-  for (const h of await page.$$(sel)) if ((words === undefined || (await h.evaluate((e) => e.textContent.trim() || e.ariaLabel || e.title)) === words) && (await h.boundingBox())) return h;
+  for (let tries = 0; tries < 10; tries++, await new Promise((r) => setTimeout(r, 300)))
+    for (const h of await page.$$(sel)) if ((words === undefined || (await h.evaluate((e) => e.textContent.trim() || e.ariaLabel || e.title)) === words) && (await h.boundingBox())) return h;
   assert.fail(`not on the page: ${sel} ${words ?? ""}`);
 };
 const click = async (sel, words) => (await $(sel, words)).click();
@@ -203,6 +205,22 @@ for (const name of ["Title", "Big middle", "Highlight"]) {
   await edit(`text tile: ${name}`, () => page.keyboard.press("Enter"), { at: 1.9 });
   await undo();
 }
+// colours as a browser reads the export (bt709), compared small
+const small = (matrix, ...input) => execFileSync("ffmpeg", ["-v", "error", ...input, "-frames:v", "1", "-vf", `scale=96:54${matrix},format=rgb24`, "-f", "rawvideo", "-"], { maxBuffer: 1 << 24 });
+async function same(name, t) {
+  await check(`live matches export: ${name} at ${t.toFixed(2)}s`, async () => {
+    const frame = Math.round(t * 30);
+    await page.$eval("#film", (f, at) => (f.pause(), (f.currentTime = at)), (frame + 0.5) / 30);
+    await sleep(1500);
+    await page.$eval("#toast", (e) => (e.hidden = true)); // a message over the picture is not part of it
+    const shot = join(temp, "live.png");
+    await (await $("#film")).screenshot({ path: shot });
+    const a = small("", "-i", shot), b = small(":in_color_matrix=bt709", "-ss", Math.max(0, frame / 30 - 0.001).toFixed(4), "-i", join(dir, "final.mp4"));
+    const off = a.reduce((n, v, i) => n + Math.abs(v - b[i]), 0) / a.length;
+    console.log(`        differs by ${off.toFixed(1)} of 255`);
+    assert(off < 14, `they differ by ${off.toFixed(0)} of 255`);
+  });
+}
 await click("#tabs button", "Graphics");
 for (const [name, words] of [["Title card", "Hello"], ["Quote", "A line"], ["List", "one, two"], ["Number", "42"], ["Keys", "Ctrl, K"]]) {
   await park(0.3);
@@ -213,12 +231,38 @@ for (const [name, words] of [["Title card", "Hello"], ["Quote", "A line"], ["Lis
 }
 await uncover("Hide");
 await click("#tabs button", "Effects");
-for (const name of ["Punch in", "Close up", "Tilt", "Dim", "2× speed", "Half speed"]) {
+for (const name of ["Tilt", "Dim", "2× speed", "Half speed"]) {
   const n = await cam();
   await clip("camera", n);
   await edit(`effect: ${name}`, () => click(".tile button", name), { at: await spot("camera", n) });
   await undo();
 }
+// zooms: their own row, changed by hand, and the live picture matches the export while one eases in and holds
+for (const name of ["Zoom in", "Close up"]) {
+  await park(0.3);
+  await edit(`effect: ${name}`, () => click(".tile button", name), { at: 1 });
+  await undo();
+}
+await park(0.3);
+await edit("zoom: add", () => click(".tile button", "Close up"), { at: 1 });
+const zooms = async () => (await state()).zooms;
+await clip("zooms");
+for (const [key, at] of [["scale", 0.8], ["in", 0.5], ["out", 0.5], ["across", 0.1], ["down", 0.9]]) await edit(`zoom: ${key}`, () => slide(`#zoom-${key}`, at), {});
+await check("zoom: the changes are kept", async () => { const [z] = await zooms(); assert(z.scale > 200 && z.in > 0.5 && z.out > 0.5 && z.at[0] < 0.3 && z.at[1] > 0.7, JSON.stringify(z)); });
+await check("zoom: further in, part way through", async () => { await park((await state()).layers.zooms[0].start + 0.8); await click(".tile button", "Zoom in"); await idle(); const z = await zooms(); assert(z.length === 2 && Math.abs(z[0].end - z[1].start) < 0.02, JSON.stringify(z)); });
+await click("#full");
+await idle();
+for (const t of [(await state()).layers.zooms[0].start + 0.3, (await state()).layers.zooms[1].start + 0.4]) await same("zoom", t);
+await check("zoom: delete one", async () => { await clip("zooms", 1); await click("#del"); await idle(); assert((await zooms()).length === 1); });
+await check("zoom: move on the timeline", async () => {
+  const h = await $('#rows button[data-k=zooms][data-i="0"]'), b = await h.boundingBox(), was = (await zooms())[0].start;
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down(); await page.mouse.move(b.x + b.width / 2 + 60, b.y + b.height / 2, { steps: 5 }); await page.mouse.up(); await idle();
+  assert((await zooms())[0].start > was + 0.1);
+});
+await check("zoom: hide the row", async () => { await click(".name button[aria-label='Hide Zooms']"); await idle(); assert(!(await page.$eval("#film", (f) => f.scene().zoom))); await click(".name button[aria-label='Show Zooms']"); await idle(); });
+await clip("zooms");
+await click("#del");
+await idle();
 await click("#tabs button", "Transitions");
 // the last cut: the one least likely to sit under a card
 const join2 = (await state()).layers.camera.findLastIndex((c, i, all) => all[i + 1] && all[i + 1].from - c.until > 0.01);
@@ -354,22 +398,6 @@ await click("#mode button[data-mode=Edit]");
 await check("export: full-size file with the changes", async () => { await click("#full"); await idle(); assert((await state()).video === "final.mp4"); });
 await check("after reload: the edit is still there", async () => { const was = JSON.stringify((await state()).layers); await page.reload(); await page.waitForSelector("#rows button"); assert(JSON.stringify((await state()).layers) === was); });
 
-// --- the live view: the same picture and timing as the export, and nothing to wait for
-// colours as a browser reads the export (bt709), compared small
-const small = (matrix, ...input) => execFileSync("ffmpeg", ["-v", "error", ...input, "-frames:v", "1", "-vf", `scale=96:54${matrix},format=rgb24`, "-f", "rawvideo", "-"], { maxBuffer: 1 << 24 });
-async function same(name, t) {
-  await check(`live matches export: ${name} at ${t.toFixed(2)}s`, async () => {
-    const frame = Math.round(t * 30);
-    await page.$eval("#film", (f, at) => (f.pause(), (f.currentTime = at)), (frame + 0.5) / 30);
-    await sleep(1500);
-    const shot = join(temp, "live.png");
-    await (await $("#film")).screenshot({ path: shot });
-    const a = small("", "-i", shot), b = small(":in_color_matrix=bt709", "-ss", Math.max(0, frame / 30 - 0.001).toFixed(4), "-i", join(dir, "final.mp4"));
-    const off = a.reduce((n, v, i) => n + Math.abs(v - b[i]), 0) / a.length;
-    console.log(`        differs by ${off.toFixed(1)} of 255`);
-    assert(off < 14, `they differ by ${off.toFixed(0)} of 255`);
-  });
-}
 await click("#mode button[data-mode=Edit]");
 await page.$eval("#gizmo, .gizmo", (g) => (g.style.visibility = "hidden")).catch(() => {});
 await check("live: an edit shows within two seconds, with no message, while playing on", async () => {

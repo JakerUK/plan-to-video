@@ -120,10 +120,22 @@ export function edit(dir, a) {
     return g;
   }).sort((x, y) => x.start - y.start);
   next.graphics?.forEach((g, i, all) => assert(!i || all[i - 1].end <= g.start + 0.05, `graphics overlap at ${g.start}: end one before the next`));
+  if (a.zooms !== undefined || a.unzoom) {
+    const shots = (next.shots ?? c.shots ?? []).length;
+    next.zooms = (a.zooms?.map((z) => {
+      const { start, end } = span(z, "zoom"), on = z.on === undefined || z.on === "camera" ? undefined : Number(z.on);
+      assert(z.scale >= 100 && z.scale <= 300, "scale goes from 100 to 300");
+      for (const k of ["in", "out"]) assert(z[k] === undefined || (z[k] >= 0 && z[k] <= 10), `${k} is seconds, 0 to 10`);
+      assert(z.at === undefined || (z.at.length === 2 && z.at.every((v) => v >= 0 && v <= 1)), "at is [across, down], each 0 to 1");
+      assert(on === undefined || (Number.isInteger(on) && on >= 0 && on < shots), "on is camera or the number of a shot");
+      return { start, end, scale: z.scale, ...Object.fromEntries(["in", "out", "at"].filter((k) => z[k] !== undefined).map((k) => [k, z[k]])), ...(on === undefined ? {} : { on }) };
+    }) ?? c.zooms ?? []).filter((_, i) => !a.unzoom?.includes(i)).sort((x, y) => x.start - y.start);
+    next.zooms.forEach((z, i, all) => assert(!all.slice(0, i).some((y) => y.on === z.on && y.end > z.start + 0.05), `zooms overlap at ${z.start}: end one before the next`));
+  }
   if (a.grade !== undefined) (look(a.grade), (next.grade = a.grade));
   if (a.music !== undefined) (tune(a.music, dir, HOME), (next.music = a.music));
   if (a.shape !== undefined) (assert(["wide", "tall"].includes(a.shape), "shape is wide or tall"), (next.shape = a.shape));
-  if (a.hidden !== undefined) next.hidden = a.hidden.filter((k) => ["captions", "text", "graphics", "shots", "camera", "sfx", "music"].includes(k));
+  if (a.hidden !== undefined) next.hidden = a.hidden.filter((k) => ["captions", "text", "graphics", "shots", "camera", "sfx", "music", "zooms"].includes(k));
   if (a.splits !== undefined) next.splits = a.splits.filter(Number.isFinite);
   if (a.frames !== undefined) next.frames = a.frames.filter((f) => f.end > f.start && tidy(f.adjust)).map((f) => ({ start: f.start, end: f.end, adjust: tidy(f.adjust) }));
   if (a.speed !== undefined) {
@@ -187,7 +199,7 @@ export function edit(dir, a) {
 }
 const summary = (c) => {
   const left = c.cuts.reduce((s, x) => [Math.max(s[0], x.end), s[1] + Math.max(0, x.end - Math.max(x.start, s[0]))], [0, 0])[1];
-  return `${c.shape ?? "wide"}, ${c.cuts.length} cuts taking out ${Math.round(left)}s, ${c.maybe.length} maybe, ${["shots", "graphics", "text", "sfx", "transitions", "speed"].map((k) => `${c[k]?.length ?? 0} ${k}`).join(", ")}`;
+  return `${c.shape ?? "wide"}, ${c.cuts.length} cuts taking out ${Math.round(left)}s, ${c.maybe.length} maybe, ${["shots", "graphics", "text", "zooms", "sfx", "transitions", "speed"].map((k) => `${c[k]?.length ?? 0} ${k}`).join(", ")}`;
 };
 
 // Many apps give up on a tool after a minute. Long work carries on here, and the same call again picks it up.
@@ -354,6 +366,8 @@ export const TOOLS = {
       graphics: many({ kind: { ...S, enum: KINDS }, start: S, end: S }, ["kind", "start", "end"], "full-screen animated graphics in their style. Read guide \"graphics\" for the other fields"),
       shots: many({ file: S, start: S, end: S, in: N, title: S, frame: { ...S, enum: ["window", "full"] }, crop: area, hide: { type: "array", items: area } }, ["file", "start", "end"], "screen recordings or pictures over the voice. in: seconds into the file. crop and each hide (blurs private things) are [left, top, width, height] from 0 to 1"),
       text: many({ text: S, start: S, end: S, place: { ...S, enum: ["top", "middle"] }, accent: { type: "boolean" } }, ["text", "start", "end"], "a few words over the picture"),
+      zooms: many({ start: S, end: S, scale: N, in: N, out: N, at: { type: "array", items: N }, on: S }, ["start", "end", "scale"], "zoom into the picture. scale 100-300 percent; in and out: ease seconds, default 0, a cut; at: [across, down] 0 to 1, default the face; on: camera or a shot number. Zooms that touch go straight from one to the next"),
+      unzoom: { type: "array", items: { type: "integer" }, description: "remove these zooms, counted from 0 in time order" },
       sfx: many({ name: { ...S, description: "click, swoosh, swoosh-out, key, land, pop, or one of their own that search found" }, at: { ...S, description: "the moment the hit lands" }, volume: N, seconds: { ...N, description: "stop a long one after this" } }, ["name", "at"]),
       music: { ...S, description: "a file name, or none. Theirs applies by itself" },
       grade: { ...S, description: "camera colour: clean, bright, warm, cool or none" },

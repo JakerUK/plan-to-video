@@ -2,7 +2,7 @@
 import assert from "node:assert";
 import { execFile } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync, constants } from "node:fs";
-import { homedir } from "node:os";
+import { constants as constants_, homedir, setPriority } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { keeps, probe } from "./cut.mjs";
@@ -21,7 +21,7 @@ export function desk(dir) {
   if (!existsSync(cuts(dir))) return {};
   const c = json(cuts(dir));
   const adjust = Object.fromEntries(["text", "graphics", "shots"].map((k) => [k, (c[k] ?? []).map((x) => x.adjust ?? {})]));
-  return { rev: statSync(cuts(dir)).mtimeMs, shape: c.shape, grade: typeof c.grade === "string" ? c.grade : "none", hidden: c.hidden ?? [], frames: c.frames ?? [], transitions: c.transitions ?? [], speed: c.speed ?? [], adjust, subtitles: c.subtitles ?? {},
+  return { rev: statSync(cuts(dir)).mtimeMs, zooms: c.zooms ?? [], face: c.face, shape: c.shape, grade: typeof c.grade === "string" ? c.grade : "none", hidden: c.hidden ?? [], frames: c.frames ?? [], transitions: c.transitions ?? [], speed: c.speed ?? [], adjust, subtitles: c.subtitles ?? {},
     text: (c.text ?? []).map(({ text, place, colour, font }) => ({ text, place, colour, font })),
     graphics: (c.graphics ?? []).map(({ title, text, sub, value, items, size, colour, font }) => ({ title, text, sub, value, items: items?.map((i) => i.text), size, colour, font })), sfx: (c.sfx ?? []).map(({ name, volume }) => ({ name, volume: volume ?? sounds().find((s) => s.name === name)?.volume ?? 0.25 })) };
 }
@@ -60,7 +60,7 @@ export function clean(s) {
   return out;
 }
 
-const LISTS = ["text", "graphics", "shots", "sfx"];
+const LISTS = ["text", "graphics", "shots", "sfx", "zooms"];
 const TIMES = ["sub_at", "cut_at", "becomes_at", "down", "up"];
 // how loud a sound added by hand starts: the soft takes need more to be heard under a voice
 const LOUD = { click: 0.6, swoosh: 1 };
@@ -70,7 +70,16 @@ export function change(c, kept, a) {
   // a sound placed at the very end would never be heard
   const heard = (t) => real(Math.max(0, Math.min(Number(t), kept.reduce((n, [a, b, rate = 1]) => n + (b - a) / rate, 0) - 0.3)));
   const item = () => { const x = LISTS.includes(a.layer) && c[a.layer]?.[a.item]; assert(x, "that clip is gone"); return x; };
-  const swap = (to) => ({ [a.layer]: c[a.layer].flatMap((x, i) => (i === a.item ? to(x) : [x])) });
+  // zooms name a recording by its number, so they follow it when the numbers change
+  const renumber = (pieces) => c.zooms.flatMap((z) => {
+    if (z.on === undefined) return [z];
+    const at = pieces.slice(0, z.on).reduce((n, p) => n + p.length, 0), own = pieces[z.on] ?? [];
+    return own.length ? [{ ...z, on: at + Math.max(0, own.findLastIndex((x) => z.start >= x.start - 0.01)) }] : [];
+  });
+  const swap = (to) => {
+    const pieces = c[a.layer].map((x, i) => (i === a.item ? to(x) : [x]));
+    return { [a.layer]: pieces.flat(), ...(a.layer === "shots" && c.zooms ? { zooms: renumber(pieces) } : {}) };
+  };
   if (a.op === "cut") return { add: [{ start: real(a.from), end: real(a.to) }] };
   if (a.op === "delete") return a.layer === "music" ? { music: "none" } : (item(), swap(() => []));
   if (a.op === "move") {
@@ -125,8 +134,19 @@ export function change(c, kept, a) {
     return { speed: [...rest, ...(rate === 1 ? [] : [{ start: from, end: until, rate }])].sort((x, y) => x.start - y.start) };
   }
   if (a.op === "hide") return { hidden: a.on ? [...new Set([...(c.hidden ?? []), a.layer])] : (c.hidden ?? []).filter((k) => k !== a.layer) };
+  // a new zoom is a quick jump in and out, on what is showing. Inside one already there, it goes further from here
+  if (a.op === "zoom") {
+    const t = real(a.at), shot = (c.hidden ?? []).includes("shots") ? -1 : (c.shots ?? []).findIndex((s) => t >= s.start && t < s.end), on = shot < 0 ? undefined : shot;
+    const same = (c.zooms ?? []).filter((z) => z.on === on), inside = same.find((z) => t >= z.start - 0.05 && t < z.end);
+    const start = inside && t - inside.start < 0.3 ? inside.start : t;
+    const end = inside ? inside.end : Math.min(real(Number(a.at) + 2), ...same.filter((z) => z.start > t).map((z) => z.start));
+    assert(end - start > 0.3, "there is no room for a zoom here: move the playhead");
+    const rest = (c.zooms ?? []).flatMap((z) => (z !== inside ? [z] : start > z.start ? [{ ...z, end: start }] : []));
+    return { zooms: [...rest, { start, end, scale: Number(a.scale) || 120, in: 0, out: 0, ...(on === undefined ? {} : { on }) }] };
+  }
   if (a.op === "set") {
     const x = item();
+    if (a.layer === "zooms") return swap(() => [{ ...x, ...a.zoom }]);
     if (a.layer === "sfx") return swap((x) => [{ ...x, name: String(a.name ?? x.name), volume: Math.min(1, Math.max(0, Number(a.volume ?? x.volume ?? 0.25))) }]);
     assert(["text", "graphics"].includes(a.layer), "this kind of clip has no words");
     const { size, colour, font, ...rest } = x, next = { ...rest, ...dress({ size, colour, font, ...a.look }) };
@@ -169,7 +189,11 @@ export function change(c, kept, a) {
   assert.fail(`unknown change: ${a.op}`);
 }
 
-export const render = (dir, full) => new Promise((ok, no) => execFile(process.execPath, [join(ROOT, "draft.mjs"), "transcript.cuts.json", ...(full ? ["--full"] : [])], { cwd: dir, maxBuffer: 1 << 26 }, (e, _, err) => (e ? no(new Error(err.match(/Error(?: \[\w+\])?: (.*)/)?.[1] ?? (err || e.message).slice(-400))) : ok())));
+export const render = (dir, full, quiet) => new Promise((ok, no) => {
+  const child = execFile(process.execPath, [join(ROOT, "draft.mjs"), "transcript.cuts.json", ...(full ? ["--full"] : [])], { cwd: dir, maxBuffer: 1 << 26 }, (e, _, err) => (e ? no(new Error(err.match(/Error(?: \[\w+\])?: (.*)/)?.[1] ?? (err || e.message).slice(-400))) : ok()));
+  // the render behind gives way to the editor: ffmpeg started from it takes the same low priority
+  if (quiet) try { setPriority(child.pid, constants_.priority.PRIORITY_LOW); } catch {}
+});
 
 // the render that follows each change, out of sight: the AI's frames and note pictures come from it. Changes made while
 // one is drawing are all taken by the next
@@ -177,7 +201,7 @@ const behind = new Map();
 function later(dir) {
   if (behind.has(dir)) return void behind.set(dir, true);
   behind.set(dir, false);
-  render(dir).catch(() => {}).finally(() => { const again = behind.get(dir); behind.delete(dir); if (again) later(dir); });
+  render(dir, false, true).catch(() => {}).finally(() => { const again = behind.get(dir); behind.delete(dir); if (again) later(dir); });
 }
 
 // ponytail: redo steps live as long as this window server; a change by anyone drops them
