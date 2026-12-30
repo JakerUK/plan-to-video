@@ -14,6 +14,8 @@ import { draft, recipes } from "./recipes.mjs";
 import { outliers } from "./outliers.mjs";
 import { cues, effectVolume, musicGain, reviewStory, RULES as STORY, timeline } from "./story.mjs";
 import { captionLines, captions, fit, layouts, scene, SHAPES, useShape, useStyle } from "./templates.mjs";
+// the tests keep their own home: without this they write their made-up edits into the person's real library
+process.env.PLAN_TO_VIDEO_HOME = mkdtempSync(join(tmpdir(), "home-"));
 
 const node = (...a) => execFileSync(process.execPath, a, { encoding: "utf8" });
 const json = (f) => JSON.parse(readFileSync(f, "utf8"));
