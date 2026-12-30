@@ -1,7 +1,7 @@
 name: fill library
 on:
   schedule:
-    - cron: "30 8 * * *" # just after the free daily limit starts again
+    - cron: "47 8 * * *" # after the free daily limit starts again at 08:00; GitHub skips starts on busy minutes such as :00 and :30
   workflow_dispatch:
     inputs:
       job:
