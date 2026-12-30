@@ -5,7 +5,19 @@
   "creator": "AntsCanada",
   "award": "https://winners.webbyawards.com/2026/creators/creator-excellence/best-editing/362432/antscanada",
   "place": "People's Voice Winner, best editing, 2026",
-  "answer": "no"
+  "answer": "no",
+  "look": {
+   "seconds": 2732,
+   "category": "other",
+   "about": "Releasing various insects into a massive custom built vivarium ecosystem.",
+   "effects": "text labels for insects like 'Pantdora' at 0:02, 'GAIA' at 0:40, 'Marauder Ants' at 4:02, 'Cave of Wonders' at 11:49, 'Millipede' at 18:30, 'Orb Weaver Spider' at 18:48, 'Weevil' at 19:00",
+   "sounds": "cinematic sound effects on creature appearances and dramatic moments like 3:58, 5:29, 12:13, 13:20",
+   "made": 10,
+   "effect_level": 1,
+   "sound_level": 2,
+   "cost": "big",
+   "why_not": "Mostly features raw macro footage of insects with basic lower third text titles."
+  }
  },
  {
   "id": "Cnbq59zMQ00",
@@ -27,7 +39,19 @@
   "creator": "Good Work",
   "award": "https://winners.webbyawards.com/2026/creators/creator-excellence/best-longform-video/363715/what-does-palantir-actually-do",
   "place": "Webby Winner, best longform video, 2026",
-  "answer": "no"
+  "answer": "no",
+  "look": {
+   "seconds": 1823,
+   "category": "commentary",
+   "about": "Palantir's controversial role in defense tech and AI.",
+   "effects": "Pop-up graphics and moving text overlays throughout.",
+   "sounds": "Whooshes and tech sound effects matching interface elements.",
+   "made": 80,
+   "effect_level": 3,
+   "sound_level": 2,
+   "cost": "computer",
+   "why_not": "It mostly relies on a presenter talking with standard talking heads and pop-up articles."
+  }
  },
  {
   "id": "IdENz7Spr74",
@@ -58,7 +82,19 @@
   "place": "Webby Winner, best longform video, 2025",
   "answer": "yes",
   "answered": "2026-12-29",
-  "file": "references/library/animation/epic-spaceman-i-put-4-million-suns-in-a-black-hole-over-new-york.json"
+  "file": "references/library/animation/epic-spaceman-i-put-4-million-suns-in-a-black-hole-over-new-york.json",
+  "look": {
+   "seconds": 804,
+   "category": "commentary",
+   "about": "Scale of black holes explained using a New York City model.",
+   "effects": "rotating planet overlay animations, scale comparison graphic diagrams, animated text callouts throughout",
+   "sounds": "whooshes on text and graphic reveals, subtle atmospheric hums",
+   "made": 90,
+   "effect_level": 3,
+   "sound_level": 2,
+   "cost": "computer",
+   "why_not": "Mostly talking head shots interspersed with recurring 3D solar system comparison graphics."
+  }
  },
  {
   "id": "5bevi_0v6wU",
@@ -89,7 +125,19 @@
   "place": "Honoree, best shortform video, 2026",
   "answer": "yes",
   "answered": "2026-12-29",
-  "file": "references/library/tutorial/creative-explained-how-to-grow-avocados-with-an-avocado-from-the-super.json"
+  "file": "references/library/tutorial/creative-explained-how-to-grow-avocados-with-an-avocado-from-the-super.json",
+  "look": {
+   "seconds": 105,
+   "category": "tutorial",
+   "about": "How to grow an avocado tree from a seed.",
+   "effects": "chromatic aberration zooms at 00:02, 00:17, 00:26 and 01:35",
+   "sounds": "whoosh sound effects on fast camera movements throughout",
+   "made": 10,
+   "effect_level": 1,
+   "sound_level": 2,
+   "cost": "phone",
+   "why_not": "It relies entirely on presenter-to-camera filming with standard jump cuts and basic on-screen subtitles."
+  }
  },
  {
   "id": "utwV5cGcs5k",
@@ -98,7 +146,19 @@
   "award": "https://winners.webbyawards.com/2025/creators/creator-excellence/best-shortform-video/331980/the-cvs-receipt-rug-by-unnecessary-inventions",
   "place": "Nominee, best shortform video, 2025",
   "answer": "yes",
-  "answered": "2026-12-29"
+  "answered": "2026-12-29",
+  "look": {
+   "seconds": 57,
+   "category": "product-demo",
+   "about": "Making a fifty foot long CVS receipt rug.",
+   "effects": "Smooth motion tracking on flying Swedish Fish at 0:13, screen recording inserts at 0:21",
+   "sounds": "Whoosh and swoosh sound effects on transitions at 0:02, 0:12, and 0:40",
+   "made": 15,
+   "effect_level": 2,
+   "sound_level": 2,
+   "cost": "big",
+   "why_not": "The video relies primarily on physical action shots and talking head footage rather than animation."
+  }
  },
  {
   "id": "SEa7ata9wBI",
@@ -113,7 +173,19 @@
   "creator": "Jet Lag: The Game",
   "award": "https://winners.webbyawards.com/2026/video-film/performance-craft/best-editing/364793/jet-lag-the-game",
   "place": "Honoree, best editing, 2026",
-  "answer": "no"
+  "answer": "no",
+  "look": {
+   "seconds": 4627,
+   "category": "commentary",
+   "about": "Three friends play a cross-country game of hide-and-seek in Japan.",
+   "effects": "Animated maps from 0:21, glitch text and graphics from 25:18, floating cards from 27:07",
+   "sounds": "Whooshes, swooshes, game sound effects",
+   "made": 40,
+   "effect_level": 3,
+   "sound_level": 2,
+   "cost": "computer",
+   "why_not": "Much of the runtime is unedited vlog footage with stationary camera."
+  }
  },
  {
   "id": "nzpIQ_Fqhog",
@@ -128,7 +200,19 @@
   "creator": "Storied",
   "award": "https://winners.webbyawards.com/2026/video-film/general-video-film/how-to-explainer-diy/365309/why-only-some-people-can-see-the-hat-man",
   "place": "People's Voice Winner, how to explainer diy, 2026",
-  "answer": "no"
+  "answer": "no",
+  "look": {
+   "seconds": 809,
+   "category": "documentary",
+   "about": "Exploring the history and science behind the Hat Man sleep paralysis phenomenon",
+   "effects": "animated text and arrow pointer at 00:01, glitch transition effects at 00:13, vintage TV screen graphics and collage pins throughout",
+   "sounds": "whoosh transitions and phone dialing beeps at 00:01, eerie drone sounds and clicks throughout",
+   "made": 30,
+   "effect_level": 2,
+   "sound_level": 2,
+   "cost": "computer",
+   "why_not": "mostly standard presenter talking head clips mixed with static archive paintings and simple illustrations"
+  }
  },
  {
   "id": "TuSpYD3a3II",
@@ -180,7 +264,19 @@
   "place": "Nominee, how to explainer diy, 2025",
   "answer": "yes",
   "answered": "2026-12-29",
-  "file": "references/library/documentary/bbc-world-service-coffee-and-what-it-does-to-your-body-bbc-world-servi.json"
+  "file": "references/library/documentary/bbc-world-service-coffee-and-what-it-does-to-your-body-bbc-world-servi.json",
+  "look": {
+   "seconds": 377,
+   "category": "documentary",
+   "about": "The history and biological effects of coffee on humans.",
+   "effects": "Animated 3D chemical molecules at 0:26, cutout historical figures at 1:31, and stylized body systems at 3:07.",
+   "sounds": "Whoosh transitions at 0:10, mechanical clicks at 2:38, and subtle hums at 3:19.",
+   "made": 90,
+   "effect_level": 4,
+   "sound_level": 3,
+   "cost": "computer",
+   "why_not": "The collage style relies heavily on standard cutout motion graphics and repetitive loops."
+  }
  },
  {
   "id": "2AVymQ-SU3A",
@@ -196,7 +292,19 @@
   "award": "https://winners.webbyawards.com/2024/video-film/general-video-film/how-to-explainer-diy/285243/explainer-what-is-an-algorithm",
   "place": "Webby Winner, how to explainer diy, 2024",
   "answer": "yes",
-  "answered": "2026-12-29"
+  "answered": "2026-12-29",
+  "look": {
+   "seconds": 131,
+   "category": "tutorial",
+   "about": "An educational explanation of what algorithms are using simple analogies.",
+   "effects": "Animated lines and flowchart blocks connecting text (0:11-0:13, 0:38-0:49), geometric shape transformations (0:15-0:26), split screen and grid transitions (0:07-0:13, 1:10-1:15)",
+   "sounds": "Subtle digital clicks and mechanical clicks matching UI or flow-chart movements throughout",
+   "made": 90,
+   "effect_level": 3,
+   "sound_level": 2,
+   "cost": "computer",
+   "why_not": "It relies heavily on standard motion graphics templates and repetitive flowcharts."
+  }
  },
  {
   "id": "ErGrHPD7o2E",
@@ -218,7 +326,19 @@
   "creator": "CodeAI",
   "award": "https://winners.webbyawards.com/2024/video-film/general-video-film/how-to-explainer-diy/289472/how-chatbots-and-large-language-models-work",
   "place": "Nominee, how to explainer diy, 2024",
-  "answer": "no"
+  "answer": "no",
+  "look": {
+   "seconds": 441,
+   "category": "tutorial",
+   "about": "An educational video explaining AI chatbots and large language models.",
+   "effects": "Animated robot character with expressions, 0:00. Styled title cards and animated text, 0:04. Graphical diagrams and probability wheels, 1:28",
+   "sounds": "Whooshes, pops and ui clicks accompanying animated graphics, 0:00",
+   "made": 50,
+   "effect_level": 3,
+   "sound_level": 3,
+   "cost": "computer",
+   "why_not": "The video relies heavily on standard talking head footage interspersed with basic graphic overlays."
+  }
  },
  {
   "id": "K7s6Ld0zCQU",
@@ -275,7 +395,19 @@
   "creator": "Trevor Carlee",
   "award": "https://winners.webbyawards.com/2025/video-film/general-video-film/animation/332304/deadpool-and-wolverine-trailer--in-lego",
   "place": "Nominee, animation, 2025",
-  "answer": "no"
+  "answer": "no",
+  "look": {
+   "seconds": 226,
+   "category": "animation",
+   "about": "Lego recreation of Deadpool and Wolverine trailer.",
+   "effects": "CGI animation of Lego characters, matching original trailer cuts at 0:21 and 1:19",
+   "sounds": "Lego brick sounds, sword swooshes, impacts at 0:38 and 1:56",
+   "made": 100,
+   "effect_level": 4,
+   "sound_level": 4,
+   "cost": "big",
+   "why_not": "Requires 3D animation skills to recreate a live action movie trailer."
+  }
  },
  {
   "id": "imBlPXbAv6E",
@@ -417,7 +549,20 @@
   "award": "https://winners.webbyawards.com/2026/video-film/general-video-film/science-education/373148/would-chatgpt-hire-you-your-age-and-gender-matter",
   "place": "Webby Winner, science education, 2026",
   "answer": "yes",
-  "answered": "2026-12-29"
+  "answered": "2026-12-29",
+  "look": {
+   "seconds": 687,
+   "category": "commentary",
+   "about": "Research study reveals age and gender bias in AI and online media.",
+   "effects": "Animated hand-drawn paper cutouts and search bars at 00:02, animated graph overlays at 02:17",
+   "sounds": "Subtle paper slide swooshes accompanying cutout animations throughout",
+   "made": 15,
+   "effect_level": 2,
+   "sound_level": 1,
+   "cost": "computer",
+   "why_not": "Mostly webcam footage of the presenter and interviewee with basic paper cutout overlays."
+  },
+  "tries": 1
  },
  {
   "id": "ekWd5VxI4yk",
@@ -432,7 +577,19 @@
   "creator": "Reactions",
   "award": "https://winners.webbyawards.com/2026/video-film/general-video-film/science-education/374142/how-an-hiv-miracle-drug-vanished",
   "place": "Nominee, science education, 2026",
-  "answer": "no"
+  "answer": "no",
+  "look": {
+   "seconds": 586,
+   "category": "tutorial",
+   "about": "Chemistry explanation of polymorphs in drugs with examples and experiments",
+   "effects": "Animated text and labels on screen from 00:22 to 00:35, split screen comparisons and diagrams from 02:13 to 02:19",
+   "sounds": "Whooshes and impact hits synced to actions from 02:22 to 02:25, printer smashing sounds at 04:45",
+   "made": 15,
+   "effect_level": 2,
+   "sound_level": 2,
+   "cost": "computer",
+   "why_not": "Mostly features a presenter talking to the camera with basic props and occasional graphics."
+  }
  },
  {
   "id": "_i5ovjNvwww",
@@ -510,7 +667,19 @@
   "creator": "Wood Bully ",
   "award": "https://winners.webbyawards.com/2026/social/social-video-short-form/how-to-explainer-diy/360382/youtuber-vs-real-carpenter",
   "place": "Webby Winner, how to explainer diy, 2026",
-  "answer": "no"
+  "answer": "no",
+  "look": {
+   "seconds": 1522,
+   "category": "product-demo",
+   "about": "Two carpenters build stairs against the clock while being judged.",
+   "effects": "social media comments popup at 0:34, timer at 1:00, name tags at 1:10",
+   "sounds": "whoosh sound at 0:24",
+   "made": 1,
+   "effect_level": 1,
+   "sound_level": 1,
+   "cost": "computer",
+   "why_not": "Mostly talking heads and documentary footage cut together with standard lower thirds."
+  }
  },
  {
   "id": "fdgJlpkmqWU",
@@ -610,7 +779,19 @@
   "award": "https://winners.webbyawards.com/2024/advertising-media-pr/craft/best-use-of-animation-or-motion-graphics/297838/super-mario-x-oreo-limited-edition-cookies",
   "place": "Nominee, best use of animation or motion graphics, 2024",
   "answer": "yes",
-  "answered": "2026-12-29"
+  "answered": "2026-12-29",
+  "look": {
+   "seconds": 58,
+   "category": "animation",
+   "about": "Super Mario themed Oreo biscuits and milk Rube Goldberg machine ad",
+   "effects": "3D animated Rube Goldberg machine with Oreo cookies from 00:03 to 00:43",
+   "sounds": "mechanical and bouncing sound effects timed to the animation throughout",
+   "made": 90,
+   "effect_level": 4,
+   "sound_level": 4,
+   "cost": "computer",
+   "why_not": "it is a fully 3D animated commercial relying on standard motion graphics software."
+  }
  },
  {
   "id": "V5wLQ-8eyQI",
@@ -618,6 +799,114 @@
   "creator": "josh (with parentheses)",
   "award": "https://www.bfi.org.uk/sight-and-sound/polls/best-video-essays-2025",
   "place": "Six votes, Sight and Sound best video essays, 2025",
-  "answer": "no"
+  "answer": "no",
+  "look": {
+   "seconds": 2420,
+   "category": "commentary",
+   "about": "essay on AI writing compared to Gertrude Stein's avant-garde poetry",
+   "effects": "frequent screen recordings with highlighted text, pop-up chat windows, and timeline graphics",
+   "sounds": "none",
+   "made": 90,
+   "effect_level": 3,
+   "sound_level": 0,
+   "cost": "computer",
+   "why_not": "mostly screen recordings of web browsing and chat windows with simple highlights"
+  }
+ },
+ {
+  "id": "bt8BwJs2JWI",
+  "title": "Can I remake those SH*TTY mobile games in 1 HOUR?",
+  "creator": "Code Bullet",
+  "place": "Video from the channel's own list",
+  "group": "tech and gaming challenge",
+  "reach": {
+   "views": 6104246,
+   "usual": 2136913,
+   "checked": "2026-12-30"
+  },
+  "look": {
+   "seconds": 1391,
+   "category": "commentary",
+   "about": "A creator attempts to recreate three mobile games in sixty minutes each.",
+   "effects": "Animated character avatar, custom title cards for game segments, screen recording overlays with zoom and crop, 0:08",
+   "sounds": "Whooshes, comedic thuds, keyboard typing sounds, 0:18",
+   "made": 65,
+   "effect_level": 3,
+   "sound_level": 2,
+   "cost": "computer",
+   "why_not": "The game creation footage is mostly unedited screen recording with occasional avatar insertions."
+  }
+ },
+ {
+  "id": "ionHGazw2Z8",
+  "title": "storing a selfie in a diamond",
+  "creator": "Jabrils",
+  "place": "Short from the channel's own list",
+  "group": "tech and gaming challenge",
+  "reach": {
+   "views": 14501,
+   "usual": 4435,
+   "checked": "2026-12-30"
+  },
+  "look": {
+   "seconds": 32,
+   "category": "product-demo",
+   "about": "A creator showcases a lab grown diamond storing his selfie.",
+   "effects": "Animated captions word by word at 00:00. Inserted photo of wedding ring at 00:05. Diagram at 00:11. Inserted ad at 00:18. Hologram selfie at 00:20.",
+   "sounds": "Whoosh and click sounds on cuts and text animations.",
+   "made": 50,
+   "effect_level": 2,
+   "sound_level": 2,
+   "cost": "computer",
+   "why_not": "The video relies primarily on standard webcam footage and talking head delivery."
+  }
+ },
+ {
+  "id": "Uw_inKvBn6c",
+  "title": "AI CEOs have lost their minds",
+  "creator": "Jabrils",
+  "place": "Video from the channel's own list",
+  "group": "tech and gaming challenge",
+  "reach": {
+   "views": 133445,
+   "usual": 12577,
+   "checked": "2026-12-30"
+  },
+  "look": {
+   "seconds": 1256,
+   "category": "other",
+   "about": "Coding an evolution simulator entirely using AI prompts.",
+   "effects": "Animated graphics, moving text, and picture-in-picture windows throughout.",
+   "sounds": "Added whooshes, UI sounds, and explosions landing on screen actions.",
+   "made": 50,
+   "effect_level": 3,
+   "sound_level": 2,
+   "cost": "computer",
+   "why_not": "It mostly relies on a webcam talking head and screen recordings."
+  }
+ },
+ {
+  "id": "FvOxLYzHIoM",
+  "title": "i almost won a film festival",
+  "creator": "DougDoug",
+  "place": "Short from the channel's own list",
+  "group": "tech and gaming challenge",
+  "reach": {
+   "views": 5390600,
+   "usual": 1648022,
+   "checked": "2026-12-30"
+  },
+  "look": {
+   "seconds": 60,
+   "category": "commentary",
+   "about": "Submitting an unwatchable AI gameplay video to the Sundance Film Festival.",
+   "effects": "karaoke-style word-by-word captions throughout, zooms and panning on screenshots (0:07-0:11, 0:15-0:22), screen recording timeline cuts (0:27-0:32)",
+   "sounds": "whooshes on text and image transitions (0:01-0:05), laughter sound effect (0:32)",
+   "made": 80,
+   "effect_level": 2,
+   "sound_level": 2,
+   "cost": "computer",
+   "why_not": "It relies heavily on standard webcam footage and talking head shots with basic captions."
+  }
  }
 ]

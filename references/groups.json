@@ -1,0 +1,30 @@
+{
+ "about": "One style is learned at a time, from a small group. `node fill.mjs group` looks at the newest long videos and Shorts on these channels' own lists, so a Short is always from its source. It starts with the ones that did best against that channel's usual, and keeps those that fit in queue.json for a person's yes or no. `seen` is what it has already looked at. Finish the first group before adding another.",
+ "groups": [
+  {
+   "name": "tech and gaming challenge",
+   "fits": "One person takes on a tech or gaming challenge, build or experiment (I built this, I tried this, AI gets five minutes) and we follow it to a result. The picture is their webcam and/or a desktop or game recording, together with animations or graphics the editor added. Medium pace overall, with rests long enough to follow. The opening may be quick, but never frantic: no cut, zoom or caption every second. Not a news round-up, not a plain tutorial, not a raw stream clip, not real robots or workshop builds.",
+   "size": 8,
+   "channels": {
+    "Hyperplexed": "UCmEzz-dPBVrsy4ZluSsYHDg",
+    "Juxtopposed": "UCa8W2_uf81Ew6gYuw0VPSeA",
+    "Code Bullet": "UC0e3QhIYukixgh5VVpKHH9Q",
+    "Jabrils": "UCQALLeQPoZdZC4JNUboVEUg",
+    "DougDoug": "UClyGlKOhDUooPJFy4v_mqPg",
+    "mattbatwings": "UCz28y3fThmxHaIh7Zl-i6KA"
+   },
+   "seen": [
+    "JOdKYmorX6E",
+    "XF7UVD4OTqU",
+    "ERFeOgqk324",
+    "eX8gUvcWwDc",
+    "bt8BwJs2JWI",
+    "ionHGazw2Z8",
+    "Uw_inKvBn6c",
+    "FvOxLYzHIoM",
+    "TpYVyJBmH0g",
+    "8uQnED3Fbk8"
+   ]
+  }
+ ]
+}
