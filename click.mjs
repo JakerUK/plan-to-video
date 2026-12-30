@@ -239,8 +239,13 @@ for (const name of ["From black", "To black"]) {
 await uncover("Show");
 await click("#mode button[data-mode=Plan]");
 await click("#tabs button", "Styles");
-await check("styles: filters", async () => { const n = (await page.$$("#shelf .tile")).length; await click("#facets button", "Short"); await sleep(400); assert((await page.$$("#shelf .tile")).length !== n); await click("#facets button", "Short"); });
-await check("styles: heart", async () => { await click("#shelf .heart"); await sleep(300); assert(await page.$("#shelf .heart[aria-pressed=true]")); });
+const mix = () => JSON.parse(readFileSync(join(dir, "mix.json"), "utf8"));
+const shelf = () => sleep(900);
+await check("styles: pick a genre", async () => { await click("#shelf .tile button[aria-label='tutorial']"); await shelf(); assert(mix().base === "tutorial"); });
+await check("styles: borrow a part from another", async () => { await click("#shelf .mix button", "pacing"); await shelf(); await click("#shelf .tile button[aria-label='commentary']"); await shelf(); assert.deepEqual(mix().borrow, [{ part: "pacing", from: "commentary" }]); });
+await check("styles: like a detail of one video", async () => { await click("#shelf .heart"); await (await $("dialog input")).type("the clean zooms"); await page.keyboard.press("Enter"); await shelf(); assert(mix().likes[0].note === "the clean zooms"); });
+await check("styles: take the like and the part away", async () => { await click("#shelf .likes button"); await shelf(); await click("#shelf .mix button[title=Remove]"); await shelf(); assert(!mix().likes.length && !mix().borrow.length); });
+await check("styles: the AI can read the mix", async () => { const { readMix, direction } = await import("./mix.mjs"); assert(/tutorial/i.test(direction(readMix(dir), home))); });
 await check("styles: use a look", async () => { const was = existsSync(join(home, "style.json")) && readFileSync(join(home, "style.json"), "utf8"); await click("#shelf .tile button[aria-label='Use this look']"); await idle(); assert(readFileSync(join(home, "style.json"), "utf8") !== was); });
 // --- toolbar and timeline
 await click("#mode button[data-mode=Edit]");

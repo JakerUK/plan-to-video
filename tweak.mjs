@@ -9,6 +9,7 @@ import { keeps, probe } from "./cut.mjs";
 import { sounds, tidy } from "./draft.mjs";
 import { original } from "./studio.mjs";
 import { dress } from "./graphics.mjs";
+import { genres, readMix, saveMix } from "./mix.mjs";
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const home = () => process.env.PLAN_TO_VIDEO_HOME || join(homedir(), ".plan-to-video");
@@ -30,15 +31,18 @@ const styles = () => [...files(join(ROOT, "styles")), ...files(join(home(), "sty
 // what a picked style changes
 const LOOK = ["colors", "font", "weight", "radius", "animation", "reveal", "tilt", "glow", "glowAt", "shadow", "room", "captionColor", "references"];
 const look = (s) => Object.fromEntries(LOOK.filter((k) => s[k] !== undefined).map((k) => [k, s[k]]));
-export function library() {
+// the big genres, and the person's own style notes (not their other notes), each with a private preview if there is one
+const picks = () => genres(home()).filter((g) => !g.mine || /^tags:.*\bstyle\b/m.test(readFileSync(join(home(), "library", `${g.id.slice(5)}.md`), "utf8")))
+  .map((g) => (g.mine ? { ...g, preview: existsSync(join(home(), "previews", `${g.id.slice(5)}.svg`)) } : g));
+export function library(dir) {
   const mine = existsSync(join(home(), "style.json")) ? json(join(home(), "style.json")) : {};
   const used = (s) => Object.entries(look(s)).every(([k, v]) => JSON.stringify(mine[k]) === JSON.stringify(v));
   return {
-    // the filters come from the library's own words for things
-    categories: Object.keys(json(join(ROOT, "references", "tags.json")).category),
+    genres: picks(),
+    mix: readMix(dir),
     styles: styles().map((f) => { const s = json(f); return { mine: f.startsWith(home()), name: basename(f, ".json"), description: s.description ?? "", colors: Object.values(s.colors ?? {}).slice(0, 5), ground: s.colors?.ground, ink: s.colors?.ink, accent: s.colors?.anchor, current: used(s) }; }),
     sounds: sounds().map(({ name, group, kind, feel, when }) => ({ name, group, kind, feel, when })),
-    ideas: files(join(ROOT, "references", "library")).map((f) => { const e = json(f); const { length, ...tags } = e.tags ?? {}; return { title: e.title, creator: e.creator, category: e.category, length: length?.[0], tags: Object.values(tags).flat().filter((t) => t !== "not-studied"), url: /^https:\/\//.test(e.url) ? e.url : null, summary: e.notes?.summary ?? "", borrow: e.borrow ?? [] }; }),
+    ideas: files(join(ROOT, "references", "library")).map((f) => { const e = json(f); return { title: e.title, creator: e.creator, category: e.category, style: e.style, tags: Object.values(e.tags ?? {}).flat().filter((t) => t !== "not-studied"), url: /^https:\/\//.test(e.url) ? e.url : null, summary: e.notes?.summary ?? "" }; }),
   };
 }
 
@@ -198,6 +202,7 @@ async function apply(dir, a) {
     if (existsSync(cuts(dir))) await render(dir);
     return { ok: true };
   }
+  if (a.op === "mix") return saveMix(dir, a.mix, home()), { ok: true };
   assert(existsSync(cuts(dir)), "nothing to change yet: your AI has to make a draft first");
   if (a.op === "full") return await render(dir, true), { ok: true };
   const { edit } = await import("./mcp.mjs");

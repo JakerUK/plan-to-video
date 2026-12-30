@@ -154,7 +154,7 @@ async function answer(dir, key, port, q, r) {
     if (q.method === "GET" && !what) return say(200, readFileSync(PAGE, "utf8"), "text/html; charset=utf-8");
     if (q.method === "GET" && what === "state") return say(200, state(dir));
     if (q.method === "GET" && what === "video") return film(latest(dir), q, r);
-    if (q.method === "GET" && what === "library") return say(200, library());
+    if (q.method === "GET" && what === "library") return say(200, library(dir));
     if (q.method === "GET" && what === "frames") {
       const { n, out } = await frames(latest(dir));
       return r.writeHead(200, { "content-type": "image/jpeg", "cache-control": "max-age=31536000", "x-frames": n }).end(out);
@@ -180,6 +180,9 @@ async function answer(dir, key, port, q, r) {
     if (q.method === "GET" && what === "plan") return say(200, planState(dir));
     // footage is far bigger than a note, so it goes straight to disk
     if (q.method === "POST" && what === "footage") return say(200, await upload(dir, new URL(q.url, `http://${here}`).searchParams.get("name"), q));
+    // pictures of the person's own styles: private, so they live with their notes and never in this repo
+    const preview = q.method === "GET" && what.match(/^preview\/([\w-]+)$/);
+    if (preview) return r.writeHead(200, { "content-type": "image/svg+xml" }).end(readFileSync(join(process.env.PLAN_TO_VIDEO_HOME || join(homedir(), ".plan-to-video"), "previews", `${preview[1]}.svg`)));
     // only names in the sound list reach the disk
     if (q.method === "GET" && what.startsWith("sfx/")) {
       const { file } = sound(decodeURIComponent(what.slice(4)));

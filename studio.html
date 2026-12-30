@@ -46,7 +46,7 @@ details summary{color:var(--mut);cursor:default}details[open]{display:flex;flex-
 .room{flex:1;display:grid;place-items:center;padding:14px;container-type:size}
 .stage{position:relative;touch-action:none;cursor:crosshair;width:min(100cqw,calc(100cqh * var(--r,1.7778)));aspect-ratio:var(--r,1.7778);box-shadow:0 0 0 1px #0006}
 video{width:100%;height:100%;display:block;pointer-events:none}
-.gizmo{z-index:3;position:absolute;border:1px solid var(--blue);box-shadow:0 0 0 1px #0008;cursor:move;touch-action:none}.gizmo i{position:absolute;background:#fff;border:1px solid var(--blue)}.gizmo .nw,.gizmo .ne,.gizmo .sw,.gizmo .se{width:10px;height:10px}.gizmo .nw{left:0;top:0;cursor:nwse-resize}.gizmo .se{right:0;bottom:0;cursor:nwse-resize}.gizmo .ne{right:0;top:0;cursor:nesw-resize}.gizmo .sw{left:0;bottom:0;cursor:nesw-resize}.gizmo .l,.gizmo .r{width:5px;height:28px;top:calc(50% - 14px);cursor:ew-resize}.gizmo .t,.gizmo .b{height:5px;width:28px;left:calc(50% - 14px);cursor:ns-resize}.gizmo .l{left:0}.gizmo .r{right:0}.gizmo .t{top:0}.gizmo .b{bottom:0}.warn{color:#ffd60a}.ghost{position:absolute;inset:0;width:100%;height:100%;display:none;pointer-events:none}.gizmo.peek .ghost{display:block;opacity:var(--o)}.stage.peeking video{filter:brightness(.35)}.gizmo.peek[data-words]:not([data-words=""])::after{content:attr(data-words);position:absolute;left:0;right:0;top:var(--at,48%);text-align:center;transform:translateY(-50%);font:700 2.2em var(--f,sans-serif);color:#fff;text-shadow:0 2px 6px #000;opacity:var(--o);pointer-events:none}.gizmo.flat .l,.gizmo.flat .r,.gizmo.flat .t,.gizmo.flat .b{display:none}
+.gizmo{z-index:3;position:absolute;border:1px solid var(--blue);box-shadow:0 0 0 1px #0008;cursor:move;touch-action:none}.gizmo i{position:absolute;background:#fff;border:1px solid var(--blue)}.gizmo .nw,.gizmo .ne,.gizmo .sw,.gizmo .se{width:10px;height:10px}.gizmo .nw{left:0;top:0;cursor:nwse-resize}.gizmo .se{right:0;bottom:0;cursor:nwse-resize}.gizmo .ne{right:0;top:0;cursor:nesw-resize}.gizmo .sw{left:0;bottom:0;cursor:nesw-resize}.gizmo .l,.gizmo .r{width:5px;height:28px;top:calc(50% - 14px);cursor:ew-resize}.gizmo .t,.gizmo .b{height:5px;width:28px;left:calc(50% - 14px);cursor:ns-resize}.gizmo .l{left:0}.gizmo .r{right:0}.gizmo .t{top:0}.gizmo .b{bottom:0}.warn{color:#ffd60a}.mix{padding:8px;display:flex;flex-direction:column;gap:6px}.mix.chips{flex-direction:row}.mix button{border:1px solid var(--on);height:auto;min-height:22px;padding:2px 8px;border-radius:5px;text-transform:capitalize}.mix button small{margin-left:4px;color:var(--mut)}.mix button[aria-pressed=true]{border-color:var(--blue)}.likes button{text-transform:none}#shelf h2{padding:8px 8px 0;margin:0}.collage{display:flex;overflow:hidden;aspect-ratio:16/9}.collage img{flex:1;min-width:0;height:100%;object-fit:cover}.tile.on .collage{outline:2px solid var(--blue)}.ghost{position:absolute;inset:0;width:100%;height:100%;display:none;pointer-events:none}.gizmo.peek .ghost{display:block;opacity:var(--o)}.stage.peeking video{filter:brightness(.35)}.gizmo.peek[data-words]:not([data-words=""])::after{content:attr(data-words);position:absolute;left:0;right:0;top:var(--at,48%);text-align:center;transform:translateY(-50%);font:700 2.2em var(--f,sans-serif);color:#fff;text-shadow:0 2px 6px #000;opacity:var(--o);pointer-events:none}.gizmo.flat .l,.gizmo.flat .r,.gizmo.flat .t,.gizmo.flat .b{display:none}
 .ring{position:absolute;border:1px solid var(--blue);outline:1px solid #0008;pointer-events:none}
 .transport{display:flex;align-items:center;justify-content:center;gap:4px;height:34px;flex:none;background:var(--pan);border-top:1px solid var(--line)}output{font-variant-numeric:tabular-nums;color:var(--mut);min-width:100px;padding-left:8px}
 #none{margin:auto;max-width:40ch;text-align:center;padding:24px}
@@ -418,7 +418,6 @@ function draw(c, all, from = 0, to = all.length, colour = "#a0a0a5") {
   }
 }
 const track = (which) => (loud[which] ??= fetch(`peaks/${which}`).then((r) => (r.ok ? r.json() : [])));
-const liked = new Set(JSON.parse(localStorage.getItem("liked") ?? "[]"));
 function tabs() {
   if (!TABS[mode].includes(tab)) tab = TABS[mode][0];
   for (const b of $("mode").children) b.setAttribute("aria-pressed", b.dataset.mode === mode);
@@ -489,17 +488,17 @@ $("media").onchange = async () => {
   await readPlan();
 };
 async function readPlan() { P = await (await fetch("plan")).json(); cards(); if (mode === "Plan") await shelf(); }
+const q = () => $("find").value.toLowerCase();
 async function shelf(again) {
   if (again || !L) L = await (await fetch("library")).json();
-  const q = $("find").value.toLowerCase(), has = (...v) => v.join(" ").toLowerCase().includes(q);
+  const has = (...v) => v.join(" ").toLowerCase().includes(q());
   $("import").hidden = tab !== "Styles";
   $("find").placeholder = tab === "Styles" ? "Search, or paste a link you like" : "Search";
   $("find").hidden = !["Styles", "Sounds"].includes(tab);
   facets();
   if (mode === "Plan" && tab !== "Styles") return P && !typingIn($("shelf")) && $("shelf").replaceChildren(...planList());
   const card = (...kids) => el("article", { className: "card" }, ...kids);
-  const heart = (key) => { const b = icon(svg(HEART), liked.has(key) ? "Unlike" : "Like", liked.has(key), () => { liked.has(key) ? liked.delete(key) : liked.add(key); localStorage.setItem("liked", JSON.stringify([...liked])); shelf(); }); b.className = "heart"; return b; };
-  const wave = (name, colour) => {
+    const wave = (name, colour) => {
     const c = el("canvas", { width: 180, height: 48, title: "Hear it", onclick: () => hear(name) });
     heard(name).then((p) => draw(c, p, 0, p.length, colour), () => {});
     return c;
@@ -507,7 +506,7 @@ async function shelf(again) {
   // one tile a sound: its shape in its group's colour, tap to hear, plus to use
   const sound = ({ name: n, group, when }) => el("div", { className: "tile snd", title: when ?? "" }, wave(n, PACKS[group]), el("div", { className: "line" }, el("small", { textContent: n.replaceAll("-", " ") }), icon(PLUS, "Add " + n + " at the playhead", false, () => (S.rev ? change({ op: "sfx", name: n, at: now() }) : toast("Make a draft first")))));
   // a search looks through every group; otherwise one group at a time, so only its sounds are read
-  const found = () => L.sounds.filter((s) => (q ? has(s.name, s.group, s.kind, s.feel, s.when) : s.group === group));
+  const found = () => L.sounds.filter((s) => (q() ? has(s.name, s.group, s.kind, s.feel, s.when) : s.group === group));
   $("shelf").replaceChildren(...(tab === "Styles" ? gallery(has) : tab === "Sounds" ? [el("div", { className: "tiles" }, ...found().map(sound))] : [adds(tab)]));
 }
 // text, graphics, effects and transitions: what the renderer can already do, one tap each
@@ -548,8 +547,7 @@ const adds = (kind) => el("div", { className: "tiles" }, ...ADDS[kind].map(([nam
   const show = el("span", { className: `thumb demo ${demo}` }, ...(S.video ? [...(["dissolve", "zoom", "swipe"].includes(demo) ? [el("img", { src: "look/cool", alt: "" })] : []), el("img", { src: "look/none", alt: "" })] : []), el("b", { textContent: demo.startsWith("g-") || kind === "Text" ? { "g-list": "• • •", "g-count": "123", "g-keys": "⌘ K", "g-say": "“ ”" }[demo] ?? "Aa" : "" }));
   return el("article", { className: "tile" }, button("", () => (S.rev ? click() : toast("Make a draft first")), { title: name, ariaLabel: name }), show, el("small", { textContent: name }));
 }));
-// style references as pictures: the person's own first, then the library, narrowed by one tap
-const want = { length: null, category: null, tags: new Set(), more: false };
+// style references as pictures
 const videoId = (url) => url?.match(/(?:v=|youtu\.be\/|shorts\/)([\w-]{11})/)?.[1];
 // resting the pointer on a picture plays it, silently, from YouTube; a click opens it there
 function preview(url, name) {
@@ -561,44 +559,77 @@ function preview(url, name) {
   still();
   return box;
 }
-const heart = (key) => { const b = icon(svg(HEART), liked.has(key) ? "Unlike" : "Like", liked.has(key), () => { liked.has(key) ? liked.delete(key) : liked.add(key); localStorage.setItem("liked", JSON.stringify([...liked])); shelf(); }); b.className = "heart"; return b; };
 const tile = (picture, name, mine, ...acts) => el("article", { className: "tile" }, picture, ...(mine ? [el("em", { textContent: "Yours" })] : []), el("div", { className: "acts" }, ...acts), el("small", { textContent: name, title: name }));
-const idea = (i) => tile(preview(i.url ?? "", `${i.title} · ${i.summary}`), i.creator, false,
-  icon(PLUS, "Use this as inspiration", false, () => send(`Use "${i.title}" by ${i.creator} as inspiration. Borrow: ${i.borrow.join("; ")}`.slice(0, 1000), true)), heart(i.title));
+const idea = (i) => {
+  const like = L.mix?.likes.find((l) => i.url && l.from === i.url);
+  const b = icon(svg(HEART), like ? `Unlike: ${like.note}` : "Say what you like about it", !!like, async () => {
+    if (like) return mixSave({ likes: L.mix.likes.filter((l) => l !== like) });
+    const note = await ask2("What do you like about it?");
+    if (note) mixSave({ base: L.mix?.base ?? i.category, likes: [...(L.mix?.likes ?? []), { ...(i.url ? { from: i.url } : {}), note }] });
+  });
+  b.className = "heart";
+  return tile(preview(i.url ?? "", `${i.title} · ${i.summary}`), i.creator, false, b);
+};
+// the style mix: one genre as the base, parts borrowed from others, and the details they like. The AI reads it as mix.json
+const PARTS = ["opening", "pacing", "sound", "captions", "graphics", "transitions"];
+let arm = null; // a part waiting for the genre to borrow it from
+async function mixSave(change) {
+  try { await post("tweak", { op: "mix", mix: { borrow: [], likes: [], ...L.mix, ...change } }); await shelf(true); }
+  catch (e) { toast(e.message); }
+}
+const genre = (id) => L.genres.flatMap((g) => [g, ...(g.styles ?? [])]).find((g) => g.id === id);
+function genreTile(g) {
+  const src = g.preview ? [`preview/${g.id.slice(5)}`] : (g.examples ?? []).map((e) => videoId(e.url)).filter(Boolean).map((id) => `https://i.ytimg.com/vi/${id}/mqdefault.jpg`);
+  const picture = el("div", { className: "thumb collage" }, ...(src.length ? src.map((u) => el("img", { src: u, alt: "", loading: "lazy" })) : [el("small", { textContent: g.name })]));
+  const pick = () => {
+    if (!arm) return mixSave({ base: g.id });
+    if (!L.mix) return ((arm = null), toast("Pick the main genre first"), shelf());
+    const borrow = [...L.mix.borrow.filter((b) => b.part !== arm), { part: arm, from: g.id }];
+    arm = null;
+    mixSave({ borrow });
+  };
+  const b = button("", pick, { title: g.videos ? `${g.name}: ${g.videos} videos` : g.name });
+  b.ariaLabel = g.name;
+  const t = tile(picture, g.name.replace(/^Style I like: | \(Skool\)$/g, ""), false);
+  t.prepend(b);
+  t.classList.toggle("on", L.mix?.base === g.id || !!L.mix?.base.startsWith(g.id + "/"));
+  return t;
+}
 function lookTile(s) {
   const look = el("div", { className: "swatch", title: s.description }, "Aa", el("i"));
   look.style.background = s.ground ?? s.colors[0]; look.style.color = s.ink ?? s.colors.at(-1); look.lastChild.style.background = s.accent ?? s.colors[1];
-  return tile(look, s.name.replaceAll("-", " "), s.mine, icon(svg('<path d="m5 12 5 5 9-10"/>'), s.current ? "In use" : "Use this look", s.current, () => s.current || change({ op: "style", name: s.name })), heart(s.name));
+  return tile(look, s.name.replaceAll("-", " "), s.mine, icon(svg('<path d="m5 12 5 5 9-10"/>'), s.current ? "In use" : "Use this look", s.current, () => s.current || change({ op: "style", name: s.name })));
 }
 function gallery(has) {
-  const narrowed = want.length || want.category || want.tags.size;
-  const videos = L.ideas.filter((i) => has(i.title, i.creator, i.category, i.summary, ...i.tags) && (!want.length || i.length === want.length) && (!want.category || i.category === want.category) && [...want.tags].every((t) => i.tags.includes(t)));
-  videos.sort((a, b) => liked.has(b.title) - liked.has(a.title));
-  const links = (P?.brief.links ?? "").split(/\s+/).filter((u) => /^https?:\/\//.test(u) && has(u)).map((u) => tile(preview(u, u), "Your link", true));
-  const looks = L.styles.filter((x) => has(x.name, x.description));
-  const theirs = [...looks.filter((x) => x.mine).map(lookTile), ...links], builtIn = narrowed ? [] : looks.filter((x) => !x.mine).map(lookTile);
+  const mix = L.mix, links = (P?.brief.links ?? "").split(/\s+/).filter((u) => /^https?:\/\//.test(u) && has(u)).map((u) => tile(preview(u, u), "Your link", true));
   const grid = (kids) => (kids.length ? [el("div", { className: "tiles" }, ...kids)] : []);
-  const out = [...grid(theirs), ...grid(videos.map(idea)), ...grid(builtIn)];
-  return out.length ? out : [el("p", { textContent: "Nothing matches" })];
+  const head = (text) => el("h2", { textContent: text });
+  const slot = (part) => {
+    const from = mix?.borrow.find((b) => b.part === part)?.from;
+    const b = button(part, () => { if (from) return mixSave({ borrow: mix.borrow.filter((x) => x.part !== part) }); arm = arm === part ? null : part; shelf(); }, { title: from ? "Remove" : `Borrow the ${part} from another genre: press, then pick it` });
+    if (from) b.append(el("small", { textContent: genre(from)?.name.replace(/^Style I like: | \(Skool\)$/g, "") ?? from }));
+    b.setAttribute("aria-pressed", arm === part || !!from);
+    return b;
+  };
+  const base = mix && genre(mix.base.split("/")[0]);
+  const videos = L.ideas.filter((i) => (q() ? has(i.title, i.creator, i.category, i.summary, ...i.tags) : i.category === base?.id && (mix.base === base.id || mix.base === `${base.id}/${i.style}`)));
+  const out = [
+    ...(mix ? [el("div", { className: "mix" }, el("div", { className: "chips" }, ...PARTS.map(slot)),
+      ...(mix.likes.length ? [el("div", { className: "chips likes" }, ...mix.likes.map((l) => button(`♥ ${l.note} ×`, () => mixSave({ likes: mix.likes.filter((x) => x !== l) }), { title: "Remove" })))] : []))] : []),
+    head(arm ? `Take the ${arm} from…` : "Genre"), ...grid(L.genres.filter((g) => !g.mine && has(g.name)).map(genreTile)),
+    ...(L.genres.some((g) => g.mine && has(g.name)) ? [head("Yours"), ...grid(L.genres.filter((g) => g.mine && has(g.name)).map(genreTile))] : []),
+    ...(base?.styles?.length ? [el("div", { className: "chips mix" }, ...base.styles.map((x) => { const b = button(x.name, () => (arm ? genreTile(x).firstChild.click() : mixSave({ base: mix.base === x.id ? base.id : x.id }))); b.setAttribute("aria-pressed", mix.base === x.id); return b; }))] : []),
+    ...grid([...links, ...videos.map(idea)]),
+    head("Colours"), ...grid(L.styles.filter((x) => has(x.name, x.description)).map(lookTile)),
+  ];
+  return out;
 }
-// Short or long, a kind of video, and the finer tags behind one button
 function facets() {
   const box = $("facets");
-  box.hidden = !["Styles", "Sounds"].includes(tab);
+  box.hidden = tab !== "Sounds";
   if (box.hidden) return;
-  if (tab === "Sounds") {
-    const all = [...new Set(L.sounds.map((s) => s.group))];
-    return box.replaceChildren(el("div", { className: "chips" }, ...all.map((g) => { const b = button(g[0].toUpperCase() + g.slice(1), () => { group = g; $("find").value = ""; shelf(); }); b.setAttribute("aria-pressed", g === group); b.style.borderBottom = "3px solid " + PACKS[g]; return b; })));
-  }
-  const chip = (label, on, click, off) => { const b = button(label, () => { click(); shelf(); }, { disabled: off }); b.setAttribute("aria-pressed", on); return b; };
-  const one = (key, value, label, off) => chip(label, want[key] === value, () => (want[key] = want[key] === value ? null : value), off);
-  const counts = new Map();
-  for (const i of L.ideas) for (const t of i.tags) counts.set(t, (counts.get(t) ?? 0) + 1);
-  const more = chip("", want.more || want.tags.size > 0, () => (want.more = !want.more));
-  more.innerHTML = svg('<path d="M3 5h18l-7 8v6l-4-2v-4z"/>'); more.title = more.ariaLabel = "More filters";
-  box.replaceChildren(el("div", { className: "switch" }, one("length", "short-form", "Short"), one("length", "long-form", "Long"), more),
-    el("div", { className: "chips" }, ...L.categories.map((c) => one("category", c, c[0].toUpperCase() + c.slice(1).replace("-", " "), !L.ideas.some((i) => i.category === c)))),
-    ...(want.more ? [el("div", { className: "chips tags" }, ...[...counts].filter(([, n]) => n > 1).sort((a, b) => b[1] - a[1]).map(([t]) => chip(t, want.tags.has(t), () => (want.tags.has(t) ? want.tags.delete(t) : want.tags.add(t)))))] : []));
+  const all = [...new Set(L.sounds.map((s) => s.group))];
+  box.replaceChildren(el("div", { className: "chips" }, ...all.map((g) => { const b = button(g[0].toUpperCase() + g.slice(1), () => { group = g; $("find").value = ""; shelf(); }); b.setAttribute("aria-pressed", g === group); b.style.borderBottom = "3px solid " + PACKS[g]; return b; })));
 }
 $("find").oninput = () => /^https?:/.test($("find").value) || shelf();
 // a pasted link is kept as one of their own references
