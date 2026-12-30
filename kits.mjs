@@ -38,16 +38,18 @@ These win over the guide:
 - Show them the lines, order and plan, and wait for their yes before the full build.
 - Ask before anything is installed or downloaded.${k.setup ? ` Setup: ${k.setup}` : ""}
 - Keep the style's look. Calm only how often and how fast it moves: a zoom goes in and holds, and its big moments stay rare.
-- Never change the kit itself, and never post or upload.
+- Its own look settings may be set to what they answer. Never change its scripts, and never post or upload.
 
 ${readFileSync(within(k.dir, k.guide), "utf8").replace(/^---[\s\S]*?\n---\r?\n/, "")}`;
 
 export const page = (k, name) => readFileSync(within(k.dir, name), "utf8").slice(0, 40000);
 
+// Windows has bash only inside Git, which does not put it on the path
+const bash = () => ["C:\\Program Files\\Git\\bin\\bash.exe"].find((f) => process.platform === "win32" && existsSync(f)) ?? "bash";
 // Only scripts inside the kit run, and nothing goes through a shell.
 export function command(k, args, python) {
   const named = /^kit[\\/]/.test(args[0]), script = within(k.dir, named ? args[0] : (assert(k.run, "this style has no main script: name one, like kit/scripts/x.py"), k.run));
-  const by = { ".mjs": process.execPath, ".js": process.execPath, ".py": python, ".sh": "bash" }[extname(script)];
+  const by = { ".mjs": process.execPath, ".js": process.execPath, ".py": python, ".sh": bash() }[extname(script)];
   assert(by, `${script} is not a script`);
   return [by, [script, ...(named ? args.slice(1) : args)]];
 }
