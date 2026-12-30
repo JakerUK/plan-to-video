@@ -48,6 +48,16 @@ export function valid(g) {
   return g;
 }
 
+// the look someone chose for a piece of text. Only these reach the subtitle file and the graphic page
+export function dress(x = {}) {
+  const out = {};
+  if (Number.isFinite(x.size) && x.size !== 100) out.size = Math.min(200, Math.max(50, x.size));
+  if (/^#[\da-f]{6}$/i.test(x.colour)) out.colour = x.colour;
+  if (x.font) out.font = String(x.font).replace(/[^\w .-]/g, "").slice(0, 40);
+  if (["top", "middle", "bottom"].includes(x.place)) out.place = x.place;
+  return out;
+}
+
 // { html, js } for one graphic. `at` is its start on the shared page; n makes ids unique.
 function draw(g, n, at, S, F) {
   const tall = F === FRAME.tall, M = S.move, D = S.time, E = S.ease, js = [];
@@ -165,7 +175,8 @@ function draw(g, n, at, S, F) {
     // the frame a screen recording sits in; ffmpeg lays the recording inside `box`
     window: () => `<div class="win" style="left:${g.box.x - 10}px;top:${g.box.y - 56}px;width:${g.box.w + 20}px;height:${g.box.h + 66}px"><header><i></i><i></i><i></i><span>${esc(g.title)}</span></header></div>`,
   };
-  return { html: `<section class="clip g" id="g${n}" data-start="${r3(at)}" data-duration="SPAN" data-track-index="1">${kinds[g.kind]()}</section>`, js: js.join("\n"), settled };
+  const own = dress(g), worn = [own.size && `transform:scale(${own.size / 100})`, own.colour && `color:${own.colour}`, own.font && `font-family:'${own.font}',sans-serif`].filter(Boolean).join(";");
+  return { html: `<section style="${worn}" class="clip g" id="g${n}" data-start="${r3(at)}" data-duration="SPAN" data-track-index="1">${kinds[g.kind]()}</section>`, js: js.join("\n"), settled };
 }
 
 const LEVEL = { light: [0, 0.35, "power1.out"], medium: [1, 0.5, "power3.out"], heavy: [1.8, 0.6, "back.out(1.3)"] };
@@ -248,7 +259,7 @@ export function hyperframes() {
 }
 
 // Returns the file for each graphic, in order. `length` is in seconds; `src`, if any, is a full path to a picture.
-export async function graphics(list, { style = {}, home, shape = "wide", cache }) {
+export async function graphics(list, { style = {}, home, shape = "wide", cache, dry }) {
   const S = theme(style, home);
   const all = list.map((g) => {
     valid(g);
@@ -257,6 +268,8 @@ export async function graphics(list, { style = {}, home, shape = "wide", cache }
     const name = `g-${createHash("sha1").update(JSON.stringify([DESIGN, item, shape, S])).digest("hex").slice(0, 16)}`;
     return { item, frames, file: join(cache, `${name}.mp4`) };
   });
+  // only the names: the studio window shows what is already drawn and stands in for the rest
+  if (dry) return { files: all.map((g) => (existsSync(g.file) ? g.file : null)), made: 0 };
   const todo = [...new Map(all.filter((g) => !existsSync(g.file)).map((g) => [g.file, g])).values()];
   if (todo.length) {
     const { cli, gsap } = hyperframes();

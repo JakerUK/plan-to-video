@@ -10,10 +10,10 @@ import { dirname, extname, isAbsolute, join, relative, resolve } from "node:path
 import { createInterface } from "node:readline";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { check, note, rename, score } from "./feedback.mjs";
-import { grade as look, sound, sounds, tune } from "./draft.mjs";
-import { probe } from "./cut.mjs";
+import { grade as look, sound, sounds, tune, tidy, TRANSITIONS } from "./draft.mjs";
+import { keeps, probe } from "./cut.mjs";
 import { frames } from "./frames.mjs";
-import { KINDS, valid } from "./graphics.mjs";
+import { dress, KINDS, valid } from "./graphics.mjs";
 import { USE, find as tracks } from "./sound.mjs";
 import { direction, PARTS, readMix, saveMix, sayMix } from "./mix.mjs";
 import { command, guide as kitGuide, kit, kits, page, picture, sayKit } from "./kits.mjs";
@@ -91,10 +91,17 @@ export function edit(dir, a) {
   const history = existsSync(back) ? json(back) : [];
   if (undo) {
     assert(history.length, "nothing to undo");
-    write(file, JSON.stringify(history.pop(), null, 1));
+    const { said, ...was } = history.pop();
+    // words fixed everywhere are put back too
+    if (said) {
+      const t = json(resolve(dir, was.transcript));
+      t.words.forEach((w, i) => (w.word = said[i] ?? w.word));
+      write(resolve(dir, was.transcript), JSON.stringify(t, null, 1));
+    }
+    write(file, JSON.stringify(was, null, 1));
     write(back, JSON.stringify(history));
     if (existsSync(join(dir, "draft.mp4"))) note(HOME, [{ undone: "edit" }]);
-    return `went back one edit (${history.length} left). Misheard words that were fixed stay fixed.`;
+    return `went back one edit (${history.length} left).`;
   }
   const c = json(file), before = structuredClone(c), t = json(resolve(dir, c.transcript)), { words } = t;
   const span = (x, name) => {
@@ -116,9 +123,34 @@ export function edit(dir, a) {
     return g;
   }).sort((x, y) => x.start - y.start);
   next.graphics?.forEach((g, i, all) => assert(!i || all[i - 1].end <= g.start + 0.05, `graphics overlap at ${g.start}: end one before the next`));
+  if (a.zooms !== undefined || a.unzoom) {
+    const shots = (next.shots ?? c.shots ?? []).length;
+    next.zooms = (a.zooms?.map((z) => {
+      const { start, end } = span(z, "zoom"), on = z.on === undefined || z.on === "camera" ? undefined : Number(z.on);
+      assert(z.scale >= 100 && z.scale <= 300, "scale goes from 100 to 300");
+      for (const k of ["in", "out"]) assert(z[k] === undefined || (z[k] >= 0 && z[k] <= 10), `${k} is seconds, 0 to 10`);
+      assert(z.at === undefined || (z.at.length === 2 && z.at.every((v) => v >= 0 && v <= 1)), "at is [across, down], each 0 to 1");
+      assert(on === undefined || (Number.isInteger(on) && on >= 0 && on < shots), "on is camera or the number of a shot");
+      return { start, end, scale: z.scale, ...Object.fromEntries(["in", "out", "at"].filter((k) => z[k] !== undefined).map((k) => [k, z[k]])), ...(on === undefined ? {} : { on }) };
+    }) ?? c.zooms ?? []).filter((_, i) => !a.unzoom?.includes(i)).sort((x, y) => x.start - y.start);
+    next.zooms.forEach((z, i, all) => assert(!all.slice(0, i).some((y) => y.on === z.on && y.end > z.start + 0.05), `zooms overlap at ${z.start}: end one before the next`));
+  }
   if (a.grade !== undefined) (look(a.grade), (next.grade = a.grade));
   if (a.music !== undefined) (tune(a.music, dir, HOME), (next.music = a.music));
   if (a.shape !== undefined) (assert(["wide", "tall"].includes(a.shape), "shape is wide or tall"), (next.shape = a.shape));
+  if (a.hidden !== undefined) next.hidden = a.hidden.filter((k) => ["captions", "text", "graphics", "shots", "camera", "sfx", "music", "zooms"].includes(k));
+  if (a.splits !== undefined) next.splits = a.splits.filter(Number.isFinite);
+  if (a.frames !== undefined) next.frames = a.frames.filter((f) => f.end > f.start && tidy(f.adjust)).map((f) => ({ start: f.start, end: f.end, adjust: tidy(f.adjust) }));
+  if (a.speed !== undefined) {
+    next.speed = a.speed.map((x) => span(x, "speed")).sort((x, y) => x.start - y.start);
+    next.speed.forEach((s, i, all) => {
+      assert(s.rate >= 0.25 && s.rate <= 4, "rate goes from 0.25 to 4");
+      assert(!i || all[i - 1].end <= s.start + 0.001, `speed changes overlap at ${s.start}`);
+    });
+    next.speed = next.speed.map(({ start, end, rate }) => ({ start, end, rate }));
+  }
+  if (a.subtitles !== undefined) next.subtitles = dress(a.subtitles);
+  if (a.respell !== undefined) next.respell = a.respell.filter((x) => x.end > x.start).map(({ start, end, text }) => ({ start, end, text: String(text).slice(0, 200) }));
   if (a.face !== undefined) (assert(a.face >= 0 && a.face <= 1, "face goes from 0 (left) to 1 (right)"), (next.face = a.face));
 
   // only changes made after they could watch a draft say anything about quality
@@ -136,8 +168,30 @@ export function edit(dir, a) {
   c.cuts = [...c.cuts.filter((_, i) => !gone.has(i)), ...c.maybe.filter((_, i) => taken.has(i)), ...added.map((x) => ({ reason: "retake", by: "hand", ...x }))].sort((x, y) => x.start - y.start);
   c.maybe = c.maybe.filter((_, i) => !taken.has(i));
   for (const x of c.cuts) assert(x.end > x.start && x.start >= 0, `bad cut ${x.start}-${x.end}`);
+  if (a.transitions !== undefined) {
+    const kept = keeps(c.cuts, t.duration, 1000);
+    next.transitions = a.transitions.map((x) => {
+      const near = when(words, x.at), seconds = x.seconds ?? 0.3;
+      const i = kept.findIndex(([, end], n) => kept[n + 1] && near >= end - 0.5 && near <= kept[n + 1][0] + 0.5);
+      assert(i >= 0, `no cut near ${near}: a transition goes on a cut`);
+      assert(Object.hasOwn(TRANSITIONS, x.kind), `transition kind is one of ${Object.keys(TRANSITIONS).join(", ")}`);
+      assert(seconds >= 0.1 && seconds <= 1, "a transition lasts 0.1 to 1 second");
+      return { at: kept[i][1], kind: x.kind, seconds };
+    });
+  }
   Object.assign(c, next);
-  if (JSON.stringify(c) !== JSON.stringify(before)) write(back, JSON.stringify([...history, before].slice(-20)));
+  // a cut put back takes its transition with it
+  if (c.transitions) {
+    const kept = keeps(c.cuts, t.duration, 1000);
+    c.transitions = c.transitions.filter((x) => kept.some(([, end], i) => kept[i + 1] && kept[i + 1][0] - end > 0.001 && x.at >= end - 0.05 && x.at <= kept[i + 1][0] + 0.05));
+  }
+  // a line rewritten by hand takes the fixed word too
+  for (const e of fix.length ? (c.respell ?? []) : []) {
+    const line = e.text.split(/\s+/).map((word) => ({ word }));
+    rename(HOME, line, fix);
+    e.text = line.map((w) => w.word).join(" ");
+  }
+  if (fix.length || JSON.stringify(c) !== JSON.stringify(before)) write(back, JSON.stringify([...history, fix.length ? { ...before, said: words.map((w) => w.word) } : before].slice(-20)));
   write(file, JSON.stringify(c, null, 1));
   let fixed = 0;
   if (fix.length) {
@@ -148,7 +202,7 @@ export function edit(dir, a) {
 }
 const summary = (c) => {
   const left = c.cuts.reduce((s, x) => [Math.max(s[0], x.end), s[1] + Math.max(0, x.end - Math.max(x.start, s[0]))], [0, 0])[1];
-  return `${c.shape ?? "wide"}, ${c.cuts.length} cuts taking out ${Math.round(left)}s, ${c.maybe.length} maybe, ${["shots", "graphics", "text", "sfx"].map((k) => `${c[k]?.length ?? 0} ${k}`).join(", ")}`;
+  return `${c.shape ?? "wide"}, ${c.cuts.length} cuts taking out ${Math.round(left)}s, ${c.maybe.length} maybe, ${["shots", "graphics", "text", "zooms", "sfx", "transitions", "speed"].map((k) => `${c[k]?.length ?? 0} ${k}`).join(", ")}`;
 };
 
 // Many apps give up on a tool after a minute. Long work carries on here, and the same call again picks it up.
@@ -327,10 +381,14 @@ export const TOOLS = {
       graphics: many({ kind: { ...S, enum: KINDS }, start: S, end: S }, ["kind", "start", "end"], "full-screen animated graphics in their style. Read guide \"graphics\" for the other fields"),
       shots: many({ file: S, start: S, end: S, in: N, title: S, frame: { ...S, enum: ["window", "full"] }, crop: area, hide: { type: "array", items: area } }, ["file", "start", "end"], "screen recordings or pictures over the voice. in: seconds into the file. crop and each hide (blurs private things) are [left, top, width, height] from 0 to 1"),
       text: many({ text: S, start: S, end: S, place: { ...S, enum: ["top", "middle"] }, accent: { type: "boolean" } }, ["text", "start", "end"], "a few words over the picture"),
+      zooms: many({ start: S, end: S, scale: N, in: N, out: N, at: { type: "array", items: N }, on: S }, ["start", "end", "scale"], "zoom into the picture. scale 100-300 percent; in and out: ease seconds, default 0, a cut; at: [across, down] 0 to 1, default the face; on: camera or a shot number. Zooms that touch go straight from one to the next"),
+      unzoom: { type: "array", items: { type: "integer" }, description: "remove these zooms, counted from 0 in time order" },
       sfx: many({ name: { ...S, description: "click, swoosh, swoosh-out, key, land, pop, or one of their own that search found" }, at: { ...S, description: "the moment the hit lands" }, volume: N, seconds: { ...N, description: "stop a long one after this" } }, ["name", "at"]),
       music: { ...S, description: "a file name, or none. Theirs applies by itself" },
       grade: { ...S, description: "camera colour: clean, bright, warm, cool or none" },
       shape: { ...S, enum: ["wide", "tall"], description: "tall is for Shorts, Reels and TikTok" }, face: { ...N, description: "tall only: where the face is, 0 left to 1 right" },
+      transitions: many({ at: S, kind: { ...S, enum: Object.keys(TRANSITIONS) }, seconds: N }, ["at", "kind"], "on a cut: picture only, the length stays. A plain cut is the default; zoom only when they ask"),
+      speed: many({ start: S, end: S, rate: N }, ["start", "end", "rate"], "play a stretch faster or slower, 0.25 to 4, voice pitch kept"),
       fix: many({ from: S, to: S }, ["from", "to"], "misheard words"),
       undo: { type: "boolean", description: "go back one edit" },
     }, ["folder"], (a) => (busy(need(a.folder)), a.undo || gate(need(a.folder)), edit(need(a.folder), a))),

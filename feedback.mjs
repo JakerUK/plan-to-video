@@ -60,7 +60,7 @@ export function faults(cuts, words, speech, duration, most = 42) {
 
 // words need long enough on screen to be read, once the cuts have shortened things
 export function readable(c, duration, fps = 30) {
-  const to = retime(keeps(c.cuts, duration, fps)), out = [];
+  const to = retime(keeps(c.cuts, duration, fps, c.speed)), out = [];
   const words = (s) => String(s ?? "").split(/\s+/).filter(Boolean).length;
   for (const x of [...(c.graphics ?? []), ...(c.text ?? [])]) {
     const name = x.title ?? x.text ?? x.kind, long = to(x.end) - to(x.start);

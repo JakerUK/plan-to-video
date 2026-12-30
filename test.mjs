@@ -1,10 +1,13 @@
 // npm test: styles are valid, examples build a valid plan, and the library is complete and findable.
 import assert from "node:assert";
+import { Readable } from "node:stream";
+import { planChange, upload } from "./planning.mjs";
 import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { keeps, propose, remap, render, retime, silence } from "./cut.mjs";
+import { fileURLToPath } from "node:url";
+import { keeps, probe, propose, remap, render, retime, silence } from "./cut.mjs";
 import { review, RULES } from "./review.mjs";
 import { check as checkSound, effects, find, music } from "./sound.mjs";
 import { missing, page, screen } from "./broll.mjs";
@@ -12,6 +15,8 @@ import { draft, recipes } from "./recipes.mjs";
 import { outliers } from "./outliers.mjs";
 import { cues, effectVolume, musicGain, reviewStory, RULES as STORY, timeline } from "./story.mjs";
 import { captionLines, captions, fit, layouts, scene, SHAPES, useShape, useStyle } from "./templates.mjs";
+// the tests keep their own home: without this they write their made-up edits into the person's real library
+process.env.PLAN_TO_VIDEO_HOME = mkdtempSync(join(tmpdir(), "home-"));
 
 const node = (...a) => execFileSync(process.execPath, a, { encoding: "utf8" });
 const json = (f) => JSON.parse(readFileSync(f, "utf8"));
@@ -388,7 +393,7 @@ console.log("all good");
   assert.throws(() => kit(home, "../wall"), /no style called/);
   assert.equal(genres(home).find((g) => g.id === "mine/wall").genre, "Documentary");
   assert.match(direction(saveMix(home, { base: "mine/wall" }, home), home), /in_style with id "wall"/);
-  assert.equal(search("paper wall", new URL(".", import.meta.url).pathname.replace(/^\/(\w:)/, "$1"), home)[0].title, "Paper wall");
+  assert.equal(search("paper wall", fileURLToPath(new URL(".", import.meta.url)), home)[0].title, "Paper wall");
   rmSync(home, { recursive: true, force: true });
   console.log("kits: ok");
 }
@@ -449,7 +454,10 @@ console.log("all good");
   const made = layers({ graphics: [{ kind: "title", text: "Hello", start: 2, end: 7 }], music: "calm.mp3" }, [{ word: "Hi.", start: 1, end: 1.5 }], kept);
   assert.deepEqual(made.layers.graphics, [{ label: "Hello", start: 1, end: 3 }]);
   assert.equal(made.layers.music[0].end, 6);
-  writeFileSync(join(dir, "layers.json"), JSON.stringify({ "draft.mp4": made }));
+  // the window works its timeline out from the edit
+  execFileSync("ffmpeg", ["-v", "error", "-f", "lavfi", "-i", "color=s=320x180:r=30:d=10", "-f", "lavfi", "-i", "sine=d=10", "-shortest", join(dir, "take.mp4")]);
+  writeFileSync(join(dir, "transcript.json"), JSON.stringify({ source: "take.mp4", duration: 10, words: [{ word: "Hi.", start: 1, end: 1.5 }] }));
+  writeFileSync(join(dir, "transcript.cuts.json"), JSON.stringify({ source: "take.mp4", transcript: "transcript.json", cuts: [{ start: 0, end: 1 }, { start: 3, end: 6 }], maybe: [], graphics: [{ kind: "title", text: "Hello", start: 2, end: 7 }] }));
   const url = await open(dir, false), post = (headers, to = url) => fetch(`${to}notes`, { method: "POST", headers, body: JSON.stringify({ at: 2.5, layer: "graphics", item: 0, area: [0.1, 0.1, 0.5, 0.5], text: "bigger" }) });
   assert.equal((await post({ origin: "https://example.com" })).status, 403);
   assert.equal((await post({}, url.replace(/\/\w+\/$/, "/guess/"))).status, 403);
@@ -461,9 +469,29 @@ console.log("all good");
   assert.equal(got.images.length, 1);
   assert.match(await notes(dir, { done: [{ id: 1, reply: "Done" }] }), /No new notes/);
   assert.throws(() => add(dir, { at: 1, text: " " }), /empty/);
-  assert.equal((await fetch(`${url}video`, { headers: { range: "bytes=0-9" } })).headers.get("content-length"), "10");
+  // the live view plays the recording itself, by number: nothing outside the edit can be asked for
+  const view = await (await fetch(`${url}scene`)).json();
+  assert.deepEqual([view.seconds, view.spans.length, view.source], [6, 2, "clip/0"]);
+  assert.equal((await fetch(url + view.source, { headers: { range: "bytes=0-9" } })).headers.get("content-length"), "10");
+  assert.equal((await fetch(`${url}clip/99`)).status, 400);
   rmSync(dir, { recursive: true, force: true });
   console.log("studio: ok");
+}
+
+// tweak.mjs: a button press becomes the right edit, and an imported style keeps only safe settings
+{
+  const { change, clean } = await import("./tweak.mjs");
+  const c = { graphics: [{ kind: "count", start: 6, end: 9, items: [{ at: 7 }] }] };
+  assert.deepEqual(change(c, [[0, 1], [3, 10]], { op: "move", layer: "graphics", item: 0, at: 2 }).graphics[0], { kind: "count", start: 4, end: 7, items: [{ at: 5 }] });
+  assert.deepEqual(change(c, [[0, 10]], { op: "delete", layer: "graphics", item: 0 }), { graphics: [] });
+  assert.throws(() => change(c, [[0, 10]], { op: "delete", layer: "text", item: 0 }), /gone/);
+  assert.deepEqual(clean({ colors: { ink: "#ffffff", bad: "url(x)" }, font: "<script>", weight: 700 }), { colors: { ink: "#ffffff" }, weight: 700 });
+  assert.deepEqual(change({ text: [{ text: "a", start: 1, end: 3 }] }, [[0, 10]], { op: "duplicate", layer: "text", item: 0 }).text[1], { text: "a", start: 3, end: 5 });
+  assert.deepEqual(change({ hidden: ["text"] }, [[0, 10]], { op: "hide", layer: "sfx", on: true }), { hidden: ["text", "sfx"] });
+  assert.deepEqual(change({ text: [{ text: "a", start: 1, end: 3 }] }, [[0, 10]], { op: "adjust", layer: "text", item: 0, set: { scale: 500, x: 0, opacity: "1;drop" } }).text[0].adjust, { scale: 200 });
+  assert.deepEqual(change({ shots: [{ file: "a.mp4", start: 1, end: 3 }] }, [[0, 10]], { op: "adjust", layer: "shots", item: 0, set: { cropL: 25, cropB: 99 } }).shots[0].adjust, { cropL: 25, cropB: 90 });
+  assert.deepEqual(change({ frames: [{ start: 0, end: 6, adjust: { scale: 115 } }] }, [[0, 10]], { op: "adjust", layer: "camera", from: 2, until: 4, reset: true }).frames.map((f) => [f.start, f.end]), [[0, 2], [4, 6]]);
+  console.log("tweak: ok");
 }
 
 // fill.mjs: the parts chosen for a close look never overlap, and always hold an ordinary stretch
@@ -485,4 +513,117 @@ console.log("all good");
   assert(parts.every((p, i) => p.to <= 842 && (!i || p.from >= parts[i - 1].to)));
   assert(parts.some((p) => p.kind === "an ordinary stretch"));
   console.log("fill: ok");
+}
+// the planning side of the window: only its own block of brief.md changes, and footage never lands on another file
+{
+  const dir = mkdtempSync(join(tmpdir(), "planning-"));
+  writeFileSync(join(dir, "brief.md"), "# Brief\nwritten by the AI\n");
+  planChange(dir, { op: "brief", brief: { what: "a demo" } });
+  planChange(dir, { op: "brief", brief: { viewer: "beginners" } });
+  const md = readFileSync(join(dir, "brief.md"), "utf8");
+  assert(md.includes("written by the AI") && md.includes("a demo") && md.split("studio window: start").length === 2);
+  assert.equal((await upload(dir, "../take.mp4", Readable.from("a"))).name, "_take.mp4");
+  assert.equal((await upload(dir, "../take.mp4", Readable.from("b"))).name, "_take 2.mp4");
+  await assert.rejects(upload(dir, "final.mp4", Readable.from("c")));
+  rmSync(dir, { recursive: true, force: true });
+  console.log("planning: ok");
+}
+// speed and transitions: times after a 2x stretch move with it, a transition keeps the length and redoes two parts only
+{
+  const { layers } = await import("./draft.mjs");
+  const { original } = await import("./studio.mjs");
+  const kept = keeps([{ start: 4, end: 5 }, { start: 8, end: 9 }], 12, 30, [{ start: 0, end: 4, rate: 2 }]);
+  assert.deepEqual(kept, [[0, 4, 2], [5, 8], [9, 12]]);
+  const made = layers({ sfx: [{ name: "pop", at: 6 }] }, [{ word: "Hi.", start: 6, end: 6.5 }], kept);
+  assert.equal(made.layers.sfx[0].start, 3);
+  assert.equal(made.layers.captions[0].start, 3);
+  assert.equal(original(kept, 3), 6);
+
+  const dir = mkdtempSync(join(tmpdir(), "move-"));
+  execFileSync("ffmpeg", ["-v", "error", "-f", "lavfi", "-i", "testsrc2=s=320x180:r=30:d=12", "-f", "lavfi", "-i", "sine=d=12", join(dir, "take.mp4")]);
+  writeFileSync(join(dir, "words.json"), JSON.stringify({ words: [] }));
+  const list = { source: "take.mp4", transcript: "words.json", cuts: [{ start: 4, end: 5 }, { start: 8, end: 9 }], music: "none" };
+  const run = (more) => {
+    writeFileSync(join(dir, "cuts.json"), JSON.stringify({ ...list, ...more }));
+    const out = execFileSync(process.execPath, [join(import.meta.dirname, "draft.mjs"), "cuts.json"], { cwd: dir, env: { ...process.env, PLAN_TO_VIDEO_HOME: dir }, encoding: "utf8" });
+    return { out, long: probe(join(dir, "draft.mp4")).duration };
+  };
+  const plain = run({});
+  for (const kind of ["dissolve", "zoom", "swipe", "shake"]) {
+    const done = run({ transitions: [{ at: 4, kind }] });
+    assert.match(done.out, /3 parts, 2 rendered, 1 reused/, kind);
+    assert(Math.abs(done.long - plain.long) < 0.05, `${kind} changed the length`);
+  }
+  assert(Math.abs(run({ speed: [{ start: 0, end: 4, rate: 2 }] }).long - (plain.long - 2)) < 0.1);
+  rmSync(dir, { recursive: true, force: true });
+  console.log("speed and transitions: ok");
+}
+// speed parts keep lips and sound together, a picked style leaves their own choices, a cut put back drops its transition
+{
+  const { tweak } = await import("./tweak.mjs");
+  const { edit } = await import("./mcp.mjs");
+  const dir = mkdtempSync(join(tmpdir(), "sync-")), home = process.env.PLAN_TO_VIDEO_HOME;
+  execFileSync("ffmpeg", ["-v", "error", "-f", "lavfi", "-i", "color=black:s=160x90:r=30:d=20,drawbox=c=white:t=fill:enable='lt(mod(t,2),0.2)'", "-f", "lavfi", "-i", "aevalsrc='if(lt(mod(t,2),0.2),sin(6283*t),0)':s=48000:d=20", join(dir, "take.mp4")]);
+  writeFileSync(join(dir, "words.json"), JSON.stringify({ duration: 20, words: [] }));
+  const speed = Array.from({ length: 9 }, (_, i) => ({ start: 2 * i + 0.4, end: 2 * i + 1.37, rate: 1.3 }));
+  writeFileSync(join(dir, "transcript.cuts.json"), JSON.stringify({ source: "take.mp4", transcript: "words.json", cuts: [], maybe: [], music: "none", speed }));
+  execFileSync(process.execPath, [join(import.meta.dirname, "draft.mjs"), "transcript.cuts.json"], { cwd: dir, env: { ...process.env, PLAN_TO_VIDEO_HOME: dir } });
+  const read = (args) => execFileSync("ffmpeg", ["-v", "error", "-i", join(dir, "draft.mp4"), ...args, "-"], { maxBuffer: 1 << 28 });
+  const bright = read(["-vf", "scale=1:1,format=gray", "-f", "rawvideo"]), wave = read(["-vn", "-ac", "1", "-ar", "8000", "-f", "s16le"]);
+  const rises = (on, n, step) => Array.from({ length: n }, (_, i) => i).filter((i) => on(i) && !on(i - 1)).map((i) => i * step);
+  const flashes = rises((i) => i >= 0 && bright[i] > 128, bright.length, 1 / 30);
+  const loud = (i) => i >= 0 && Array.from({ length: 80 }, (_, j) => i * 80 + j).some((j) => j * 2 < wave.length && Math.abs(wave.readInt16LE(j * 2)) > 4000);
+  const beeps = rises(loud, Math.floor(wave.length / 160), 0.01);
+  assert.equal(beeps.length, flashes.length);
+  const worst = Math.max(...flashes.map((t, i) => Math.abs(t - beeps[i] - (flashes[0] - beeps[0]))));
+  assert(worst < 0.012, `sound slips ${Math.round(worst * 1000)} ms against the picture`);
+
+  process.env.PLAN_TO_VIDEO_HOME = dir;
+  writeFileSync(join(dir, "style.json"), JSON.stringify({ colors: { ground: "#000000" }, rules: ["no zooms"], captionFont: "Geist", music: "mine.mp3", screen: "window" }));
+  writeFileSync(join(dir, "transcript.cuts.json"), JSON.stringify({ source: "take.mp4", transcript: "words.json", cuts: [{ start: 4, end: 5 }], maybe: [], transitions: [{ at: 4, kind: "zoom" }] }));
+  edit(dir, { remove: [0] });
+  assert.deepEqual(JSON.parse(readFileSync(join(dir, "transcript.cuts.json"), "utf8")).transitions, []);
+  rmSync(join(dir, "transcript.cuts.json"));
+  await tweak(dir, { op: "style", name: "warm-paper" });
+  await tweak(dir, { op: "style", name: "calm-dark" });
+  const now = JSON.parse(readFileSync(join(dir, "style.json"), "utf8"));
+  assert.deepEqual([now.rules, now.captionFont, now.music, now.screen], [["no zooms"], "Geist", "mine.mp3", "window"]);
+  assert.notEqual(now.colors.ground, "#000000");
+  assert.equal(JSON.parse(readFileSync(join(dir, "style.original.json"), "utf8")).colors.ground, "#000000");
+  if (home === undefined) delete process.env.PLAN_TO_VIDEO_HOME;
+  else process.env.PLAN_TO_VIDEO_HOME = home;
+  rmSync(dir, { recursive: true, force: true });
+  console.log("sync, style and leftovers: ok");
+}
+// text edited by hand: a subtitle line, its look, a title and a graphic's words all reach the files the renderer draws, and undo
+{
+  const { change } = await import("./tweak.mjs");
+  const { ass, respell } = await import("./draft.mjs");
+  const { edit } = await import("./mcp.mjs");
+  const dir = mkdtempSync(join(tmpdir(), "words-")), heard = [{ word: "Helo", start: 1, end: 1.4 }, { word: "there.", start: 1.5, end: 2 }];
+  assert.deepEqual(respell(heard, [{ start: 0.9, end: 2.1, text: "Hello there." }]).map((w) => w.word), ["Hello", "there."]);
+  assert.equal(respell(heard, [{ start: 0.9, end: 2.1, text: "Hello" }]).length, 1);
+  const drawn = ass([{ start: 0, end: 1, text: "Hi" }], { font: "Arial", colour: "&H00FFFFFF" }, [{ text: "T", colour: "#112233", font: "Impact", start: 0, end: 1 }], "wide", { size: 150, colour: "#FF0000", place: "top" });
+  assert.match(drawn, /Style: Cap,Arial,87,&H000000FF,.*,8,80,80,44,1/);
+  assert.match(drawn, /\\c&H00332211&\\fnImpact/);
+  const c = { source: "a.mp4", transcript: "words.json", cuts: [], maybe: [], text: [{ text: "Old", start: 1, end: 2 }], graphics: [{ kind: "list", title: "A", items: [{ text: "one" }], start: 3, end: 5 }] };
+  const kept = [[0, 10]];
+  assert.deepEqual(change(c, kept, { op: "set", layer: "text", item: 0, text: "New", look: { colour: "#112233", place: "middle" } }).text[0], { text: "New", start: 1, end: 2, colour: "#112233", place: "middle" });
+  const g = change(c, kept, { op: "set", layer: "graphics", item: 0, words: { title: "B", items: ["two"] }, look: { size: 140 } }).graphics[0];
+  assert.deepEqual([g.title, g.items[0].text, g.size], ["B", "two", 140]);
+  writeFileSync(join(dir, "words.json"), JSON.stringify({ duration: 10, words: heard }));
+  writeFileSync(join(dir, "transcript.cuts.json"), JSON.stringify(c));
+  const said = () => JSON.parse(readFileSync(join(dir, "words.json"), "utf8")).words[0].word;
+  edit(dir, { fix: [{ from: "Helo", to: "Hello" }] });
+  assert.equal(said(), "Hello");
+  edit(dir, { undo: true });
+  assert.equal(said(), "Helo");
+  rmSync(dir, { recursive: true, force: true });
+  console.log("text by hand: ok");
+}
+// the studio page's script parses: one name declared twice left every control on the page dead
+{
+  const { Script } = await import("node:vm");
+  new Script(`(async () => {${readFileSync(join(import.meta.dirname, "studio.html"), "utf8").match(/<script[^>]*>([\s\S]*)<\/script>/)[1]}\n})`);
+  console.log("studio page parses: ok");
 }
