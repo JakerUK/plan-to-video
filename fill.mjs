@@ -224,7 +224,7 @@ async function study(q) {
     ...(STYLES[category]?.[seen.style] ? { style: seen.style } : {}), tags,
     measured: { width: null, height: null, words_per_min: null, loudness_lufs: null, palette: [], ...old.measured, seconds: old.measured?.seconds ?? whole.seconds, changes_per_min: pace },
     notes: Object.fromEntries(NOTES.map((n) => [n, cap(seen.notes[n], 600)])), craft: Object.fromEntries(Object.keys(CRAFT).map((k) => [k, cap(seen.craft[k], 110)])),
-    borrow: seen.borrow.slice(0, 4), avoid: seen.avoid.slice(0, 3), story: whole.story.slice(0, 8).map((p) => [p.at, cap(p.job, 110)]), effects, why, ...(q.award ? { picked: q.award } : {}),
+    borrow: seen.borrow.slice(0, 4), avoid: seen.avoid.slice(0, 3), story: whole.story.slice(0, 8).map((p) => [p.at, cap(p.job, 110)]), effects, why, ...(q.award ? { picked: q.award } : {}), ...(q.reach ? { reach: q.reach } : {}),
     studied: { by: STUDY, checked_by: CHECK, on: today, parts },
     ...(q.answer === "yes" ? { approved: q.answered } : { trusted: today }),
   };
@@ -250,24 +250,26 @@ const trouble = (name, e) => {
 };
 
 // What a channel itself put up, newest 15 of each kind, from YouTube's public feed. UUSH is its Shorts, UULF its long videos.
-export const entries = (xml) => xml.split("<entry>").slice(1).map((e) => ({ id: e.match(/<yt:videoId>([\w-]{11})</)?.[1], title: e.match(/<title>(.*?)<\/title>/)?.[1].replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'"), creator: e.match(/<name>(.*?)<\/name>/)?.[1] })).filter((e) => e.id && e.title);
+export const entries = (xml) => xml.split("<entry>").slice(1).map((e) => ({ id: e.match(/<yt:videoId>([\w-]{11})</)?.[1], title: e.match(/<title>(.*?)<\/title>/)?.[1].replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'"), creator: e.match(/<name>(.*?)<\/name>/)?.[1], views: +(e.match(/ views="(\d+)"/)?.[1] ?? 0) })).filter((e) => e.id && e.title);
+// Best against the channel's own usual first. Views alone never count: a small channel's best beats a big one's ordinary.
+export const standout = (list) => { const v = list.map((e) => e.views).sort((a, b) => a - b), usual = v[v.length >> 1] ?? 0; return list.map((e) => ({ ...e, usual })).sort((a, b) => b.views - a.views); };
 const newest = async (channel, kind) => { const r = await fetch(`https://www.youtube.com/feeds/videos.xml?playlist_id=${kind}${channel.slice(2)}`); if (!r.ok) console.log(`no ${kind} list for ${channel}`); return r.ok ? entries(await r.text()) : []; };
 // More videos like the ones a person said yes to, one style at a time. It only fills the queue: a person still answers each one.
 async function group() {
-  const all = read(GROUPS), g = all.groups.at(-1), queue = read(QUEUE, []), have = () => g.from.length + queue.filter((q) => q.group === g.name && q.answer !== "no" && !q.out).length;
+  const all = read(GROUPS), g = all.groups.at(-1), queue = read(QUEUE, []), have = () => queue.filter((q) => q.group === g.name && q.answer !== "no" && !q.out).length;
   if (have() >= g.size) return console.log(`${g.name}: ${have()} of ${g.size}, enough`);
   const lists = [];
-  for (const id of Object.values(g.channels)) for (const kind of ["UUSH", "UULF"]) lists.push((await newest(id, kind)).map((e) => ({ ...e, short: kind === "UUSH" })));
+  for (const id of Object.values(g.channels)) for (const kind of ["UUSH", "UULF"]) lists.push(standout(await newest(id, kind)).map((e) => ({ ...e, short: kind === "UUSH" })));
   // one from each list in turn, so no channel and no length fills the group
   const turn = lists.flatMap((l) => l.map((e, i) => [i, e])).sort((a, b) => a[0] - b[0]).map(([, e]) => e).filter((e) => !g.seen.includes(e.id) && !queue.some((q) => q.id === e.id));
-  for (const e of turn.slice(0, 12)) {
+  for (const e of turn.slice(0, 10)) {
     if (have() >= g.size) break;
     try {
       const { used, fits, ...look } = await watch(LOOKER, e.id, `${LOOKING}\nAlso say whether it fits this style: ${g.fits}`, object({ ...LOOK.properties, fits: { type: "BOOLEAN" } }), { low: true });
-      const good = fits && look.effect_level >= 2 && look.sound_level >= 1 && look.cost !== "big" && look.seconds <= 900;
+      const good = fits && look.effect_level >= 2 && look.sound_level >= 1 && look.cost !== "big" && look.seconds <= 1500;
       console.log(`${good ? "fits" : "no"}: ${e.title} (${e.creator}${e.short ? ", Short" : ""}) | ${look.effects.slice(0, 120)}`);
       g.seen.push(e.id);
-      if (good) queue.push({ id: e.id, title: e.title, creator: e.creator, place: `${e.short ? "Short" : "Video"} from the channel's own list`, group: g.name, look });
+      if (good) queue.push({ id: e.id, title: e.title, creator: e.creator, place: `${e.short ? "Short" : "Video"} from the channel's own list`, group: g.name, reach: { views: e.views, usual: e.usual }, look });
     } catch (x) { if (trouble(e.title, x)) break; }
     write(GROUPS, all); write(QUEUE, queue);
     await wait(GAP);

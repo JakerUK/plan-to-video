@@ -1,12 +1,18 @@
 {
- "about": "One style is learned at a time, from a small group. `node fill.mjs group` looks at the newest long videos and Shorts on these channels' own lists, so a Short is always from its source, and keeps the ones that fit in queue.json for a person's yes or no. `seen` is what it has already looked at. Finish the first group before adding another.",
+ "about": "One style is learned at a time, from a small group. `node fill.mjs group` looks at the newest long videos and Shorts on these channels' own lists, so a Short is always from its source. It starts with the ones that did best against that channel's usual, and keeps those that fit in queue.json for a person's yes or no. `seen` is what it has already looked at. Finish the first group before adding another.",
  "groups": [
   {
-   "name": "animated explainer",
-   "fits": "A voice explains one idea, and drawn, cut-out or shaped graphics that the editor animated carry most of it, with sounds landing on the movement. Not a person talking with a few titles, not plain footage with captions, not an advert for the channel.",
-   "from": ["62wEk02YKs0", "kaGpgiXExS0", "BGT7kuaruZY"],
+   "name": "tech and gaming challenge",
+   "fits": "One person takes on a tech or gaming challenge, build or experiment (I built this, I tried this, AI gets five minutes) and we follow it to a result. The picture is their webcam and/or a desktop or game recording, together with animations or graphics the editor added. Medium pace: quick parts, then rests long enough to follow. Not a news round-up, not a plain tutorial, not a raw stream clip, not real robots or workshop builds.",
    "size": 8,
-   "channels": { "nature video": "UC7c8mE90qCtu11z47U0KErg", "TED-Ed": "UCsooa4yRKGN_zEE8iknghZA" },
+   "channels": {
+    "Hyperplexed": "UCmEzz-dPBVrsy4ZluSsYHDg",
+    "Juxtopposed": "UCa8W2_uf81Ew6gYuw0VPSeA",
+    "Code Bullet": "UC0e3QhIYukixgh5VVpKHH9Q",
+    "Jabrils": "UCQALLeQPoZdZC4JNUboVEUg",
+    "DougDoug": "UClyGlKOhDUooPJFy4v_mqPg",
+    "mattbatwings": "UCz28y3fThmxHaIh7Zl-i6KA"
+   },
    "seen": []
   }
  ]
