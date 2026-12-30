@@ -65,14 +65,16 @@ async function ask(model, id, prompt, schema, { fps, low, clips } = {}) {
     generationConfig: { temperature: 0.2, responseMimeType: "application/json", responseSchema: schema, ...(low ? { mediaResolution: "MEDIA_RESOLUTION_LOW" } : {}) },
   };
   for (let go = 1; ; go++) {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY }, body: JSON.stringify(body), signal: AbortSignal.timeout(600000) });
-    const out = await r.json();
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`, { method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY }, body: JSON.stringify(body), signal: AbortSignal.timeout(600000) });
+    // streamed: Node gives up on a reply that has not begun after five minutes, and close looks can take that long
+    const raw = await r.text();
     if (r.ok) {
-      const said = out.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("");
-      if (!said) throw new Error(`no answer: ${JSON.stringify(out).slice(0, 300)}`);
+      const said = raw.split(/\r?\n/).filter((l) => l.startsWith("data: ")).map((l) => JSON.parse(l.slice(6))), words = said.flatMap((x) => x.candidates?.[0]?.content?.parts ?? []).filter((p) => !p.thought).map((p) => p.text ?? "").join("");
+      if (!words) throw new Error(`no answer: ${raw.slice(0, 300)}`);
       worked++;
-      return { ...JSON.parse(said), used: out.usageMetadata };
+      return { ...JSON.parse(words), used: said.at(-1).usageMetadata };
     }
+    const out = JSON.parse(raw.startsWith("[") ? raw.slice(1, raw.lastIndexOf("]")) : raw || "{}");
     if (go === 3 || ![429, 500, 503].includes(r.status) || /PerDay/.test(JSON.stringify(out))) {
       const over = (out.error?.details ?? []).flatMap((d) => d.violations ?? []).map((v) => `${v.quotaId} ${v.quotaValue}`).join(", ");
       throw new Error(`${r.status} ${over ? `quota: ${over}` : out.error?.message?.slice(0, 300)}`);
