@@ -7,7 +7,7 @@
 //   "music": { "file": "calm.mp3", "lufs": -38, "credit": "" } or "none"      loops quietly under the whole video
 //   "shape": "wide" | "tall", "face": 0.5                  tall crops the camera around the face (0 left, 1 right)
 //   "text":  [{ "text": "Free to use", "start": 3, "end": 6, "place": "top" | "middle", "accent": false }]   fades and rises in
-//   "sfx":   [{ "name": "pop", "at": 3 }]                  CC0 sounds listed in sounds.json
+//   "sfx":   [{ "name": "pop", "at": 3, "volume": 0.25, "seconds": 4 }]   sounds.json, or their own pack in <home>/sfx; the hit lands on "at"
 //   "grade": "clean" | "bright" | "warm" | "cool" | "none" or { "brightness", "contrast", "saturation", "gamma", "lut" }
 //   "adjust" on any text, graphic or shot: { "scale": 100, "x": 0, "y": 0, "rotate": 0, "opacity": 100, "fadeIn": 0, "fadeOut": 0 }
 //   and on pictures "cropL", "cropT", "cropR", "cropB": percent trimmed off that side
@@ -142,7 +142,7 @@ export function joins(kept, i, transitions = []) {
   return before || after ? { join: { before, after } } : {};
 }
 
-export function part([a, b], words, { shots = [], text = [], sfx = [], graphics = [], frames = [], most } = {}, to = (t) => t) {
+export function part([a, b], words, { shots = [], text = [], graphics = [], frames = [], most } = {}, to = (t) => t) {
   const clip = (s, e) => ({ start: to(Math.max(s, a)) - to(a), end: to(Math.min(e, b)) - to(a) });
   const played = (s) => +(to(Math.max(a, s.start)) - to(s.start)).toFixed(4);
   const here = (list) => list.filter((s) => s.start < b && s.end > a);
@@ -156,7 +156,6 @@ export function part([a, b], words, { shots = [], text = [], sfx = [], graphics 
     // text carried over a join does not fade again
     text: here(text).map(words_on),
     ...(here(frames).some((f) => tidy(f.adjust)) ? { frames: here(frames).filter((f) => tidy(f.adjust)).map((f) => ({ ...clip(f.start, f.end), ...placed(f) })) } : {}),
-    sfx: sfx.filter((x) => x.at >= a && x.at < b).map((x) => ({ name: x.name, at: to(x.at) - to(a), volume: x.volume ?? 0.25 })),
     captions: lines(words.filter((w) => (w.start + w.end) / 2 >= a && (w.start + w.end) / 2 < b), most).map((l) => ({ ...l, ...clip(l.start, l.end) })),
     // a graphic covers a shot, so it comes last
     shots: [
@@ -195,11 +194,30 @@ const rect = (r, what) => (assert(Array.isArray(r) && r.length === 4 && r.every(
 const PICTURE = /\.(png|jpe?g|webp)$/i;
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-export function sound(name) {
-  const list = JSON.parse(readFileSync(join(HERE, "sounds.json"), "utf8")).organic;
-  assert(Object.hasOwn(list, name), `sfx is one of ${Object.keys(list).join(", ")}`);
-  return list[name][0];
+// the sounds that come with the project, then the person's own pack: <home>/sfx/sfx.json beside its audio, never shared
+export function sounds(home = process.env.PLAN_TO_VIDEO_HOME || join(homedir(), ".plan-to-video")) {
+  const list = Object.entries(JSON.parse(readFileSync(join(HERE, "sounds.json"), "utf8")).organic).map(([name, [x]]) => ({ name, group: "included", file: join(HERE, x.file), trim: x.trim ?? 0, hit: 0, gain: 0, volume: 0.25 }));
+  const pack = join(home, "sfx", "sfx.json");
+  if (!existsSync(pack)) return list;
+  const { sounds: own, licence } = JSON.parse(readFileSync(pack, "utf8")), num = (v) => (Number.isFinite(v) ? v : 0);
+  return [...list, ...own.filter((x) => !list.some((y) => y.name === x.name)).map((x) => ({
+    name: x.name, group: x.group, file: join(home, "sfx", basename(x.file)), trim: num(x.trim), hit: num(x.hit_s), gain: num(x.gain_db), seconds: num(x.length_s),
+    volume: 0.15 + 0.1 * (x.energy ?? 1), // every sound in a pack is levelled, so a bigger one starts a little louder
+    kind: x.kind, feel: x.feel, when: x.when, licence,
+  }))];
 }
+export function sound(name) {
+  const list = sounds(), found = list.find((x) => x.name === name);
+  const near = list.filter((x) => String(name).split("-").some((w) => w.length > 2 && x.name.includes(w))).slice(0, 8);
+  assert(found, `no sound called ${name}. ${near.length ? `Close: ${near.map((x) => x.name).join(", ")}` : `Included: ${list.filter((x) => x.group === "included").map((x) => x.name).join(", ")}`}`);
+  return found;
+}
+// effects are laid over the finished voice, so a long one plays on through the cuts and changing one redraws no picture.
+// One whose moment was cut out goes with it.
+export const cues = (sfx, kept, to) => sfx.filter((x) => kept.some(([a, b]) => x.at >= a && x.at < b)).map((x) => {
+  const s = sound(x.name), start = to(x.at) - s.hit;
+  return { file: s.file, at: +Math.max(0, start).toFixed(3), trim: +(s.trim + Math.max(0, -start)).toFixed(3), volume: +(Number(x.volume ?? s.volume) * 10 ** (s.gain / 20)).toFixed(4), ...(x.seconds > 0 ? { seconds: Number(x.seconds) } : {}) };
+});
 // quiet music under everything: { file, lufs, credit }, a file name, or "none". A name is looked for beside the video, then in <home>/music
 export function tune(m, dir, home) {
   if (!m || m === "none") return null;
@@ -302,7 +320,7 @@ async function main(args) {
   for (const s of shots) if (s.box) s.back = art.files[w++];
 
   const names = kept.map((span, index) => {
-    const p = part(span, words, { shots, text: on.text, sfx: on.sfx, graphics: cards, frames: off.has("camera") ? [] : on.frames, most: tall ? 24 : 42 }, to);
+    const p = part(span, words, { shots, text: on.text, graphics: cards, frames: off.has("camera") ? [] : on.frames, most: tall ? 24 : 42 }, to);
     if (off.has("captions")) p.captions = [];
     else if (edit.subtitles) p.subtitles = dress(edit.subtitles);
     const rate = span[2] ?? 1;
@@ -393,11 +411,7 @@ async function main(args) {
     }
     writeFileSync(join(cache, `${name}.ass`), ass(p.captions, style, p.text, shape, p.subtitles));
     graph.push(`[v${layer}]subtitles=${name}.ass${fonts ? ":fontsdir=fonts" : ""}[v]`);
-    const effects = p.sfx.map((x) => ({ ...x, ...sound(x.name) }));
-    graph.push(`[0:a]${rate === 1 ? "" : `atempo=${Math.sqrt(rate)},atempo=${Math.sqrt(rate)},apad,atrim=end=${length.toFixed(6)},`}afade=t=in:d=0.008,afade=t=out:st=${Math.max(length - 0.008, 0).toFixed(3)}:d=0.008,aresample=48000${effects.length ? "[voice]" : "[a]"}`);
-    effects.forEach((x, i) => graph.push(`[${input + 1 + i}:a]atrim=start=${Number(x.trim) || 0},asetpts=PTS-STARTPTS,aresample=48000,adelay=${Math.round(x.at * 1000)}:all=1,volume=${Number(x.volume)}[x${i}]`));
-    if (effects.length) graph.push(`[voice]${effects.map((_, i) => `[x${i}]`).join("")}amix=inputs=${effects.length + 1}:duration=first:normalize=0[a]`);
-    inputs.push(...effects.flatMap((x) => ["-i", at(join(HERE, x.file))]));
+    graph.push(`[0:a]${rate === 1 ? "" : `atempo=${Math.sqrt(rate)},atempo=${Math.sqrt(rate)},apad,atrim=end=${length.toFixed(6)},`}afade=t=in:d=0.008,afade=t=out:st=${Math.max(length - 0.008, 0).toFixed(3)}:d=0.008,aresample=48000[a]`);
     jobs.push(async () => {
       // PCM sound in the parts: AAC pads each file, and the joins would drift
       // ffmpeg now and then stalls for good: a part that takes far too long is stopped and tried once more
@@ -416,9 +430,14 @@ async function main(args) {
   assert(![edit.source, edit.output].some((f) => f && resolve(f) === resolve(output)), `${output} would overwrite an input`);
   const loud = full ? "loudnorm=I=-14:TP=-1.5:LRA=7,aresample=48000" : "anull";
   const total = to(duration), m = tune(on.music ?? style.music, dir, home);
-  const audio = m
-    ? ["-stream_loop", "-1", "-i", m.file, "-filter_complex", `[0:a]${loud}[voice];[1:a]aresample=48000,volume=${(m.lufs - loudness(m.file)).toFixed(1)}dB,afade=t=in:d=1.5,afade=t=out:st=${Math.max(0, total - 3).toFixed(2)}:d=3[music];[voice][music]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.84:level=0[a]`, "-map", "0:v", "-map", "[a]"]
-    : ["-af", loud];
+  const effects = cues(on.sfx ?? [], kept, to), inputs = effects.flatMap((x) => ["-i", x.file]);
+  const mix = effects.map((x, i) => `[${i + 1}:a]atrim=start=${x.trim}${x.seconds ? `:duration=${x.seconds},afade=t=out:st=${Math.max(0, x.trim + x.seconds - 0.15)}:d=0.15` : ""},asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo,adelay=${Math.round(x.at * 1000)}:all=1,volume=${x.volume}[x${i}]`);
+  mix.push(`[0:a]${effects.length ? `${effects.map((_, i) => `[x${i}]`).join("")}amix=inputs=${effects.length + 1}:duration=first:normalize=0,` : ""}${loud}[voice]`);
+  if (m) {
+    inputs.push("-stream_loop", "-1", "-i", m.file);
+    mix.push(`[${effects.length + 1}:a]aresample=48000,volume=${(m.lufs - loudness(m.file)).toFixed(1)}dB,afade=t=in:d=1.5,afade=t=out:st=${Math.max(0, total - 3).toFixed(2)}:d=3[music]`, "[voice][music]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.84:level=0[a]");
+  }
+  const audio = [...inputs, "-filter_complex", mix.join(";"), "-map", "0:v", "-map", m ? "[a]" : "[voice]"];
   await ffmpeg(["-v", "error", "-y", "-f", "concat", "-i", join(cache, "list.txt"), ...audio, "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", join(cache, "whole.mp4")]);
   // swapped in whole, so a studio window playing the last one never sees half a file
   const board = join(dir, "layers.json"), old = existsSync(board) ? JSON.parse(readFileSync(board, "utf8")) : {};

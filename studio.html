@@ -37,7 +37,7 @@ fieldset{border:0;margin:0;padding:0;display:flex;gap:6px}fieldset button{flex:1
 .tile>button{position:absolute;inset:0;height:auto;width:100%;z-index:1;border-radius:3px}.demo{overflow:hidden}.demo b{position:absolute;width:auto;height:auto;font-size:15px;text-shadow:0 0 4px #000,0 0 4px #000}.demo.top b{top:6px}.demo.accent b{color:var(--blue)}.demo[class*=g-]{background:#101012}.demo[class*=g-] img{display:none}
 .tile:hover .demo img{animation:1.2s ease-in-out infinite alternate}.tile:hover .demo b{animation:rise 1.2s ease-out infinite}.tile:hover .punch img{animation-name:punch}.tile:hover .close img{animation-name:close}.tile:hover .tilt img{animation-name:tilt}.tile:hover .dim img{animation-name:dim}.tile:hover .fin img{animation-name:dim0}.tile:hover .fout img{animation-name:out0}.demo img+img{position:absolute;inset:0}.demo:is(.dissolve,.zoom,.swipe) img:first-child{filter:hue-rotate(140deg)}.tile:hover .dissolve img+img{animation-name:out0}.tile:hover .zoom img+img{animation-name:zoom0}.tile:hover .swipe img+img{animation-name:swipe}.tile:hover .shake img{animation:shake .25s linear infinite}.tile:hover .fast img{animation:shake .5s linear infinite}.tile:hover .slow img{animation:punch 3s linear infinite alternate}
 .cut{position:absolute;top:50%;z-index:2;width:12px;height:12px;margin:-6px 0 0 -6px;background:#fff;box-shadow:0 0 0 1px #0008;transform:rotate(45deg);pointer-events:none}
-@keyframes rise{from{transform:translateY(8px);opacity:0}30%{transform:none;opacity:1}}@keyframes punch{to{transform:scale(1.15)}}@keyframes close{to{transform:scale(1.4)}}@keyframes tilt{to{transform:rotate(-4deg) scale(1.12)}}@keyframes dim{to{opacity:.55}}@keyframes dim0{from{opacity:0}to{opacity:1}}dialog{margin:auto;width:320px;padding:14px;background:var(--in);color:inherit;border:1px solid var(--on);border-radius:8px}dialog::backdrop{background:#0009}dialog form{display:grid;gap:10px}dialog .line{justify-content:flex-end}@keyframes out0{from{opacity:1}to{opacity:0}}@keyframes zoom0{to{transform:scale(2.2);opacity:0}}@keyframes swipe{to{transform:translateX(-100%)}}@keyframes shake{25%{transform:translate(-4px,2px)}75%{transform:translate(4px,-2px)}}
+@keyframes rise{from{transform:translateY(8px);opacity:0}30%{transform:none;opacity:1}}@keyframes punch{to{transform:scale(1.15)}}@keyframes close{to{transform:scale(1.4)}}@keyframes tilt{to{transform:rotate(-4deg) scale(1.12)}}@keyframes dim{to{opacity:.55}}@keyframes dim0{from{opacity:0}to{opacity:1}}dialog{margin:auto;width:320px;padding:14px;background:var(--in);color:inherit;border:1px solid var(--on);border-radius:8px}dialog::backdrop{background:#0009}dialog form{display:grid;gap:10px}dialog .line{justify-content:flex-end}.snd canvas{width:100%;height:36px;background:var(--in);border-radius:4px;cursor:pointer}.snd .line small{flex:1}.snd .line button{flex:none}@keyframes out0{from{opacity:1}to{opacity:0}}@keyframes zoom0{to{transform:scale(2.2);opacity:0}}@keyframes swipe{to{transform:translateX(-100%)}}@keyframes shake{25%{transform:translate(-4px,2px)}75%{transform:translate(4px,-2px)}}
 #grade{display:grid;grid-template-columns:repeat(3,1fr)}#grade button{height:auto;padding:2px}#grade img{width:100%;display:block;border-radius:3px}
 details summary{color:var(--mut);cursor:default}details[open]{display:flex;flex-direction:column;gap:6px}
 .lane button i{position:absolute;top:0;bottom:0;z-index:-1;pointer-events:none}.row.pic{height:42px}.row.pic .lane,.row.pic .lane button{height:36px}.row.pic .lane button{align-items:flex-end;text-shadow:0 0 3px #000,0 0 3px #000}
@@ -351,7 +351,7 @@ function inspect() {
   }
   if (layer === "sfx" && L) {
     const s = S.sfx[item];
-    const name = el("select", { onchange: () => change({ op: "set", ...at, name: name.value }) }, ...L.sounds.map((n) => el("option", { value: n, textContent: n, selected: n === s.name })));
+    const name = el("select", { onchange: () => change({ op: "set", ...at, name: name.value }) }, ...L.sounds.map(({ name: n }) => el("option", { value: n, textContent: n, selected: n === s.name })));
     const loud = field("Volume", { type: "range", min: 0, max: 1, step: 0.05, value: s.volume, onchange: () => change({ op: "set", ...at, volume: +loud.value }) });
     parts.push(line(name, button("Play", () => hear(s.name), { title: "Hear it" })), line(el("small", { textContent: "Volume" }), loud));
   }
@@ -366,6 +366,8 @@ const TABS = {
 };
 const HEART = '<path d="M12 20s-8-5-8-11a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z"/>';
 const waves = {}, loud = {};
+const HUES = { included: "#a0a0a5", interface: "#4aa3ff", meme: "#ffb020", game: "#5ccc7a", motion: "#c07bff" };
+let group = "included";
 // the shape of a library sound, read once by the browser and kept
 const heard = (name) => (waves[name] ??= (async () => {
   const data = (await new OfflineAudioContext(1, 1, 44100).decodeAudioData(await (await fetch(`sfx/${name}`)).arrayBuffer())).getChannelData(0);
@@ -466,13 +468,16 @@ async function shelf(again) {
   if (mode === "Plan" && tab !== "Styles") return P && !typingIn($("shelf")) && $("shelf").replaceChildren(...planList());
   const card = (...kids) => el("article", { className: "card" }, ...kids);
   const heart = (key) => { const b = icon(svg(HEART), liked.has(key) ? "Unlike" : "Like", liked.has(key), () => { liked.has(key) ? liked.delete(key) : liked.add(key); localStorage.setItem("liked", JSON.stringify([...liked])); shelf(); }); b.className = "heart"; return b; };
-  const wave = (name) => {
+  const wave = (name, colour) => {
     const c = el("canvas", { width: 180, height: 48, title: "Hear it", onclick: () => hear(name) });
-    heard(name).then((p) => draw(c, p), () => {});
+    heard(name).then((p) => draw(c, p, 0, p.length, colour), () => {});
     return c;
   };
-  const sound = (n) => card(el("small", { textContent: n.replaceAll("-", " ") }), el("div", { className: "line" }, icon(PLAY, "Hear it", false, () => hear(n)), wave(n), icon(PLUS, "Add at the playhead", false, () => (S.rev ? change({ op: "sfx", name: n, at: now() }) : toast("Make a draft first")))));
-  $("shelf").replaceChildren(...(tab === "Styles" ? gallery(has) : tab === "Sounds" ? L.sounds.filter((n) => has(n)).map(sound) : [adds(tab)]));
+  // one tile a sound: its shape in its group's colour, tap to hear, plus to use
+  const sound = ({ name: n, group, when }) => el("div", { className: "tile snd", title: when ?? "" }, wave(n, HUES[group]), el("div", { className: "line" }, el("small", { textContent: n.replaceAll("-", " ") }), icon(PLUS, "Add " + n + " at the playhead", false, () => (S.rev ? change({ op: "sfx", name: n, at: now() }) : toast("Make a draft first")))));
+  // a search looks through every group; otherwise one group at a time, so only its sounds are read
+  const found = () => L.sounds.filter((s) => (q ? has(s.name, s.group, s.kind, s.feel, s.when) : s.group === group));
+  $("shelf").replaceChildren(...(tab === "Styles" ? gallery(has) : tab === "Sounds" ? [el("div", { className: "tiles" }, ...found().map(sound))] : [adds(tab)]));
 }
 // text, graphics, effects and transitions: what the renderer can already do, one tap each
 // the app's own browser has no prompt(), so the question is asked in the page
@@ -542,8 +547,12 @@ function gallery(has) {
 // Short or long, a kind of video, and the finer tags behind one button
 function facets() {
   const box = $("facets");
-  box.hidden = tab !== "Styles";
+  box.hidden = !["Styles", "Sounds"].includes(tab);
   if (box.hidden) return;
+  if (tab === "Sounds") {
+    const all = [...new Set(L.sounds.map((s) => s.group))];
+    return box.replaceChildren(el("div", { className: "chips" }, ...all.map((g) => { const b = button(g[0].toUpperCase() + g.slice(1), () => { group = g; $("find").value = ""; shelf(); }); b.setAttribute("aria-pressed", g === group); b.style.borderBottom = "3px solid " + HUES[g]; return b; })));
+  }
   const chip = (label, on, click, off) => { const b = button(label, () => { click(); shelf(); }, { disabled: off }); b.setAttribute("aria-pressed", on); return b; };
   const one = (key, value, label, off) => chip(label, want[key] === value, () => (want[key] = want[key] === value ? null : value), off);
   const counts = new Map();

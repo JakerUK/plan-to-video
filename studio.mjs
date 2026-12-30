@@ -180,8 +180,11 @@ async function answer(dir, key, port, q, r) {
     if (q.method === "GET" && what === "plan") return say(200, planState(dir));
     // footage is far bigger than a note, so it goes straight to disk
     if (q.method === "POST" && what === "footage") return say(200, await upload(dir, new URL(q.url, `http://${here}`).searchParams.get("name"), q));
-    // only names listed in sounds.json reach the disk
-    if (q.method === "GET" && what.startsWith("sfx/")) return r.writeHead(200, { "content-type": "audio/mpeg" }).end(readFileSync(join(dirname(PAGE), sound(what.slice(4)).file)));
+    // only names in the sound list reach the disk
+    if (q.method === "GET" && what.startsWith("sfx/")) {
+      const { file } = sound(decodeURIComponent(what.slice(4)));
+      return r.writeHead(200, { "content-type": { ".wav": "audio/wav", ".mp4": "audio/mp4" }[extname(file).toLowerCase()] ?? "audio/mpeg" }).end(readFileSync(file));
+    }
     if (q.method === "POST" && ["notes", "tweak", "plan"].includes(what)) {
       let body = "";
       for await (const part of q) if ((body += part).length > 20000) return say(413, { error: "too long" });

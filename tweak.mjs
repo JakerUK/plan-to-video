@@ -6,7 +6,7 @@ import { homedir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { keeps, probe } from "./cut.mjs";
-import { tidy } from "./draft.mjs";
+import { sounds, tidy } from "./draft.mjs";
 import { original } from "./studio.mjs";
 import { dress } from "./graphics.mjs";
 
@@ -22,7 +22,7 @@ export function desk(dir) {
   const adjust = Object.fromEntries(["text", "graphics", "shots"].map((k) => [k, (c[k] ?? []).map((x) => x.adjust ?? {})]));
   return { rev: statSync(cuts(dir)).mtimeMs, shape: c.shape, grade: typeof c.grade === "string" ? c.grade : "none", hidden: c.hidden ?? [], frames: c.frames ?? [], transitions: c.transitions ?? [], speed: c.speed ?? [], adjust, subtitles: c.subtitles ?? {},
     text: (c.text ?? []).map(({ text, place, colour, font }) => ({ text, place, colour, font })),
-    graphics: (c.graphics ?? []).map(({ title, text, sub, value, items, size, colour, font }) => ({ title, text, sub, value, items: items?.map((i) => i.text), size, colour, font })), sfx: (c.sfx ?? []).map(({ name, volume = 0.25 }) => ({ name, volume })) };
+    graphics: (c.graphics ?? []).map(({ title, text, sub, value, items, size, colour, font }) => ({ title, text, sub, value, items: items?.map((i) => i.text), size, colour, font })), sfx: (c.sfx ?? []).map(({ name, volume }) => ({ name, volume: volume ?? sounds().find((s) => s.name === name)?.volume ?? 0.25 })) };
 }
 
 const files = (dir) => (existsSync(dir) ? readdirSync(dir, { recursive: true }).filter((f) => f.endsWith(".json")).map((f) => join(dir, f)) : []);
@@ -37,7 +37,7 @@ export function library() {
     // the filters come from the library's own words for things
     categories: Object.keys(json(join(ROOT, "references", "tags.json")).category),
     styles: styles().map((f) => { const s = json(f); return { mine: f.startsWith(home()), name: basename(f, ".json"), description: s.description ?? "", colors: Object.values(s.colors ?? {}).slice(0, 5), ground: s.colors?.ground, ink: s.colors?.ink, accent: s.colors?.anchor, current: used(s) }; }),
-    sounds: Object.keys(json(join(ROOT, "sounds.json")).organic),
+    sounds: sounds().map(({ name, group, kind, feel, when }) => ({ name, group, kind, feel, when })),
     ideas: files(join(ROOT, "references", "library")).map((f) => { const e = json(f); const { length, ...tags } = e.tags ?? {}; return { title: e.title, creator: e.creator, category: e.category, length: length?.[0], tags: Object.values(tags).flat().filter((t) => t !== "not-studied"), url: /^https:\/\//.test(e.url) ? e.url : null, summary: e.notes?.summary ?? "", borrow: e.borrow ?? [] }; }),
   };
 }
