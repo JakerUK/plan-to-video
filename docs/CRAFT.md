@@ -3,7 +3,7 @@
 What holds for every style. The look and its own rules are in `styles/`.
 
 ## Editing
-- **Less is more.** A jump cut or zoom marks one key moment. It is never a rhythm.
+- **Less is more.** A jump cut or zoom marks one key moment. It is never a rhythm: go in, then hold long enough to be read.
 - **Make room for text.** When it sits beside a speaker, the camera moves them across once, then holds.
 - **One idea per scene.** Items arrive on the word they illustrate, usually mid-sentence.
 - **Contrast is the calm.** Follow a busy stretch with a plain talking shot.

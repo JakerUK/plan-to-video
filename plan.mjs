@@ -112,7 +112,7 @@ export function save(dir, p, style) {
   if (found.length) return `NOT SAVED, ${found.length} to fix:\n${found.slice(0, 25).join("\n")}${found.length > 25 ? `\nand ${found.length - 25} more` : ""}`;
   writeFileSync(join(dir, FILE), JSON.stringify(plan, null, 1));
   writeFileSync(join(dir, BOARD), board(plan, style));
-  return `${outline(plan)}\n${taste(plan).join("\n")}\nSimple is elegant, and brilliance is only brilliance when it is rare. Look at the list above with that in mind: a repeat that means something is fine, one that is only habit is worth calming.\nSaved plan.json, and ${join(dir, BOARD)} for them to open. Show them the macro plan above and that file. Wait for a yes, then call plan with approve.`;
+  return `${outline(plan)}\n${taste(plan).join("\n")}\nSimple is elegant, and brilliance is only brilliance when it is rare. Look at the list above with that in mind: a repeat that means something is fine, one that is only habit is worth calming. Keep the chosen style: calm how often and how fast it moves, do not strip it out.\nSaved plan.json, and ${join(dir, BOARD)} for them to open. Show them the macro plan above and that file. Wait for a yes, then call plan with approve.`;
 }
 export function approve(dir) {
   assert(existsSync(join(dir, FILE)), "no plan yet");
