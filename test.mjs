@@ -396,6 +396,8 @@ console.log("all good");
   assert.deepEqual(clean({ colors: { ink: "#ffffff", bad: "url(x)" }, font: "<script>", weight: 700 }), { colors: { ink: "#ffffff" }, weight: 700 });
   assert.deepEqual(change({ text: [{ text: "a", start: 1, end: 3 }] }, [[0, 10]], { op: "duplicate", layer: "text", item: 0 }).text[1], { text: "a", start: 3, end: 5 });
   assert.deepEqual(change({ hidden: ["text"] }, [[0, 10]], { op: "hide", layer: "sfx", on: true }), { hidden: ["text", "sfx"] });
+  assert.deepEqual(change({ text: [{ text: "a", start: 1, end: 3 }] }, [[0, 10]], { op: "adjust", layer: "text", item: 0, set: { scale: 500, x: 0, opacity: "1;drop" } }).text[0].adjust, { scale: 200 });
+  assert.deepEqual(change({ frames: [{ start: 0, end: 6, adjust: { scale: 115 } }] }, [[0, 10]], { op: "adjust", layer: "camera", from: 2, until: 4, reset: true }).frames.map((f) => [f.start, f.end]), [[0, 2], [4, 6]]);
   console.log("tweak: ok");
 }
 

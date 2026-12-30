@@ -9,6 +9,8 @@
 //   "text":  [{ "text": "Free to use", "start": 3, "end": 6, "place": "top" | "middle", "accent": false }]   fades and rises in
 //   "sfx":   [{ "name": "pop", "at": 3 }]                  CC0 sounds listed in sounds.json
 //   "grade": "clean" | "bright" | "warm" | "cool" | "none" or { "brightness", "contrast", "saturation", "gamma", "lut" }
+//   "adjust" on any text, graphic or shot: { "scale": 100, "x": 0, "y": 0, "rotate": 0, "opacity": 100, "fadeIn": 0, "fadeOut": 0 }
+//   "frames": [{ "start": 3, "end": 6, "adjust": { "scale": 115 } }]   the same for the camera over that stretch
 import assert from "node:assert";
 import { execFile, execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -60,12 +62,25 @@ export function look(home = process.env.PLAN_TO_VIDEO_HOME || join(homedir(), ".
   return { all: s, screen: s.screen, music: s.music, grade: s.grade, accent: accent ? `&H00${accent[3]}${accent[2]}${accent[1]}` : "&H00FF4DA6", font: String(s.captionFont ?? s.font ?? "Arial").replace(/[,\r\n]/g, ""), colour: hex ? `&H00${hex[3]}${hex[2]}${hex[1]}` : "&H00FFFFFF" };
 }
 
+// how a clip is placed: percent, pixels of the full-size frame, degrees, seconds. Only these numbers reach the filters.
+export const ADJUST = { scale: [10, 200, 100], x: [-960, 960, 0], y: [-960, 960, 0], rotate: [-180, 180, 0], opacity: [0, 100, 100], fadeIn: [0, 3, 0], fadeOut: [0, 3, 0] };
+export function tidy(adjust) {
+  const out = Object.entries(ADJUST).flatMap(([k, [low, high, usual]]) => {
+    const v = adjust?.[k];
+    const n = Number.isFinite(v) ? Math.min(high, Math.max(low, v)) : usual;
+    return n === usual ? [] : [[k, n]];
+  });
+  return out.length ? Object.fromEntries(out) : undefined;
+}
+
 // text on screen: flat fade and a short rise, never a zoom
 const PLACES = { wide: { top: [960, 190], middle: [960, 520] }, tall: { top: [540, 420], middle: [540, 860] } };
 const title = (t, accent, shape) => {
-  const [x, y] = PLACES[shape][t.place] ?? PLACES[shape].top;
+  const at = PLACES[shape][t.place] ?? PLACES[shape].top, a = t.adjust ?? {};
+  const x = at[0] + (a.x ?? 0), y = at[1] + (a.y ?? 0);
+  const placed = `${a.scale ? `\\fscx${a.scale}\\fscy${a.scale}` : ""}${a.rotate ? `\\frz${-a.rotate}` : ""}${a.opacity === undefined ? "" : `\\alpha&H${Math.round(255 * (1 - a.opacity / 100)).toString(16).padStart(2, "0").toUpperCase()}&`}`;
   const words = String(t.text).replace(/[{}\\]/g, "").replace(/\r?\n/g, "\\N");
-  return `Dialogue: 1,${stamp(t.start)},${stamp(t.end)},Title,,0,0,0,,{\\an5\\move(${x},${y + 30},${x},${y},0,250)\\fad(${t.fadeIn ?? 250},${t.fadeOut ?? 150})${t.accent ? `\\c${accent}&` : ""}}${words}\n`;
+  return `Dialogue: 1,${stamp(t.start)},${stamp(t.end)},Title,,0,0,0,,{\\an5\\move(${x},${y + 30},${x},${y},0,250)${placed}\\fad(${t.fadeIn ?? 250},${t.fadeOut ?? 150})${t.accent ? `\\c${accent}&` : ""}}${words}\n`;
 };
 
 export const ass = (list, { font, colour, accent } = { font: "Arial", colour: "&H00FFFFFF", accent: "&H00FF4DA6" }, text = [], shape = "wide") => `[Script Info]
@@ -97,19 +112,26 @@ export function grade(g = "none") {
 
 // what one kept part [a, b] shows, in its own time. `to` turns a time in the recording into a time in the finished video,
 // so a screen recording or a graphic plays straight through the cuts made in the voice above it.
-export function part([a, b], words, { shots = [], text = [], sfx = [], graphics = [], most } = {}, to = (t) => t) {
+export function part([a, b], words, { shots = [], text = [], sfx = [], graphics = [], frames = [], most } = {}, to = (t) => t) {
   const clip = (s, e) => ({ start: Math.max(s, a) - a, end: Math.min(e, b) - a });
   const played = (s) => +(to(Math.max(a, s.start)) - to(s.start)).toFixed(4);
   const here = (list) => list.filter((s) => s.start < b && s.end > a);
+  // an adjusted clip also needs to know where in itself this part is, so a fade runs once across the cuts
+  const placed = (s) => { const adjust = tidy(s.adjust); return adjust ? { adjust, played: played(s), length: +(to(s.end) - to(s.start)).toFixed(4) } : {}; };
+  const words_on = (t) => {
+    const adjust = tidy(t.adjust);
+    return { text: t.text, place: t.place, accent: t.accent, ...(adjust ? { adjust, ...(adjust.fadeIn ? { fadeIn: adjust.fadeIn * 1000 } : {}), ...(adjust.fadeOut ? { fadeOut: adjust.fadeOut * 1000 } : {}) } : {}), ...clip(t.start, t.end), ...(t.start < a ? { fadeIn: 0 } : {}), ...(t.end > b ? { fadeOut: 0 } : {}) };
+  };
   return {
     // text carried over a join does not fade again
-    text: here(text).map((t) => ({ text: t.text, place: t.place, accent: t.accent, ...clip(t.start, t.end), ...(t.start < a ? { fadeIn: 0 } : {}), ...(t.end > b ? { fadeOut: 0 } : {}) })),
+    text: here(text).map(words_on),
+    ...(here(frames).some((f) => tidy(f.adjust)) ? { frames: here(frames).filter((f) => tidy(f.adjust)).map((f) => ({ ...clip(f.start, f.end), ...placed(f) })) } : {}),
     sfx: sfx.filter((x) => x.at >= a && x.at < b).map((x) => ({ name: x.name, at: x.at - a, volume: x.volume ?? 0.25 })),
     captions: lines(words.filter((w) => (w.start + w.end) / 2 >= a && (w.start + w.end) / 2 < b), most).map((l) => ({ ...l, ...clip(l.start, l.end) })),
     // a graphic covers a shot, so it comes last
     shots: [
-      ...here(shots).map((s) => ({ file: s.file, ...clip(s.start, s.end), from: +((s.in ?? 0) + played(s)).toFixed(4), ...(s.back ? { back: s.back, played: played(s), box: s.box } : {}), ...(s.crop ? { crop: s.crop } : {}), ...(s.hide ? { hide: s.hide } : {}) })),
-      ...here(graphics).map((g) => ({ file: g.file, ...clip(g.start, g.end), from: played(g) })),
+      ...here(shots).map((s) => ({ file: s.file, ...clip(s.start, s.end), from: +((s.in ?? 0) + played(s)).toFixed(4), ...(s.back ? { back: s.back, played: played(s), box: s.box } : {}), ...(s.crop ? { crop: s.crop } : {}), ...(s.hide ? { hide: s.hide } : {}), ...placed(s) })),
+      ...here(graphics).map((g) => ({ file: g.file, ...clip(g.start, g.end), from: played(g), ...placed(g) })),
     ],
   };
 }
@@ -125,7 +147,7 @@ export function layers(edit, words, kept) {
     graphics: (edit.graphics ?? []).map((g) => clip(g.title ?? g.text ?? g.sub ?? g.kind, g.start, g.end)),
     shots: (edit.shots ?? []).map((s) => clip(s.title || basename(s.file), s.start, s.end)),
     // a split only divides the clip on the timeline, so one piece can be picked and removed
-    camera: kept.flatMap(([a, b]) => { const at = [a, ...(edit.splits ?? []).filter((t) => t > a + 0.05 && t < b - 0.05).sort((x, y) => x - y), b]; return at.slice(1).map((end, i) => clip(said([at[i], end]) || "pause", at[i], end)); }),
+    camera: kept.flatMap(([a, b]) => { const at = [a, ...(edit.splits ?? []).filter((t) => t > a + 0.05 && t < b - 0.05).sort((x, y) => x - y), b]; return at.slice(1).map((end, i) => ({ ...clip(said([at[i], end]) || "pause", at[i], end), from: at[i], until: end })); }),
     sfx: (edit.sfx ?? []).map((x) => ({ ...clip(x.name, x.at, x.at), end: +(to(x.at) + 0.3).toFixed(3) })),
     music: music && music !== "none" ? [clip(basename(music), kept[0][0], kept.at(-1)[1])] : [],
   } };
@@ -165,7 +187,7 @@ const loudness = (file) => {
 };
 // the graphics card encodes several times faster, where there is one
 const nvenc = () => !spawnSync("ffmpeg", ["-v", "error", "-f", "lavfi", "-i", "color=s=256x256:d=0.1", "-c:v", "h264_nvenc", "-f", "null", "-"]).status;
-const ffmpeg = (args, cwd) => new Promise((done, fail) => execFile("ffmpeg", args, { cwd, maxBuffer: 1 << 26 }, (e, _, err) => (e ? fail(new Error(err.slice(-1500))) : done())));
+const ffmpeg = (args, cwd, timeout = 0) => new Promise((done, fail) => execFile("ffmpeg", args, { cwd, maxBuffer: 1 << 26, timeout, killSignal: "SIGKILL" }, (e, _, err) => (e ? fail(Object.assign(new Error(err.slice(-1500) || "the renderer stopped responding"), { stalled: e.killed })) : done())));
 
 async function main(args) {
   const full = args.includes("--full");
@@ -217,7 +239,7 @@ async function main(args) {
   const long = (x) => to(x.end) - to(x.start);
   const drawn = [
     ...(on.graphics ?? []).map((g) => {
-      const { start, end, ...rest } = g, local = (t) => (t === undefined ? undefined : +(to(t) - to(start)).toFixed(3));
+      const { start, end, adjust, ...rest } = g, local = (t) => (t === undefined ? undefined : +(to(t) - to(start)).toFixed(3));
       const times = Object.fromEntries(["sub_at", "cut_at", "becomes_at", "down", "up"].filter((k) => g[k] !== undefined).map((k) => [k, local(g[k])]));
       return { ...rest, ...times, ...(g.items ? { items: g.items.map((i) => ({ ...i, at: local(i.at) })) } : {}), ...(g.file ? { file: at(g.file) } : {}), length: long(g) };
     }),
@@ -230,7 +252,7 @@ async function main(args) {
   for (const s of shots) if (s.box) s.back = art.files[w++];
 
   const names = kept.map((span) => {
-    const p = part(span, words, { shots, text: on.text, sfx: on.sfx, graphics: cards, most: tall ? 24 : 42 }, to);
+    const p = part(span, words, { shots, text: on.text, sfx: on.sfx, graphics: cards, frames: off.has("camera") ? [] : on.frames, most: tall ? 24 : 42 }, to);
     if (off.has("captions")) p.captions = [];
     const stamps = [edit.source, ...p.shots.map((s) => s.file)].map((f) => statSync(f).mtimeMs);
     const name = createHash("sha1").update(JSON.stringify([span, p, stamps, height, shape, edit.face, at(edit.source), style, colour, gpu])).digest("hex").slice(0, 16);
@@ -241,16 +263,43 @@ async function main(args) {
     // a tall video cuts the camera down around the face
     const face = Math.min(1, Math.max(0, Number(edit.face ?? 0.5)));
     const camera = tall ? `scale=${width}:${height}:force_original_aspect_ratio=increase,crop=${width}:${height}:'min(max(iw*${face}-ow/2,0),iw-ow)':(ih-oh)/2,setsar=1,fps=${fps}` : fit;
-    const graph = [`[0:v]${colour ? `${colour},` : ""}${camera}[v0]`];
+    const frames = p.frames ?? [];
+    const graph = [`[0:v]${colour ? `${colour},` : ""}${camera}${frames.length ? `,split=${frames.length + 1}[v0]${frames.map((_, i) => `[c${i}]`).join("")}` : "[v0]"}`];
     const inputs = ["-ss", span[0].toFixed(4), "-t", length.toFixed(4), "-i", at(edit.source)];
     let input = 0, layer = 0;
     const scale = height / FRAME[shape].h;
-    const put = (file, from, s, shape, xy = "0:0") => {
+    // size, turn, see-through and fades for one overlay. `box` is where it sits, when it is not the whole frame
+    const move = (s, box) => {
+      const a = s.adjust;
+      if (!a) return null;
+      const k = (a.scale ?? 100) / 100, turn = ((a.rotate ?? 0) * Math.PI) / 180;
+      const vx = box ? box.x + box.w / 2 - width / 2 : 0, vy = box ? box.y + box.h / 2 - height / 2 : 0;
+      const tx = (a.x ?? 0) * scale + k * (Math.cos(turn) * vx - Math.sin(turn) * vy), ty = (a.y ?? 0) * scale + k * (Math.sin(turn) * vx + Math.cos(turn) * vy);
+      const late = Math.max(0, s.played);
+      const chain = [`setpts=PTS-STARTPTS+${late.toFixed(3)}/TB`, "format=rgba"];
+      if (a.fadeIn) chain.push(`fade=t=in:st=0:d=${a.fadeIn}:alpha=1`);
+      if (a.fadeOut) chain.push(`fade=t=out:st=${Math.max(0, s.length - a.fadeOut).toFixed(3)}:d=${a.fadeOut}:alpha=1`);
+      if (a.opacity !== undefined) chain.push(`colorchannelmixer=aa=${a.opacity / 100}`);
+      if (k !== 1) chain.push(`scale=w='max(2,trunc(iw*${k}/2)*2)':h='max(2,trunc(ih*${k}/2)*2)'`);
+      if (turn) chain.push(`rotate=a=${turn.toFixed(5)}:ow='rotw(${turn.toFixed(5)})':oh='roth(${turn.toFixed(5)})':c=none`);
+      chain.push(`setpts=PTS+${(s.start - late).toFixed(3)}/TB`);
+      return { chain: chain.join(","), xy: `(main_w-overlay_w)/2+${tx.toFixed(1)}:(main_h-overlay_h)/2+${ty.toFixed(1)}` };
+    };
+    const during = (s) => `enable='gte(t,${(s.start - 0.001).toFixed(3)})*lt(t,${(s.end - 0.001).toFixed(3)})'`;
+    // an adjusted stretch of camera: cover it, then lay the moved copy on top
+    frames.forEach((f, i) => {
+      const m = move(f);
+      graph.push(`[c${i}]trim=start=${f.start.toFixed(3)}:end=${f.end.toFixed(3)},${m.chain}[m${i}]`);
+      graph.push(`[v${layer}]drawbox=c=0x050507:t=fill:${during(f)}[d${i}]`);
+      graph.push(`[d${i}][m${i}]overlay=${m.xy}:${during(f)}:eof_action=pass[v${++layer}]`);
+    });
+    const put = (file, from, s, shape, xy = "0:0", box) => {
       inputs.push(...(PICTURE.test(file) ? ["-loop", "1", "-t", (length + 1).toFixed(3)] : ["-ss", from.toFixed(3)]), "-i", at(file));
       const n = ++input;
       // a recording shorter than its slot holds its last frame
-      graph.push(`${shape(`[${n}:v]`, n)},tpad=stop_mode=clone:stop_duration=${length.toFixed(3)},setpts=PTS-STARTPTS+${s.start.toFixed(3)}/TB[s${n}]`);
-      graph.push(`[v${layer}][s${n}]overlay=${xy}:enable='gte(t,${(s.start - 0.001).toFixed(3)})*lt(t,${(s.end - 0.001).toFixed(3)})':eof_action=pass[v${++layer}]`);
+      const m = move(s, box);
+      graph.push(`${shape(`[${n}:v]`, n)},tpad=stop_mode=clone:stop_duration=${length.toFixed(3)},${m ? m.chain : `setpts=PTS-STARTPTS+${s.start.toFixed(3)}/TB`}[s${n}]`);
+      graph.push(`[v${layer}][s${n}]overlay=${m ? m.xy : xy}:${during(s)}:eof_action=pass[v${++layer}]`);
     };
     // private things are blurred before anything else happens to the picture
     const prepare = (s) => (pad, n) => {
@@ -266,7 +315,7 @@ async function main(args) {
       if (s.back) {
         const even = (n) => Math.round((n * scale) / 2) * 2, b = s.box;
         put(s.back, s.played, s, (pad) => `${pad}${fit}`);
-        put(s.file, s.from, s, (pad, n) => `${prepare(s)(pad, n)}scale=${even(b.w)}:${even(b.h)}:flags=lanczos,setsar=1,fps=${fps}`, `${even(b.x)}:${even(b.y)}`);
+        put(s.file, s.from, s, (pad, n) => `${prepare(s)(pad, n)}scale=${even(b.w)}:${even(b.h)}:flags=lanczos,setsar=1,fps=${fps}`, `${even(b.x)}:${even(b.y)}`, { x: even(b.x), y: even(b.y), w: even(b.w), h: even(b.h) });
       } else put(s.file, s.from, s, (pad, n) => `${prepare(s)(pad, n)}${fit}`);
     }
     writeFileSync(join(cache, `${name}.ass`), ass(p.captions, style, p.text, shape));
@@ -278,8 +327,10 @@ async function main(args) {
     inputs.push(...effects.flatMap((x) => ["-i", at(join(HERE, x.file))]));
     jobs.push(async () => {
       // PCM sound in the parts: AAC pads each file, and the joins would drift
-      await ffmpeg(["-v", "error", "-y", ...inputs, "-filter_complex", graph.join(";"), "-map", "[v]", "-map", "[a]", "-t", length.toFixed(4),
-        ...codec, "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv", "-c:a", "pcm_s16le", "-ar", "48000", `${name}.tmp.mkv`], cache);
+      // ffmpeg now and then stalls for good: a part that takes far too long is stopped and tried once more
+      const run = () => ffmpeg(["-v", "error", "-y", ...inputs, "-filter_complex", graph.join(";"), "-map", "[v]", "-map", "[a]", "-t", length.toFixed(4),
+        ...codec, "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv", "-c:a", "pcm_s16le", "-ar", "48000", `${name}.tmp.mkv`], cache, Math.round(90_000 + length * (full ? 60_000 : 20_000)));
+      await run().catch((e) => (e.stalled ? run() : Promise.reject(e)));
       renameSync(join(cache, `${name}.tmp.mkv`), out); // a stopped render never leaves a half part behind
     });
     return `${name}.mkv`;

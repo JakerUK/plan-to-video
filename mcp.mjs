@@ -10,7 +10,7 @@ import { dirname, extname, isAbsolute, join, relative, resolve } from "node:path
 import { createInterface } from "node:readline";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { check, note, rename, score } from "./feedback.mjs";
-import { grade as look, sound, tune } from "./draft.mjs";
+import { grade as look, sound, tune, tidy } from "./draft.mjs";
 import { probe } from "./cut.mjs";
 import { frames } from "./frames.mjs";
 import { KINDS, valid } from "./graphics.mjs";
@@ -117,6 +117,7 @@ export function edit(dir, a) {
   if (a.shape !== undefined) (assert(["wide", "tall"].includes(a.shape), "shape is wide or tall"), (next.shape = a.shape));
   if (a.hidden !== undefined) next.hidden = a.hidden.filter((k) => ["captions", "text", "graphics", "shots", "camera", "sfx", "music"].includes(k));
   if (a.splits !== undefined) next.splits = a.splits.filter(Number.isFinite);
+  if (a.frames !== undefined) next.frames = a.frames.filter((f) => f.end > f.start && tidy(f.adjust)).map((f) => ({ start: f.start, end: f.end, adjust: tidy(f.adjust) }));
   if (a.face !== undefined) (assert(a.face >= 0 && a.face <= 1, "face goes from 0 (left) to 1 (right)"), (next.face = a.face));
 
   // only changes made after they could watch a draft say anything about quality

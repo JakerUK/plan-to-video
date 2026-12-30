@@ -13,7 +13,9 @@ button:hover,select:hover{background:var(--line)}button:active{transform:scale(.
 input,textarea{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 10px;width:100%}
 input[type=range]{padding:0;border:0;accent-color:var(--blue)}
 h1,h2,h3,p{margin:0}h1{font-size:15px;font-weight:600}h2{font-size:13px;font-weight:600}h3{font-size:14px;font-weight:600}p,small{color:var(--dim)}small{display:block;font-size:12px}
-.app{height:100%;display:grid;padding:0 10px 10px;gap:10px;grid-template:"top top top" 48px "left view side" minmax(0,1fr) "time time time" clamp(270px,42vh,300px)/minmax(190px,316px) minmax(0,1fr) minmax(200px,288px)}
+.app{height:100%;display:grid;padding:0 10px 10px;gap:10px;grid-template:"top top top" 48px "left view side" minmax(0,1fr) "time time time" clamp(200px,var(--th,clamp(270px,42vh,300px)),calc(100vh - 300px))/clamp(190px,var(--lw,316px),38vw) minmax(0,1fr) clamp(200px,var(--rw,288px),38vw)}
+/* the gaps between panels drag to resize */
+.grip{z-index:6;border-radius:5px;touch-action:none}.grip:hover,.grip:active{background:#0a84ff66}#gl{grid-area:left;justify-self:end;width:8px;margin-right:-9px;cursor:col-resize}#gr{grid-area:side;justify-self:start;width:8px;margin-left:-9px;cursor:col-resize}#gt{grid-area:time;align-self:start;height:8px;margin-top:-9px;cursor:row-resize}
 #left,#view,#side,#time{border-radius:16px;overflow:hidden}
 header{grid-area:top;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 6px}header h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40vw}header .go{justify-self:end;border-radius:999px;padding:0 20px}
 .seg{display:flex;flex:none;gap:2px;margin:12px 12px 0;padding:2px;background:var(--card);border-radius:9px}.seg button{flex:1;background:none;min-height:28px;font-weight:500}.seg [aria-pressed=true]{background:var(--line)}
@@ -24,7 +26,7 @@ section,aside{background:var(--panel);display:flex;flex-direction:column}
 .heart{background:none!important;color:var(--dim)}.heart[aria-pressed=true]{color:#ff375f}
 .filters{flex:none;padding:8px 12px;display:flex;flex-direction:column;gap:8px}
 .list{overflow:auto;padding:0 12px 16px;display:flex;flex-direction:column;gap:8px;flex:1}.list>*{flex:none}
-.stack{display:flex;flex-direction:column;gap:8px}
+.stack{display:flex;flex-direction:column;gap:8px}.stack,.stack>*{flex:none}
 .card{background:var(--card);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}.card a{color:var(--blue);text-decoration:none}
 .line{display:flex;gap:8px;align-items:center}.line>span{flex:1}
 .swatch{display:flex;height:28px;border-radius:8px;overflow:hidden}.swatch i{flex:1}
@@ -37,6 +39,7 @@ video{width:100%;height:100%;display:block;pointer-events:none}
 .transport{display:flex;align-items:center;justify-content:center;gap:8px;padding:0 0 12px}output{font-variant-numeric:tabular-nums;color:var(--dim);min-width:110px}
 #none{margin:auto;max-width:36ch;text-align:center;padding:24px}
 #side .pane{flex:1;display:flex;flex-direction:column;gap:8px;padding:12px;overflow:auto}#side label{color:var(--dim);font-size:12px}#side select{width:100%}
+.slide{display:grid;grid-template-columns:56px 1fr 40px;align-items:center;gap:8px}.slide{height:20px}.slide input{width:100%;min-width:0;min-height:0;height:20px;margin:0;padding:0}#inspect{gap:4px}.slide small{text-align:right;font-variant-numeric:tabular-nums}
 #log{list-style:none;margin:0;padding:0;overflow:auto;flex:1 1 40px}#log button{display:block;width:100%;text-align:left;white-space:normal;background:none;border-top:1px solid var(--line);border-radius:0;padding:8px 0;overflow-wrap:anywhere}
 #note{resize:none;height:64px}.chips{display:flex;gap:6px;flex-wrap:wrap}.chips button{font-size:12px;min-height:28px;padding:0 10px}
 .bar{display:flex;align-items:center;gap:2px;padding:6px 10px;border-bottom:1px solid #ffffff14;overflow-x:auto;flex:none}.bar button{flex:none}.bar .ic{background:none;width:32px;padding:0;display:grid;place-items:center}.bar .ic:hover{background:var(--card)}.bar .ic[aria-pressed=true]{color:var(--blue);background:var(--card)}.bar svg{width:18px;height:18px}.bar input{width:110px;flex:none}.push{margin-left:auto}
@@ -53,10 +56,11 @@ video{width:100%;height:100%;display:block;pointer-events:none}
 #ruler i{position:absolute;bottom:0;width:7px;height:7px;border-radius:50%;background:#ffd60a;transform:translateX(-3px);pointer-events:none}
 #head,#range{position:absolute;top:0;bottom:0;pointer-events:none;z-index:2}#head{width:2px;background:var(--blue);z-index:5}#head::before{content:"";position:absolute;top:0;left:-6px;width:14px;height:18px;background:var(--blue);border-radius:3px 3px 7px 7px;pointer-events:auto;cursor:ew-resize}#range{background:#0a84ff33;border-inline:1px solid var(--blue)}
 #toast{position:fixed;left:50%;top:60px;transform:translateX(-50%);background:#48484acc;backdrop-filter:blur(20px);padding:8px 16px;border-radius:20px;z-index:9;max-width:80vw}
-@media(max-width:760px){body{overflow:auto}.app{height:auto;grid-template:"top" 48px "view" 50vh "time" 280px "side" 420px "left" 420px/minmax(0,1fr)}}
+@media(max-width:760px){.grip{display:none}body{overflow:auto}.app{height:auto;grid-template:"top" 48px "view" 50vh "time" 280px "side" 420px "left" 420px/minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <div class="app">
+<i class="grip" id="gl" title="Drag to resize, double-click to reset"></i><i class="grip" id="gr" title="Drag to resize, double-click to reset"></i><i class="grip" id="gt" title="Drag to resize, double-click to reset"></i>
 <header><small>On your PC</small><h1 id="title">Video studio</h1><button id="full" class="go">Export</button></header>
 
 <section id="left"><div class="seg" id="mode"><button data-mode="Inspire" aria-pressed="false">Inspire</button><button data-mode="Edit" aria-pressed="true">Edit</button></div><div class="tabs" id="tabs" role="tablist"></div>
@@ -95,9 +99,9 @@ function toast(words, stay) { clearTimeout(hush); $("toast").textContent = words
 const post = async (path, body) => { const r = await fetch(path, { method: "POST", body: JSON.stringify(body) }), out = await r.json(); if (!r.ok) throw new Error(out.error); return out; };
 // a change made by hand: no AI, so no tokens
 async function change(a) {
-  if (busy) return;
+  if (busy) return toast("Still updating the last change: try again in a moment", true);
   busy = true; tools(); toast("Updating your video…", true);
-  try { await post("tweak", { rev: S.rev, ...a }); if (!["move", "set", "hide", "look", "style"].includes(a.op)) sel = null; range = null; highlight(); await load(); await shelf(true); toast("Done"); }
+  try { await post("tweak", { rev: S.rev, ...a }); if (!["move", "set", "hide", "look", "style", "adjust"].includes(a.op)) sel = null; range = null; highlight(); await load(); await shelf(true); toast("Done"); }
   catch (e) { toast(e.message); }
   busy = false; tools(); inspect();
 }
@@ -110,6 +114,7 @@ const BAR = [
   ["dup", "Duplicate", '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/>'],
   ["del", "Delete (Delete)", '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'], null,
   ["addText", "Add text (T)", '<path d="M5 6h14M12 6v13"/>'],
+  ["punch", "Zoom in 15% on this piece of webcam", '<circle cx="11" cy="11" r="7"/><path d="m16 16 5 5M11 8v6M8 11h6"/>'],
   ["snap", "Snap to edges", '<path d="M6 3v9a6 6 0 0 0 12 0V3M6 8h4M14 8h4M10 3v9a2 2 0 0 0 4 0V3"/>'],
   ["cut", "Cut out the highlighted stretch", '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8 16M14 14l6 6M8 8l4 4"/>'],
 ];
@@ -128,6 +133,9 @@ function tools() {
   for (const id of ["undo", "redo", "addText", "shape", "grade", "full"]) $(id).disabled = no;
   const free = !no && sel && !lock.has(sel[0]);
   $("cut").disabled = no || !range;
+  const piece = no || lock.has("camera") ? null : target();
+  $("punch").disabled = piece?.[0] !== "camera";
+  $("punch").setAttribute("aria-pressed", piece?.[0] === "camera" && (placed(...piece).scale ?? 100) > 100);
   $("del").disabled = !free || sel[0] === "captions";
   $("dup").disabled = !free || !["text", "graphics", "shots", "sfx"].includes(sel[0]);
   $("split").disabled = no || (!!sel && (!free || !["text", "shots", "camera"].includes(sel[0])));
@@ -140,10 +148,19 @@ function rows() {
     const lane = el("div", { className: "lane" }, ...S.layers[k].map((c, i) => { const b = el("button", { textContent: c.label, title: c.label }); b.style.cssText = `left:${X(c.start)};width:${X(c.end - c.start)};--h:${HUES[k]}`; b.dataset.k = k; b.dataset.i = i; return b; }));
     if (["text", "graphics", "shots", "camera"].includes(k)) for (const b of lane.children) b.append(el("b", { className: "l" }), el("b", { className: "r" }));
     const off = S.hidden?.includes(k), locked = lock.has(k);
+    const ends = [];
+    if (k === "sfx") S.layers[k].map((c, i) => i).sort((a, b) => S.layers[k][a].start - S.layers[k][b].start).forEach((i) => {
+      const c = S.layers[k][i], free = ends.findIndex((end) => end <= c.start), line = free < 0 ? ends.length : free;
+      ends[line] = c.end;
+      lane.children[i].style.top = `${line * 26}px`;
+    });
+    if (ends.length > 1) lane.style.height = `${ends.length * 26 - 2}px`;
     const name = el("div", { className: "name" }, el("span", { textContent: NAMES[k] }),
       icon(["sfx", "music"].includes(k) ? (off ? MUTE : SOUND) : off ? EYE_OFF : EYE, `${off ? "Show" : "Hide"} ${NAMES[k]}`, off, () => change({ op: "hide", layer: k, on: !off })),
       icon(locked ? LOCK : UNLOCK, `${locked ? "Unlock" : "Lock"} ${NAMES[k]}`, locked, () => { locked ? lock.delete(k) : lock.add(k); localStorage.setItem("locked", JSON.stringify([...lock])); rows(); }));
-    return el("div", { className: `row${off ? " off" : ""}${locked ? " locked" : ""}` }, name, lane);
+    const row = el("div", { className: `row${off ? " off" : ""}${locked ? " locked" : ""}` }, name, lane);
+    if (ends.length > 1) row.style.height = `${ends.length * 26 + 2}px`;
+    return row;
   }));
   ruler();
   pick(sel);
@@ -166,6 +183,22 @@ function pick(to) {
 function about() {
   const where = range ? `from ${clock(range[0])} to ${clock(range[1])}` : `at ${clock(now())}`;
   $("about").textContent = S.video ? `About ${sel ? `“${clip().label}”` : "the whole picture"} ${where}${area ? ", inside your box" : ""}` : "About the video you want";
+}
+// how this clip is placed now
+function placed(layer, item) {
+  if (layer !== "camera") return S.adjust?.[layer]?.[item] ?? {};
+  const c = S.layers.camera[item], middle = (c.from + c.until) / 2;
+  return S.frames?.find((f) => f.start <= middle && f.end > middle)?.adjust ?? {};
+}
+const adjust = (layer, item, what) => { const c = S.layers[layer][item]; return change({ op: "adjust", layer, item, from: c.from, until: c.until, ...what }); };
+const SLIDERS = [["scale", "Scale", 10, 200, 1, 100, "%"], ["x", "X", -960, 960, 10, 0, ""], ["y", "Y", -540, 540, 10, 0, ""], ["rotate", "Rotate", -180, 180, 1, 0, "°"], ["opacity", "Opacity", 0, 100, 1, 100, "%"], ["fadeIn", "Fade in", 0, 3, 0.1, 0, "s"], ["fadeOut", "Fade out", 0, 3, 0.1, 0, "s"]];
+function sliders(layer, item) {
+  const now = placed(layer, item), no = busy || lock.has(layer);
+  return [...SLIDERS.map(([key, label, min, max, step, usual, unit]) => {
+    const value = now[key] ?? usual, shown = el("small", { textContent: value + unit });
+    const input = el("input", { type: "range", id: `adj-${key}`, min, max, step, value, disabled: no, ariaLabel: label, oninput: () => (shown.textContent = input.value + unit), onchange: () => adjust(layer, item, { set: { [key]: +input.value } }) });
+    return el("div", { className: "slide" }, el("label", { textContent: label, htmlFor: input.id }), input, shown);
+  }), button("Reset", () => adjust(layer, item, { reset: true }), { disabled: no || !Object.keys(now).length })];
 }
 // the few things worth changing by hand for the selected clip
 function inspect() {
@@ -190,6 +223,7 @@ function inspect() {
   }
   if (["text", "graphics", "shots", "sfx"].includes(layer)) parts.push(line(button("Start at playhead", () => change({ op: "move", ...at, at: now(), edge: "start" })), ...(layer === "sfx" ? [] : [button("End at playhead", () => change({ op: "move", ...at, at: now(), edge: "end" }))])));
   if (layer === "camera") parts.push(button("Cut this piece out", () => change({ op: "cut", from: c.start, to: c.end })));
+  if (["text", "graphics", "shots", "camera"].includes(layer)) parts.push(...sliders(layer, item));
   box.replaceChildren(...parts);
 }
 
@@ -276,14 +310,14 @@ $("wide").onpointerdown = (e) => {
     drag = { kind: scrub ? "scrub" : "mark", t };
     range = null; highlight(); go(t); pick(null);
   }
-  pane(b ? "adjust" : "ai");
+  if (b) pane("adjust");
   $("wide").setPointerCapture(e.pointerId);
 };
 $("wide").onpointermove = (e) => {
   if (!drag) return;
   const t = second(e);
   if (drag.kind === "scrub") return go(t);
-  if (drag.kind === "mark") { range = Math.abs(t - drag.t) > S.seconds / 200 ? [Math.min(t, drag.t), Math.max(t, drag.t)] : null; highlight(); go(t); about(); return tools(); }
+  if (drag.kind === "mark") { range = Math.abs(t - drag.t) > S.seconds / 200 ? [Math.min(t, drag.t), Math.max(t, drag.t)] : null; if (range) pane("ai"); highlight(); go(t); about(); return tools(); }
   if (!drag.can || (!drag.moved && Math.abs(e.clientX - drag.x) < 4)) return;
   drag.moved = true;
   const { c, edge } = drag, by = ((e.clientX - drag.x) / $("marks").clientWidth) * S.seconds, len = c.end - c.start;
@@ -381,6 +415,7 @@ $("redo").onclick = () => change({ op: "redo" });
 $("dup").onclick = () => sel && change({ op: "duplicate", layer: sel[0], item: sel[1] });
 $("snap").onclick = () => { snapping = !snapping; $("snap").setAttribute("aria-pressed", snapping); };
 $("ask").onclick = () => { pane("ai"); $("note").focus(); };
+$("punch").onclick = () => { const to = target(); if (to?.[0] !== "camera") return; pick(to); adjust(...to, { set: { scale: (placed(...to).scale ?? 100) > 100 ? 100 : 115 } }); };
 $("cut").onclick = () => range && change({ op: "cut", from: range[0], to: range[1] });
 $("del").onclick = () => sel && (sel[0] === "camera" ? change({ op: "cut", from: clip().start, to: clip().end }) : change({ op: "delete", layer: sel[0], item: sel[1] }));
 $("addText").onclick = () => { const words = prompt("Words to show for two seconds at the playhead"); if (words?.trim()) change({ op: "text", text: words, at: now() }); };
@@ -423,6 +458,17 @@ async function load() {
 new ResizeObserver(() => S.seconds && (ruler(), tick(), highlight())).observe($("tl"));
 let lost = false;
 setInterval(() => load().then(() => { if (lost) (lost = false), toast(""); }, () => { lost = true; toast("Your AI chat is closed. Open it again to carry on.", true); }), 1500);
+// panel sizes are dragged by their gaps and remembered on this computer
+const app = document.querySelector(".app"), sizes = JSON.parse(decodeURIComponent(document.cookie.match(/(?:^|; )sizes=([^;]*)/)?.[1] ?? "%7B%7D"));
+for (const [id, key, size] of [["gl", "--lw", (e) => e.clientX - 10], ["gr", "--rw", (e) => innerWidth - e.clientX - 10], ["gt", "--th", (e) => innerHeight - e.clientY - 10]]) {
+  if (sizes[key]) app.style.setProperty(key, sizes[key]);
+  // a cookie, not localStorage: the window opens on a new port each time, and cookies ignore the port
+  const keep = () => (document.cookie = `sizes=${encodeURIComponent(JSON.stringify(sizes))};max-age=31536000;path=/;SameSite=Strict`);
+  $(id).onpointerdown = (e) => { e.preventDefault(); $(id).setPointerCapture(e.pointerId); };
+  $(id).onpointermove = (e) => { if (!$(id).hasPointerCapture(e.pointerId)) return; app.style.setProperty(key, (sizes[key] = `${Math.round(size(e))}px`)); };
+  $(id).onpointerup = keep;
+  $(id).ondblclick = () => { delete sizes[key]; app.style.removeProperty(key); keep(); };
+}
 tabs();
 load().then(() => shelf());
 </script></body></html>

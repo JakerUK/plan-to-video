@@ -6,6 +6,7 @@ import { homedir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { keeps, probe } from "./cut.mjs";
+import { tidy } from "./draft.mjs";
 import { original } from "./studio.mjs";
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
@@ -17,7 +18,8 @@ const cuts = (dir) => join(dir, "transcript.cuts.json");
 export function desk(dir) {
   if (!existsSync(cuts(dir))) return {};
   const c = json(cuts(dir));
-  return { rev: statSync(cuts(dir)).mtimeMs, shape: c.shape, grade: typeof c.grade === "string" ? c.grade : "none", hidden: c.hidden ?? [], sfx: (c.sfx ?? []).map(({ name, volume = 0.25 }) => ({ name, volume })) };
+  const adjust = Object.fromEntries(["text", "graphics", "shots"].map((k) => [k, (c[k] ?? []).map((x) => x.adjust ?? {})]));
+  return { rev: statSync(cuts(dir)).mtimeMs, shape: c.shape, grade: typeof c.grade === "string" ? c.grade : "none", hidden: c.hidden ?? [], frames: c.frames ?? [], adjust, sfx: (c.sfx ?? []).map(({ name, volume = 0.25 }) => ({ name, volume })) };
 }
 
 const files = (dir) => (existsSync(dir) ? readdirSync(dir, { recursive: true }).filter((f) => f.endsWith(".json")).map((f) => join(dir, f)) : []);
@@ -47,16 +49,20 @@ export function clean(s) {
 
 const LISTS = ["text", "graphics", "shots", "sfx"];
 const TIMES = ["sub_at", "cut_at", "becomes_at", "down", "up"];
+// how loud a sound added by hand starts: the soft takes need more to be heard under a voice
+const LOUD = { click: 0.6, swoosh: 1 };
 // one button press as the change the edit tool understands
 export function change(c, kept, a) {
   const real = (t) => +original(kept, Number(t)).toFixed(2);
+  // a sound placed at the very end would never be heard
+  const heard = (t) => real(Math.max(0, Math.min(Number(t), kept.reduce((n, [a, b]) => n + b - a, 0) - 0.3)));
   const item = () => { const x = LISTS.includes(a.layer) && c[a.layer]?.[a.item]; assert(x, "that clip is gone"); return x; };
   const swap = (to) => ({ [a.layer]: c[a.layer].flatMap((x, i) => (i === a.item ? to(x) : [x])) });
   if (a.op === "cut") return { add: [{ start: real(a.from), end: real(a.to) }] };
   if (a.op === "delete") return a.layer === "music" ? { music: "none" } : (item(), swap(() => []));
   if (a.op === "move") {
     const x = item(), t = real(a.at);
-    if (a.layer === "sfx") return swap(() => [{ ...x, at: t }]);
+    if (a.layer === "sfx") return swap(() => [{ ...x, at: heard(a.at) }]);
     if (a.edge === "end") return swap(() => [{ ...x, end: t }]);
     // trimming the front of a recording also starts it later, so what is on screen stays in step
     if (a.edge === "left") return swap(() => [{ ...x, start: t, ...(x.file && a.layer === "shots" ? { in: +Math.max(0, (x.in ?? 0) + t - x.start).toFixed(2) } : {}) }]);
@@ -77,6 +83,20 @@ export function change(c, kept, a) {
     const by = (v) => +(v + x.end - x.start).toFixed(2);
     return swap(() => [x, { ...x, ...Object.fromEntries(TIMES.filter((k) => x[k] !== undefined).map((k) => [k, by(x[k])])), ...(x.items ? { items: x.items.map((i) => (i.at === undefined ? i : { ...i, at: by(i.at) })) } : {}), start: x.end, end: by(x.end) }]);
   }
+  if (a.op === "adjust") {
+    const next = (was) => (a.reset ? undefined : tidy({ ...was, ...a.set }));
+    if (a.layer === "camera") {
+      // times here are already those of the original recording, straight from the clip
+      const from = Number(a.from), until = Number(a.until), frames = c.frames ?? [];
+      assert(until > from, "that clip is gone");
+      const middle = (from + until) / 2, adjust = next((frames.find((f) => f.start <= middle && f.end > middle) ?? {}).adjust);
+      const rest = frames.flatMap((f) => [{ ...f, end: Math.min(f.end, from) }, { ...f, start: Math.max(f.start, until) }].filter((x) => x.end - x.start > 0.02));
+      return { frames: [...rest, ...(adjust ? [{ start: from, end: until, adjust }] : [])].sort((x, y) => x.start - y.start) };
+    }
+    assert(["text", "graphics", "shots"].includes(a.layer), "this kind of clip cannot be adjusted");
+    item();
+    return swap(({ adjust, ...x }) => { const now = next(adjust); return [now ? { ...x, adjust: now } : x]; });
+  }
   if (a.op === "hide") return { hidden: a.on ? [...new Set([...(c.hidden ?? []), a.layer])] : (c.hidden ?? []).filter((k) => k !== a.layer) };
   if (a.op === "set") {
     item();
@@ -88,7 +108,7 @@ export function change(c, kept, a) {
     assert(String(a.text ?? "").trim(), "type the words first");
     return { text: [...(c.text ?? []), { text: String(a.text).slice(0, 120), start: real(a.at), end: real(Number(a.at) + 2) }] };
   }
-  if (a.op === "sfx") return { sfx: [...(c.sfx ?? []), { name: String(a.name), at: real(a.at) }] };
+  if (a.op === "sfx") return { sfx: [...(c.sfx ?? []), { name: String(a.name), at: heard(a.at), ...(LOUD[a.name] ? { volume: LOUD[a.name] } : {}) }] };
   if (a.op === "word") return { fix: [{ from: String(a.from), to: String(a.to).slice(0, 60) }] };
   if (a.op === "look") return { ...(a.grade ? { grade: String(a.grade) } : {}), ...(a.shape ? { shape: a.shape } : {}) };
   assert.fail(`unknown change: ${a.op}`);
