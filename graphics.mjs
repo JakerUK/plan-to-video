@@ -4,7 +4,7 @@
 // Times here are seconds from the start of the graphic (draft.mjs converts them). All graphics that are not in the cache
 // share one HyperFrames render, then each is kept as its own file, so changing one word redoes one graphic.
 import assert from "node:assert";
-import { execFile } from "node:child_process";
+import { execFile, execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, extname, join } from "node:path";
@@ -28,7 +28,7 @@ const size = (text, width, max, lines = 1) => {
   return Math.floor(Math.min(max, (width * lines * (lines > 1 ? 0.86 : 1)) / (0.56 * Math.max(String(text).length, 1)), width / (0.6 * longest)));
 };
 
-const COUNT = { title: [0, 0], list: [1, 5], flow: [2, 4], bars: [2, 5], compare: [2, 2], count: [0, 0], keys: [1, 4], say: [0, 0], image: [0, 0], window: [0, 0] };
+const COUNT = { title: [0, 0], list: [1, 5], flow: [2, 4], bars: [2, 5], compare: [2, 2], count: [0, 0], keys: [1, 4], say: [0, 0], image: [0, 0], callout: [1, 3], window: [0, 0] };
 export const KINDS = Object.keys(COUNT).filter((k) => k !== "window");
 
 // Says what is wrong in words the model can act on, before anything is rendered.
@@ -38,7 +38,8 @@ export function valid(g) {
   const items = g.items ?? [], [least, most] = COUNT[g.kind];
   assert(items.length >= least && items.length <= most, `${name}: ${g.kind} takes ${least === most ? least : `${least} to ${most}`} items`);
   if (["title", "say", "count"].includes(g.kind)) assert(g.kind === "count" ? Number.isFinite(g.value) : g.text, `${name}: needs ${g.kind === "count" ? "a number in value" : "text"}`);
-  if (g.kind === "image") assert(g.file, `${name}: needs a file`);
+  if (g.kind === "callout") assert(items.every((i) => Array.isArray(i.spot) && i.spot.length === 2 && i.spot.every((v) => v >= 0 && v <= 1)), `${name}: every item needs spot, [across, down] from 0 to 1, where it is in the picture`);
+  if (["image", "callout"].includes(g.kind)) assert(g.file, `${name}: needs a file`);
   if (g.kind === "bars") assert(items.every((i) => Number.isFinite(i.value) && i.value >= 0), `${name}: every item needs a value`);
   for (const [what, text, max] of [["title", g.title, 60], ["text", g.text, g.kind === "say" ? 160 : 70], ["sub", g.sub, 90], ["becomes", g.becomes, 120], ...items.flatMap((i) => [["item", i.text, 44], ["note", i.note, 70]])])
     assert(!text || String(text).length <= max, `${name}: ${what} is over ${max} characters: say it shorter`);
@@ -125,6 +126,30 @@ function draw(g, n, at, S, F) {
 
     image: () => `<div class="mid">${show(`<img src="${esc(g.src)}" alt="">`, 0.05, "pic")}${g.text ? show(esc(g.text), 0.4, "cap", accent(g)) : ""}${g.sub ? show(esc(g.sub), 0.6, "sub") : ""}</div>`,
 
+    // the picture dims, a dotted ring closes round one thing and enlarges it, and a dotted line pulls its name out to the side.
+    // Learned from two studied videos: BBC, "Coffee and what it does to your body" at 0:26, and Epic Spaceman, black holes, at 1:41.
+    callout: () => {
+      const ratio = g.ratio || 16 / 9, w = Math.min(tall ? F.bw : 980, (tall ? 620 : F.bh) * ratio), h = w / ratio, x = F.x + (tall ? (F.bw - w) / 2 : 0), y = F.y + (tall ? 130 : (F.bh - h) / 2);
+      const gap = 200, Z = 1.7, R = (i) => (i.size ?? 0.09) * w, order = items.map((_, m) => m).sort((a, b) => items[a].spot[1] - items[b].spot[1]);
+      const lx = tall ? F.x : F.x + w + 110, lw = tall ? F.bw : F.x + F.bw - lx, ly = [];
+      // wide: names sit level with what they point at, never on top of each other. Tall: one at a time, its name under the picture
+      order.forEach((m, k) => (ly[m] = tall ? y + h + 120 : Math.max(k ? ly[order[k - 1]] + gap : 0, y + items[m].spot[1] * h)));
+      const over = tall ? 0 : Math.max(0, ly[order.at(-1)] + 70 - (F.y + F.bh));
+      const marks = items.map((i, m) => {
+        const cx = x + i.spot[0] * w, cy = y + i.spot[1] * h, rr = R(i), tx = tall ? cx : lx - 24, ty = ly[m] - over, a = Math.atan2(ty - cy, tx - cx), t = when[m], id = `${n}-${m}`, turn = 2 * Math.PI * rr;
+        const sx = cx + Math.cos(a) * (rr + 12), sy = cy + Math.sin(a) * (rr + 12), far = Math.hypot(tx - sx, ty - sy);
+        js.push(`tl.fromTo("#h${id}",{attr:{r:0}},{attr:{r:${r3(rr)}},duration:.35,ease:"power3.out"},${T(t, 0.35)});tl.fromTo("#r${id}",{strokeDashoffset:${r3(turn)}},{strokeDashoffset:0,duration:.45,ease:"power2.inOut"},${T(t, 0.45)});tl.fromTo("#t${id}",{strokeDashoffset:${r3(far)}},{strokeDashoffset:0,duration:.35,ease:"power2.out"},${T(t + 0.4, 0.35)});tl.fromTo("#e${id}",{attr:{r:0}},{attr:{r:8},duration:.2},${T(t + 0.7, 0.2)});`);
+        if (tall && m < items.length - 1) js.push(`tl.to(["#a${id}","#n${id}"],{opacity:0,duration:.2},${T(when[m + 1] - 0.15, 0.2)});`);
+        const dots = `stroke-width="6" stroke-linecap="round" stroke-dasharray="0.1 15" stroke="${i.accent ? S.c.anchor : S.c.ink}" fill="none"`, wipe = `stroke="#fff" stroke-width="20" fill="none"`;
+        return {
+          art: `<g id="a${id}"><clipPath id="c${id}"><circle id="h${id}" cx="${cx}" cy="${cy}" r="0"/></clipPath><g clip-path="url(#c${id})"><rect x="${cx - rr}" y="${cy - rr}" width="${2 * rr}" height="${2 * rr}" fill="${S.c.card}"/><image href="${esc(g.src)}" x="${cx - i.spot[0] * w * Z}" y="${cy - i.spot[1] * h * Z}" width="${w * Z}" height="${h * Z}"/></g><mask id="mr${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="${F.w}" height="${F.h}"><circle id="r${id}" cx="${cx}" cy="${cy}" r="${rr}" ${wipe} stroke-dasharray="${turn}" transform="rotate(${(a * 180) / Math.PI + 180} ${cx} ${cy})"/></mask><mask id="mt${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="${F.w}" height="${F.h}"><path id="t${id}" d="M${sx} ${sy}L${tx} ${ty}" ${wipe} stroke-dasharray="${far}"/></mask><circle cx="${cx}" cy="${cy}" r="${rr}" ${dots} mask="url(#mr${id})"/><path d="M${sx} ${sy}L${tx} ${ty}" ${dots} mask="url(#mt${id})"/><circle id="e${id}" cx="${tx}" cy="${ty}" r="0" fill="${i.accent ? S.c.anchor : S.c.ink}"/></g>`,
+          name: `<div class="name" id="n${id}" style="${tall ? `left:${F.x}px;top:${ty + 34}px;width:${F.bw}px;transform:none;text-align:${i.spot[0] < 0.34 ? "left" : i.spot[0] > 0.66 ? "right" : "center"}` : `left:${lx}px;top:${ty}px;width:${lw}px`}">${show(`<b style="font-size:${size(i.text, lw, tall ? 76 : 52, 2)}px;${accent(i)}">${esc(i.text)}</b>${i.note ? `<span>${esc(i.note)}</span>` : ""}`, t + 0.6)}</div>`,
+        };
+      });
+      js.push(`tl.fromTo("#d${n}",{opacity:0},{opacity:.66,duration:.35},${T(Math.min(...when), 0.35)});`);
+      return `<div class="shot" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px">${show(`<img src="${esc(g.src)}" alt="">`, 0)}</div><svg class="over" viewBox="0 0 ${F.w} ${F.h}"><rect id="d${n}" x="${x}" y="${y}" width="${w}" height="${h}" rx="16" fill="${S.c.ground}"/>${marks.map((m) => m.art).join("")}</svg>${marks.map((m) => m.name).join("")}`;
+    },
+
     // the frame a screen recording sits in; ffmpeg lays the recording inside `box`
     window: () => `<div class="win" style="left:${g.box.x - 10}px;top:${g.box.y - 56}px;width:${g.box.w + 20}px;height:${g.box.h + 66}px"><header><i></i><i></i><i></i><span>${esc(g.title)}</span></header></div>`,
   };
@@ -186,6 +211,7 @@ ${font}
 .typed{padding:32px 48px;font-size:48px;line-height:1.3;min-width:${tall ? 700 : 800}px;min-height:130px}.typed.wide{width:100%;text-align:left}
 .said{line-height:1.4}.said s{text-decoration:line-through;text-decoration-color:transparent;text-decoration-thickness:6px;display:inline}
 .pic img{max-width:${F.bw}px;max-height:${Math.round(F.bh * 0.62)}px;display:block}
+.shot{position:absolute}.shot>div,.shot img{width:100%;height:100%;display:block;border-radius:16px}.over{position:absolute;inset:0;width:100%;height:100%}.name{position:absolute;transform:translateY(-50%)}.name b{display:block;line-height:1.1;font-weight:${S.weight}}.name span{display:block;margin-top:8px;font-size:${tall ? 40 : 32}px;font-weight:400;line-height:1.3;color:${c.muted};letter-spacing:-.01em}
 .win{position:absolute;background:${blend(c.card, c.ink, 0.05)};border:2px solid ${blend(c.line, c.ink, 0.08)};border-radius:20px;box-shadow:0 30px 80px rgba(0,0,0,.6)}.win header{height:54px;display:flex;align-items:center;gap:12px;padding:0 22px;font-size:24px;font-weight:400;color:${c.muted};letter-spacing:0}.win header i{width:14px;height:14px;border-radius:7px;background:${blend(c.line, c.ink, 0.2)}}.win header span{margin-left:16px}
 </style></head><body><div id="root" data-composition-id="main" data-start="0" data-duration="${r3(at)}" data-width="${F.w}" data-height="${F.h}">
 ${S.background === "dots" ? '<div id="dots"></div>' : ""}
@@ -229,6 +255,10 @@ export async function graphics(list, { style = {}, home, shape = "wide", cache }
       const pic = `pic-${n}${extname(item.file).toLowerCase()}`;
       copyFileSync(item.file, join(work, pic));
       item.src = pic;
+      if (item.kind === "callout") {
+        const [w, h] = execFileSync("ffprobe", ["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0", item.file], { encoding: "utf8" }).trim().split(",").map(Number);
+        item.ratio = w / h;
+      }
     });
     const { html, frames, loop } = page(todo.map((t) => t.item), S, shape);
     writeFileSync(join(work, "index.html"), html);
