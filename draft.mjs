@@ -220,6 +220,8 @@ async function main(args) {
   const codec = gpu
     ? ["-c:v", "h264_nvenc", "-preset", full ? "p5" : "p1", "-cq", full ? "20" : "32", "-b:v", "0"]
     : ["-c:v", "libx264", "-preset", full ? "medium" : "ultrafast", "-crf", full ? "18" : "28"];
+  // a draft is scrubbed: a keyframe twice a second lets the picture follow the mouse
+  if (!full) codec.push("-g", String(Math.round(fps / 2)));
   const jobs = [];
   // a font that is not installed can sit in <home>/fonts (copied here: ffmpeg filters cannot take a Windows drive path easily)
   const own = join(process.env.PLAN_TO_VIDEO_HOME || join(homedir(), ".plan-to-video"), "fonts");
@@ -255,7 +257,7 @@ async function main(args) {
     const p = part(span, words, { shots, text: on.text, sfx: on.sfx, graphics: cards, frames: off.has("camera") ? [] : on.frames, most: tall ? 24 : 42 }, to);
     if (off.has("captions")) p.captions = [];
     const stamps = [edit.source, ...p.shots.map((s) => s.file)].map((f) => statSync(f).mtimeMs);
-    const name = createHash("sha1").update(JSON.stringify([span, p, stamps, height, shape, edit.face, at(edit.source), style, colour, gpu])).digest("hex").slice(0, 16);
+    const name = createHash("sha1").update(JSON.stringify([2, span, p, stamps, height, shape, edit.face, at(edit.source), style, colour, gpu])).digest("hex").slice(0, 16);
     const out = join(cache, `${name}.mkv`);
     if (existsSync(out)) return `${name}.mkv`;
     const length = span[1] - span[0];
@@ -264,7 +266,7 @@ async function main(args) {
     const face = Math.min(1, Math.max(0, Number(edit.face ?? 0.5)));
     const camera = tall ? `scale=${width}:${height}:force_original_aspect_ratio=increase,crop=${width}:${height}:'min(max(iw*${face}-ow/2,0),iw-ow)':(ih-oh)/2,setsar=1,fps=${fps}` : fit;
     const frames = p.frames ?? [];
-    const graph = [`[0:v]${colour ? `${colour},` : ""}${camera}${frames.length ? `,split=${frames.length + 1}[v0]${frames.map((_, i) => `[c${i}]`).join("")}` : "[v0]"}`];
+    const graph = [`[0:v]setpts=PTS-STARTPTS,${colour ? `${colour},` : ""}${camera}${frames.length ? `,split=${frames.length + 1}[v0]${frames.map((_, i) => `[c${i}]`).join("")}` : "[v0]"}`];
     const inputs = ["-ss", span[0].toFixed(4), "-t", length.toFixed(4), "-i", at(edit.source)];
     let input = 0, layer = 0;
     const scale = height / FRAME[shape].h;
