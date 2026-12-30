@@ -16,10 +16,11 @@ import { frames } from "./frames.mjs";
 import { KINDS, valid } from "./graphics.mjs";
 import { USE, find as tracks } from "./sound.mjs";
 import { direction, PARTS, readMix, saveMix, sayMix } from "./mix.mjs";
+import { command, guide as kitGuide, kit, kits, page, picture, sayKit } from "./kits.mjs";
 import { search } from "./library.mjs";
 import { CRAFT, LOOKS, folder as studied, keep, measure, moment, name as nameShots, report, sheet } from "./study.mjs";
 import { fresh, notes, open as openStudio } from "./studio.mjs";
-import { FIELDS, approve, brief, drift, gate, isApproved, outline, save as savePlan } from "./plan.mjs";
+import { BALANCE, FIELDS, LEVELS, amounts, approve, brief, drift, gate, isApproved, outline, save as savePlan } from "./plan.mjs";
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 export const HOME = process.env.PLAN_TO_VIDEO_HOME || join(homedir(), ".plan-to-video");
@@ -53,10 +54,12 @@ export function inside(folder, name) {
 const run = (cmd, args, cwd) =>
   new Promise((done, fail) =>
     execFile(cmd, args, { cwd, maxBuffer: 1 << 26, env: { ...process.env, PLAN_TO_VIDEO_HOME: HOME, PYTHONIOENCODING: "utf-8" } }, (e, out, err) =>
-      e ? fail(new Error((err || e.message).slice(-1500))) : done(out.trim())));
+      e ? fail(new Error(`${out}\n${err || e.message}`.trim().slice(-1500))) : done(out.trim())));
 const python = () => [join(ROOT, ".venv", "Scripts", "python.exe"), join(ROOT, ".venv", "bin", "python")].find(existsSync) ?? "python";
 const node = (script, args, cwd) => run(process.execPath, [join(ROOT, script), ...args], cwd);
 const need = (folder) => (assert(folder && existsSync(folder), `no such video folder: ${folder}`), resolve(folder));
+// their style, with how much of each thing they want: usually, then in this video
+const wanted = (dir) => { const style = json(join(home(), "style.json")); return { ...style, amount: amounts(style.amount, readMix(dir)?.amount) }; };
 
 // quoting the words beats reading word times: find them, and cut from the first up to whatever is said next
 const bare = (s) => s.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
@@ -221,13 +224,16 @@ export const TOOLS = {
   plan: tool("The whole video on paper before any edit. With only category: its guardrails, what a beat needs, and the style mix they chose. With mix: sets that mix, from what they say they want. With beats: checks it and draws storyboard.html. With approve, only after they said yes: unlocks edit. With read: what is saved.",
     { ...folder, category: { ...S, enum: CATEGORIES }, title: S, goal: { ...S, description: "what the viewer should think or do at the end" }, reference: { ...S, description: "the style it follows" }, shape: { ...S, enum: ["wide", "tall"] },
       sections: many({ name: S, start: N, end: N, job: S }, ["name", "start", "end", "job"], "the big parts first, in finished-video seconds"),
-      beats: many({ start: N, end: N, ...Object.fromEntries(Object.entries(FIELDS).map(([k, description]) => [k, { ...S, description }])) }, ["start", "end", ...Object.keys(FIELDS)], "every second covered, no gaps"),
+      beats: many({ start: N, end: N, ...Object.fromEntries(Object.entries(FIELDS).map(([k, description]) => [k, { ...S, description }])), big: { ...S, description: "only on the few standout moments: why the story needs it here" } }, ["start", "end", ...Object.keys(FIELDS)], "every second covered, no gaps"),
       mix: { type: "object", description: "one genre as the base, parts borrowed from others, details they like. base and from: a category, category/style, or mine/their-note", properties: { base: S, borrow: many({ part: { ...S, enum: Object.keys(PARTS) }, from: S }, ["part", "from"]), likes: many({ from: S, note: S }, ["note"]) }, required: ["base"] },
-      approve: { type: "boolean" }, read: { type: "boolean" } }, ["folder"], ({ folder, approve: yes, read: show, mix, ...p }) => {
-      const dir = need(folder), style = json(join(home(), "style.json"));
+      amount: { type: "object", description: "only if they ask for more or less than usual, in this video: little, right (the default) or lot, for all or for one thing", properties: Object.fromEntries(["all", ...Object.keys(BALANCE.parts)].map((k) => [k, { ...S, enum: LEVELS }])) },
+      approve: { type: "boolean" }, read: { type: "boolean" } }, ["folder"], ({ folder, approve: yes, read: show, mix, amount, ...p }) => {
+      const dir = need(folder);
       if (yes) return approve(dir);
       if (show) return `${outline(json(join(dir, "plan.json")))}\n${isApproved(dir) ? "Approved" : "Not approved"}\n${read(join(dir, "plan.json")).slice(0, 20000)}`;
-      const chosen = mix ? saveMix(dir, mix, home()) : readMix(dir), base = chosen?.base.split("/")[0];
+      const had = readMix(dir), chosen = mix || (amount && had) ? saveMix(dir, { ...(mix ?? had), ...(amount && { amount }) }, home()) : had, base = chosen?.base.split("/")[0];
+      assert(!amount || chosen, "choose the style with mix first, then the amount");
+      const style = wanted(dir);
       return p.beats ? savePlan(dir, p, style) : [brief(p.category ?? (CATEGORIES.includes(base) ? base : undefined), style), ...(chosen ? [direction(chosen, home())] : [])].join("\n\n");
     }),
   learn: tool("Keep a lesson. Private to this person unless shared is true and they have said it may go into the open source library. No names, brands or footage in shared notes.",
@@ -257,6 +263,15 @@ export const TOOLS = {
         if (found.sound) await run(python(), [join(ROOT, "beats.py"), video, found.cuts.at.join(",")], dir).then((out) => write(facts, JSON.stringify(Object.assign(found, { beat: JSON.parse(out.split("\n").at(-1)) }), null, 2)), () => (quiet += "No beat reading: librosa is not installed. "));
         return `${quiet}${report(found)}\nNext: sheet 1.`;
       });
+    }),
+  in_style: tool("Make a video in one of their own styles, with its real templates, motion and sounds. Alone: lists them. With id: its guide, read that first. With run: one step of it. With see: a picture it made.",
+    { ...folder, id: { ...S, description: "the style, like dossier" }, run: { type: "array", items: S, description: "the step and its options, like [\"plan\", \".\"]" }, read: { ...S, description: "another file of the style, like kit/reference/look.md" }, see: { ...S, description: "a picture in the video folder" } }, [], async ({ folder, id, run: step, read: file, see }) => {
+      if (see) return { text: see, image: picture(need(folder), see) };
+      if (!id) return kits(home()).map((k) => `${k.id}: ${k.name}. ${sayKit(k)}`).join("\n") || "They have none yet. Each one is a folder in ~/.plan-to-video/styles.";
+      const k = kit(home(), id);
+      if (!step?.length) return file ? page(k, file) : kitGuide(k);
+      const dir = need(folder);
+      return patient(`${dir}|${id}|${step.join(" ")}`, `${k.name}, ${step[0]}`, async () => (await run(...command(k, step, python()), dir)).slice(-8000) || "done");
     }),
   keep_style: tool("Keep a studied video as a style. mine: private, on their computer, for videos they like. shared: the open library, only for proven videos, and only if they agreed.",
     { video: S, to: { ...S, enum: ["mine", "shared"] }, title: S, creator: S, url: S, category: { ...S, enum: CATEGORIES }, liked_for: { ...S, description: "mine: what they said they like" },
@@ -325,7 +340,7 @@ export const TOOLS = {
     return patient(`${dir}|render|${!!full}`, full ? "rendering final.mp4" : "rendering draft.mp4", async () => {
       const done = await node("draft.mjs", ["transcript.cuts.json", ...(full ? ["--full"] : [])], dir);
       const found = check(dir, join(dir, full ? "final.mp4" : "draft.mp4"), full);
-      if (existsSync(join(dir, "plan.json"))) found.push(...drift(json(join(dir, "plan.json")), json(join(dir, "transcript.cuts.json")), probe(join(dir, full ? "final.mp4" : "draft.mp4")).duration, json(join(home(), "style.json"))));
+      if (existsSync(join(dir, "plan.json"))) found.push(...drift(json(join(dir, "plan.json")), json(join(dir, "transcript.cuts.json")), probe(join(dir, full ? "final.mp4" : "draft.mp4")).duration, wanted(dir)));
       if (full) score(HOME, used, !found.length);
       return `${done}\n${found.length ? `Checks found:\n${found.slice(0, 12).join("\n")}\nFix what you can with edit.` : "Checks passed: cuts, captions, reading time, lengths, black frames, loudness. Lip sync and taste still need their eyes."}`;
     });

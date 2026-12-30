@@ -1,5 +1,5 @@
 {
- "about": "Limits code checks on every plan and render. They are starting points, not laws: a person's own `limits` and `rules` in style.json win. pace: cuts a minute, [low, high]. hold: longest seconds one picture may stay (someone to camera may stay twice as long). sfx: most effects a minute. untested: no studied video in that category yet, so be ready to change it.",
+ "about": "Limits code checks on every plan and render. They are starting points, not laws: a person's own `limits` and `rules` in style.json win. pace: usual cuts a minute, [low, high]; only going over is refused, because calm is allowed. hold: longest seconds one picture may stay (someone to camera may stay twice as long). sfx: most effects a minute. untested: no studied video in that category yet, so be ready to change it.",
  "all": {
   "text_words": 6,
   "graphic": [
@@ -12,6 +12,7 @@
   "do": [
    "One thing to look at at a time",
    "Every cut, sound and movement has a reason you can say",
+   "Simple is elegant, and brilliance is only brilliance when it is rare",
    "Show the real thing before a drawing of it",
    "The point is clear with the sound off, and with the picture off",
    "Words stay up long enough to read twice"
@@ -25,6 +26,83 @@
    "Footage, music or fonts without the right to use them",
    "A copy of the reference: borrow habits, not shots"
   ]
+ },
+ "balance": {
+  "about": "Every style has a too little, a just right and a too much. Just right is the default for every video; a person can turn all of it, or one part, down or up with `amount`. To find it: name what makes the style that style, see how often and how quick good videos do each thing, keep every one of those things, then do it a little less often. Quick stays quick: only the count comes down. Learned from one edit made three times on the same words and judged by a person: per minute, 57 changes and 32 zooms was too much, 23 and 2 was too little (and slow), 29 and 9 was perfect. The text was the same in all three. The lines for each genre are judgement until a person has compared three edits there too.",
+  "zooms_per_min": [
+   3,
+   15
+  ],
+  "parts": {
+   "cuts": [
+    "the picture stays after its point is made",
+    "it changes when the thought changes: a quick run, then a hold",
+    "it changes before it can be read"
+   ],
+   "zooms": [
+    "none, or slow drifts: soft and dull",
+    "a quick jump on a word that matters, then a hold; perhaps once closer, then out and stay",
+    "in and out on every phrase, each undoing the last"
+   ],
+   "sounds": [
+    "big moments land in silence",
+    "one on each moment that matters, quiet between",
+    "one on every cut and word, so none is heard"
+   ],
+   "text": [
+    "a name, number or key word is missed",
+    "a few words, only what should be remembered",
+    "the speech written out, always something to read"
+   ],
+   "animations": [
+    "nothing to remember afterwards",
+    "one or two special ones, each because the story needs it, quick and then still",
+    "the same clever move again and again until it is normal"
+   ],
+   "effects": [
+    "the style loses its signature",
+    "the style's own signature, kept for a turn or a reveal",
+    "flashes, shakes and blur on every cut"
+   ]
+  },
+  "styles": {
+   "tutorial": [
+    "you can follow it with your own hands",
+    "a long still screen and a voice",
+    "point at the step, jump in where it is small, hold while they do it",
+    "a zoom, label and click sound on every step"
+   ],
+   "commentary": [
+    "a quick mind reacting to real things",
+    "one person talking, nothing shown",
+    "quick runs of real pages and jokes, then the face while it gets serious",
+    "a joke, clip and sound on every line, so no point lands"
+   ],
+   "documentary": [
+    "real evidence and a question that pulls",
+    "stock pictures under a voice",
+    "proof shown as it is said, one signature move for each reveal, silence before the big one",
+    "papers, maps and flashes for every fact, so none feels important"
+   ],
+   "animation": [
+    "one drawn world where shapes become the idea",
+    "slides that fade in",
+    "one thing changes for each idea, then rests so it can be understood",
+    "everything moves at once and never rests"
+   ],
+   "podcast": [
+    "two real people and what they said",
+    "one locked camera",
+    "cut on who matters now, go closer on the line that matters, leave the pauses in",
+    "a zoom on every word, bouncing captions, sounds under a story"
+   ],
+   "product-demo": [
+    "the real product doing one clever thing",
+    "a screen recording with music",
+    "one object leads through it, half a second of movement, then still",
+    "every feature flying past with a glow and a whoosh"
+   ]
+  }
  },
  "styles": {
   "tutorial": {
@@ -94,7 +172,7 @@
    "sfx": 14,
    "do": [
     "Design the last held frame first",
-    "Overlap the moves: several things still moving half way through",
+    "Inside one move, overlap its layers, then let it rest",
     "Arrive fast, settle softly, then hold still for about half a second",
     "Sound lands on the exact frame of the contact",
     "One look for every picture, as if one person drew them"
