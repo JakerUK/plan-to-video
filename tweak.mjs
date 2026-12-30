@@ -1,7 +1,7 @@
 // Small changes made by hand in the studio window. No AI, so no tokens: the same edit and render the AI uses.
 import assert from "node:assert";
 import { execFile } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync, constants } from "node:fs";
 import { homedir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -24,12 +24,16 @@ export function desk(dir) {
 
 const files = (dir) => (existsSync(dir) ? readdirSync(dir, { recursive: true }).filter((f) => f.endsWith(".json")).map((f) => join(dir, f)) : []);
 const styles = () => [...files(join(ROOT, "styles")), ...files(join(home(), "styles"))];
+// what a picked style changes
+const LOOK = ["colors", "font", "weight", "radius", "animation", "reveal", "tilt", "glow", "glowAt", "shadow", "room", "captionColor", "references"];
+const look = (s) => Object.fromEntries(LOOK.filter((k) => s[k] !== undefined).map((k) => [k, s[k]]));
 export function library() {
-  const current = existsSync(join(home(), "style.json")) ? JSON.stringify(json(join(home(), "style.json"))) : "";
+  const mine = existsSync(join(home(), "style.json")) ? json(join(home(), "style.json")) : {};
+  const used = (s) => Object.entries(look(s)).every(([k, v]) => JSON.stringify(mine[k]) === JSON.stringify(v));
   return {
     // the filters come from the library's own words for things
     categories: Object.keys(json(join(ROOT, "references", "tags.json")).category),
-    styles: styles().map((f) => { const s = json(f); return { mine: f.startsWith(home()), name: basename(f, ".json"), description: s.description ?? "", colors: Object.values(s.colors ?? {}).slice(0, 5), ground: s.colors?.ground, ink: s.colors?.ink, accent: s.colors?.anchor, current: JSON.stringify(s) === current }; }),
+    styles: styles().map((f) => { const s = json(f); return { mine: f.startsWith(home()), name: basename(f, ".json"), description: s.description ?? "", colors: Object.values(s.colors ?? {}).slice(0, 5), ground: s.colors?.ground, ink: s.colors?.ink, accent: s.colors?.anchor, current: used(s) }; }),
     sounds: Object.keys(json(join(ROOT, "sounds.json")).organic),
     ideas: files(join(ROOT, "references", "library")).map((f) => { const e = json(f); const { length, ...tags } = e.tags ?? {}; return { title: e.title, creator: e.creator, category: e.category, length: length?.[0], tags: Object.values(tags).flat().filter((t) => t !== "not-studied"), url: /^https:\/\//.test(e.url) ? e.url : null, summary: e.notes?.summary ?? "", borrow: e.borrow ?? [] }; }),
   };
@@ -161,8 +165,12 @@ async function apply(dir, a) {
     assert(file, "no such style");
     mkdirSync(home(), { recursive: true });
     const current = join(home(), "style.json");
-    if (existsSync(current)) copyFileSync(current, join(home(), "style.previous.json"));
-    copyFileSync(file, current);
+    if (!existsSync(current)) copyFileSync(file, current);
+    else {
+      // only the look changes: their rules, music, subtitle font, background and screen stay. The first original is kept for good
+      try { copyFileSync(current, join(home(), "style.original.json"), constants.COPYFILE_EXCL); } catch (e) { if (e.code !== "EEXIST") throw e; }
+      writeFileSync(current, JSON.stringify({ ...json(current), ...look(json(file)) }, null, 1));
+    }
     if (existsSync(cuts(dir))) await render(dir);
     return { ok: true };
   }

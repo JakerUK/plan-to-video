@@ -145,7 +145,8 @@ export function keeps(cuts, duration, fps, speed = []) {
     const edges = [a, ...speed.flatMap((s) => [frame(s.start), frame(s.end)]).filter((t) => t > a && t < b).sort((x, y) => x - y), b];
     return edges.slice(1).flatMap((end, i) => {
       const from = edges[i], rate = speed.find((s) => frame(s.start) <= from && frame(s.end) >= end)?.rate ?? 1;
-      return end > from ? [rate === 1 ? [from, end] : [from, end, rate]] : [];
+      // the rate is nudged so the part lasts whole frames: otherwise sound slips against the picture, more with every part
+      return end > from ? [rate === 1 ? [from, end] : [from, end, ((end - from) * fps) / Math.max(1, Math.round(((end - from) * fps) / rate))]] : [];
     });
   });
 }

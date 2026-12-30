@@ -458,3 +458,40 @@ console.log("all good");
   rmSync(dir, { recursive: true, force: true });
   console.log("speed and transitions: ok");
 }
+// speed parts keep lips and sound together, a picked style leaves their own choices, a cut put back drops its transition
+{
+  const { tweak } = await import("./tweak.mjs");
+  const { edit } = await import("./mcp.mjs");
+  const dir = mkdtempSync(join(tmpdir(), "sync-")), home = process.env.PLAN_TO_VIDEO_HOME;
+  execFileSync("ffmpeg", ["-v", "error", "-f", "lavfi", "-i", "color=black:s=160x90:r=30:d=20,drawbox=c=white:t=fill:enable='lt(mod(t,2),0.2)'", "-f", "lavfi", "-i", "aevalsrc='if(lt(mod(t,2),0.2),sin(6283*t),0)':s=48000:d=20", join(dir, "take.mp4")]);
+  writeFileSync(join(dir, "words.json"), JSON.stringify({ duration: 20, words: [] }));
+  const speed = Array.from({ length: 9 }, (_, i) => ({ start: 2 * i + 0.4, end: 2 * i + 1.37, rate: 1.3 }));
+  writeFileSync(join(dir, "transcript.cuts.json"), JSON.stringify({ source: "take.mp4", transcript: "words.json", cuts: [], maybe: [], music: "none", speed }));
+  execFileSync(process.execPath, [join(import.meta.dirname, "draft.mjs"), "transcript.cuts.json"], { cwd: dir, env: { ...process.env, PLAN_TO_VIDEO_HOME: dir } });
+  const read = (args) => execFileSync("ffmpeg", ["-v", "error", "-i", join(dir, "draft.mp4"), ...args, "-"], { maxBuffer: 1 << 28 });
+  const bright = read(["-vf", "scale=1:1,format=gray", "-f", "rawvideo"]), wave = read(["-vn", "-ac", "1", "-ar", "8000", "-f", "s16le"]);
+  const rises = (on, n, step) => Array.from({ length: n }, (_, i) => i).filter((i) => on(i) && !on(i - 1)).map((i) => i * step);
+  const flashes = rises((i) => i >= 0 && bright[i] > 128, bright.length, 1 / 30);
+  const loud = (i) => i >= 0 && Array.from({ length: 80 }, (_, j) => i * 80 + j).some((j) => j * 2 < wave.length && Math.abs(wave.readInt16LE(j * 2)) > 4000);
+  const beeps = rises(loud, Math.floor(wave.length / 160), 0.01);
+  assert.equal(beeps.length, flashes.length);
+  const worst = Math.max(...flashes.map((t, i) => Math.abs(t - beeps[i] - (flashes[0] - beeps[0]))));
+  assert(worst < 0.012, `sound slips ${Math.round(worst * 1000)} ms against the picture`);
+
+  process.env.PLAN_TO_VIDEO_HOME = dir;
+  writeFileSync(join(dir, "style.json"), JSON.stringify({ colors: { ground: "#000000" }, rules: ["no zooms"], captionFont: "Geist", music: "mine.mp3", screen: "window" }));
+  writeFileSync(join(dir, "transcript.cuts.json"), JSON.stringify({ source: "take.mp4", transcript: "words.json", cuts: [{ start: 4, end: 5 }], maybe: [], transitions: [{ at: 4, kind: "zoom" }] }));
+  edit(dir, { remove: [0] });
+  assert.deepEqual(JSON.parse(readFileSync(join(dir, "transcript.cuts.json"), "utf8")).transitions, []);
+  rmSync(join(dir, "transcript.cuts.json"));
+  await tweak(dir, { op: "style", name: "warm-paper" });
+  await tweak(dir, { op: "style", name: "calm-dark" });
+  const now = JSON.parse(readFileSync(join(dir, "style.json"), "utf8"));
+  assert.deepEqual([now.rules, now.captionFont, now.music, now.screen], [["no zooms"], "Geist", "mine.mp3", "window"]);
+  assert.notEqual(now.colors.ground, "#000000");
+  assert.equal(JSON.parse(readFileSync(join(dir, "style.original.json"), "utf8")).colors.ground, "#000000");
+  if (home === undefined) delete process.env.PLAN_TO_VIDEO_HOME;
+  else process.env.PLAN_TO_VIDEO_HOME = home;
+  rmSync(dir, { recursive: true, force: true });
+  console.log("sync, style and leftovers: ok");
+}

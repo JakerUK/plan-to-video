@@ -17,7 +17,7 @@
 import assert from "node:assert";
 import { execFile, execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { cpSync, existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -208,12 +208,29 @@ const loudness = (file) => {
 const nvenc = () => !spawnSync("ffmpeg", ["-v", "error", "-f", "lavfi", "-i", "color=s=256x256:d=0.1", "-c:v", "h264_nvenc", "-f", "null", "-"]).status;
 const ffmpeg = (args, cwd, timeout = 0) => new Promise((done, fail) => execFile("ffmpeg", args, { cwd, maxBuffer: 1 << 26, timeout, killSignal: "SIGKILL" }, (e, _, err) => (e ? fail(Object.assign(new Error(err.slice(-1500) || "the renderer stopped responding"), { stalled: e.killed })) : done())));
 
+// one render of a video at a time: the studio window and the AI would otherwise write the same files together.
+// The lock names its process, so one left by a stopped render is taken over.
+async function alone(lock) {
+  for (;;) {
+    try { writeFileSync(lock, String(process.pid), { flag: "wx" }); break; } catch (e) { if (e.code !== "EEXIST") throw e; }
+    let running = true;
+    try { process.kill(Number(readFileSync(lock, "utf8")), 0); } catch (e) { running = e.code === "EPERM"; }
+    if (running) await new Promise((r) => setTimeout(r, 500));
+    else rmSync(lock, { force: true });
+  }
+  process.on("exit", () => rmSync(lock, { force: true }));
+}
+
+// ffmpeg keeps a frame whose time is before the limit: a time rounded up drops or adds one, and the sound slips against it
+const down = (t) => (Math.floor(t * 1e6 + 1e-3) / 1e6).toFixed(6);
+
 async function main(args) {
   const full = args.includes("--full");
   const file = args.find((x) => !x.startsWith("--"));
   assert(file, "usage: node draft.mjs transcript.cuts.json [--full]");
-  const edit = JSON.parse(readFileSync(file, "utf8"));
   const dir = dirname(resolve(file));
+  await alone(join(dir, ".rendering"));
+  const edit = JSON.parse(readFileSync(file, "utf8"));
   // a track hidden in the studio window stays on the timeline but is left out of the picture and sound
   const off = new Set(edit.hidden ?? []);
   const on = { ...edit, ...Object.fromEntries(["shots", "text", "graphics", "sfx"].filter((k) => off.has(k)).map((k) => [k, []])), ...(off.has("music") ? { music: "none" } : {}) };
@@ -278,7 +295,7 @@ async function main(args) {
     const rate = span[2] ?? 1;
     if (!off.has("camera")) Object.assign(p, joins(kept, index, edit.transitions));
     const stamps = [edit.source, ...p.shots.map((s) => s.file)].map((f) => statSync(f).mtimeMs);
-    const name = createHash("sha1").update(JSON.stringify([2, span, p, stamps, height, shape, edit.face, at(edit.source), style, colour, gpu])).digest("hex").slice(0, 16);
+    const name = createHash("sha1").update(JSON.stringify([3, span, p, stamps, height, shape, edit.face, at(edit.source), style, colour, gpu])).digest("hex").slice(0, 16);
     const out = join(cache, `${name}.mkv`);
     if (existsSync(out)) return `${name}.mkv`;
     const length = (span[1] - span[0]) / rate;
@@ -287,8 +304,8 @@ async function main(args) {
     const face = Math.min(1, Math.max(0, Number(edit.face ?? 0.5)));
     const camera = tall ? `scale=${width}:${height}:force_original_aspect_ratio=increase,crop=${width}:${height}:'min(max(iw*${face}-ow/2,0),iw-ow)':(ih-oh)/2,setsar=1,fps=${fps}` : fit;
     const frames = p.frames ?? [];
-    const graph = [`[0:v]setpts=(PTS-STARTPTS)/${rate},${colour ? `${colour},` : ""}${camera}[base]`];
-    const inputs = ["-ss", span[0].toFixed(4), "-t", (span[1] - span[0]).toFixed(4), "-i", at(edit.source)];
+    const graph = [`[0:v]setpts=(PTS-STARTPTS)/${rate},${colour ? `${colour},` : ""}${camera}${rate === 1 ? "" : ",tpad=stop_mode=clone:stop_duration=1"}[base]`];
+    const inputs = ["-ss", down(span[0]), "-t", down(span[1] - span[0]), "-i", at(edit.source)];
     let input = 0, layer = 0, base = "base";
     // a transition is made from the camera either side of the cut, borrowing footage the cut removed
     for (const [side, j] of Object.entries(p.join ?? {})) {
@@ -364,14 +381,14 @@ async function main(args) {
     writeFileSync(join(cache, `${name}.ass`), ass(p.captions, style, p.text, shape));
     graph.push(`[v${layer}]subtitles=${name}.ass${fonts ? ":fontsdir=fonts" : ""}[v]`);
     const effects = p.sfx.map((x) => ({ ...x, ...sound(x.name) }));
-    graph.push(`[0:a]${rate === 1 ? "" : `atempo=${Math.sqrt(rate)},atempo=${Math.sqrt(rate)},`}afade=t=in:d=0.008,afade=t=out:st=${Math.max(length - 0.008, 0).toFixed(3)}:d=0.008,aresample=48000${effects.length ? "[voice]" : "[a]"}`);
+    graph.push(`[0:a]${rate === 1 ? "" : `atempo=${Math.sqrt(rate)},atempo=${Math.sqrt(rate)},apad,atrim=end=${length.toFixed(6)},`}afade=t=in:d=0.008,afade=t=out:st=${Math.max(length - 0.008, 0).toFixed(3)}:d=0.008,aresample=48000${effects.length ? "[voice]" : "[a]"}`);
     effects.forEach((x, i) => graph.push(`[${input + 1 + i}:a]atrim=start=${Number(x.trim) || 0},asetpts=PTS-STARTPTS,aresample=48000,adelay=${Math.round(x.at * 1000)}:all=1,volume=${Number(x.volume)}[x${i}]`));
     if (effects.length) graph.push(`[voice]${effects.map((_, i) => `[x${i}]`).join("")}amix=inputs=${effects.length + 1}:duration=first:normalize=0[a]`);
     inputs.push(...effects.flatMap((x) => ["-i", at(join(HERE, x.file))]));
     jobs.push(async () => {
       // PCM sound in the parts: AAC pads each file, and the joins would drift
       // ffmpeg now and then stalls for good: a part that takes far too long is stopped and tried once more
-      const run = () => ffmpeg(["-v", "error", "-y", ...inputs, "-filter_complex", graph.join(";"), "-map", "[v]", "-map", "[a]", "-t", length.toFixed(4),
+      const run = () => ffmpeg(["-v", "error", "-y", ...inputs, "-filter_complex", graph.join(";"), "-map", "[v]", "-map", "[a]", "-t", down(length),
         ...codec, "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv", "-c:a", "pcm_s16le", "-ar", "48000", `${name}.tmp.mkv`], cache, Math.round(90_000 + length * (full ? 60_000 : 20_000)));
       await run().catch((e) => (e.stalled ? run() : Promise.reject(e)));
       renameSync(join(cache, `${name}.tmp.mkv`), out); // a stopped render never leaves a half part behind
