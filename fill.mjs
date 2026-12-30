@@ -269,7 +269,7 @@ async function group() {
       const good = fits && look.effect_level >= 2 && look.sound_level >= 1 && look.cost !== "big" && look.seconds <= 1500;
       console.log(`${good ? "fits" : "no"}: ${e.title} (${e.creator}${e.short ? ", Short" : ""}) | ${look.effects.slice(0, 120)}`);
       g.seen.push(e.id);
-      if (good) queue.push({ id: e.id, title: e.title, creator: e.creator, place: `${e.short ? "Short" : "Video"} from the channel's own list`, group: g.name, reach: { views: e.views, usual: e.usual }, look });
+      if (good) queue.push({ id: e.id, title: e.title, creator: e.creator, place: `${e.short ? "Short" : "Video"} from the channel's own list`, group: g.name, reach: { views: e.views, usual: e.usual, checked: new Date().toISOString().slice(0, 10) }, look });
     } catch (x) { if (trouble(e.title, x)) break; }
     write(GROUPS, all); write(QUEUE, queue);
     await wait(GAP);
