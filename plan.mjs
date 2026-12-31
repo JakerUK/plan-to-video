@@ -36,6 +36,7 @@ export function balance(category, style = {}) {
   const [is, ...of] = BALANCE.styles[category] ?? [], three = (x) => `${x[1]} (too little: ${x[0]}; too much: ${x[2]})`;
   return [
     "Just right: keep everything that makes the style that style, do each a little less often, and keep it quick. Big picture first: how often, how quick.",
+    `Opening: ${BALANCE.opening}`,
     is && `What makes ${category} work: ${is}. Just right: ${three(of)}.`,
     ...Object.entries(BALANCE.parts).map(([k, x]) => { const n = level(style, k); return n === 1 ? `- ${k}: ${three(x)}.` : `- ${k}: they want ${AMOUNT[n]}. Just right is ${x[1]}. Go ${n ? "well past" : "well under"} that, but stop before ${n ? "it hides the point" : "the style is gone"}.`; }),
   ].filter(Boolean).join("\n");
@@ -116,6 +117,9 @@ export function taste(p, style = {}) {
       out.push(`${part[0].toUpperCase()}${part.slice(1)}: ${Math.round(rate)} a minute, ${["on the low side", "in the middle", "on the high side"][is]} (middle is about ${Math.round(a)} to ${Math.round(z)})${want === 1 ? "" : `; they asked for ${LEVELS[want] === "lot" ? "a lot" : "a little"}`}.`);
     }
   }
+  // the opening is usually the quickest part: said, never refused
+  const end = all.at(-1).end, open = Math.min(20, end / 4), rate = (from, until) => all.filter((b) => b.start > from - 0.01 && b.start > 0 && b.start < until - 0.01).length / (until - from);
+  if (end >= 30 && rate(0, open) <= rate(open, end)) out.push("The opening is no quicker than the rest. Fast is usual there: speed it up, or say why it is calm.");
   return [...out, `Calm for ${Math.round((100 * calm) / all.at(-1).end)}% of the time.`];
 }
 
