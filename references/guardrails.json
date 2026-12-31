@@ -29,6 +29,7 @@
  },
  "balance": {
   "about": "Every style has a too little, a just right and a too much. Just right is the default for every video; a person can turn all of it, or one part, down or up with `amount`. To find it: name what makes the style that style, see how often and how quick good videos do each thing, keep every one of those things, then do it a little less often. Quick stays quick: only the count comes down. Learned from one edit made three times on the same words and judged by a person: per minute, 57 changes and 32 zooms was too much, 23 and 2 was too little (and slow), 29 and 9 was perfect. The text was the same in all three. The lines for each genre are judgement until a person has compared three edits there too.",
+  "opening": "Fast in nine videos out of ten: about the first 15 to 30 seconds change picture clearly quicker than the rest, one point after another, each still long enough to read. Never frantic. Then it settles into just right. Keep it calm only if they ask, or if the story opens better in silence, and say why.",
   "zooms_per_min": [
    3,
    15
