@@ -17,6 +17,10 @@
    "sound_level": 2,
    "cost": "big",
    "why_not": "Mostly features raw macro footage of insects with basic lower third text titles."
+  },
+  "judged": {
+   "yes": false,
+   "reason": "It relies on filming exotic/rare live animals and a massive vivarium rather than computer-made editing effects."
   }
  },
  {
@@ -94,6 +98,10 @@
    "sound_level": 2,
    "cost": "computer",
    "why_not": "Mostly talking head shots interspersed with recurring 3D solar system comparison graphics."
+  },
+  "judged": {
+   "yes": false,
+   "reason": "The video has a slow, cinematic pace rather than the required snappy pacing and dynamic editing effects."
   }
  },
  {
@@ -137,6 +145,10 @@
    "sound_level": 2,
    "cost": "phone",
    "why_not": "It relies entirely on presenter-to-camera filming with standard jump cuts and basic on-screen subtitles."
+  },
+  "judged": {
+   "yes": false,
+   "reason": "Lacks designed visual editing effects; fast pace, charismatic delivery, and simple zoom transitions are not enough."
   }
  },
  {
@@ -158,6 +170,11 @@
    "sound_level": 2,
    "cost": "big",
    "why_not": "The video relies primarily on physical action shots and talking head footage rather than animation."
+  },
+  "file": "references/library/product-demo/unnecessary-inventions-i-turned-one-of-my-cvs-receipts-into-a-50-foot.json",
+  "judged": {
+   "yes": false,
+   "reason": "It relies on an interesting premise and narration rather than sustained, designed editing effects and impactful sound design."
   }
  },
  {
@@ -185,6 +202,10 @@
    "sound_level": 2,
    "cost": "computer",
    "why_not": "Much of the runtime is unedited vlog footage with stationary camera."
+  },
+  "judged": {
+   "yes": false,
+   "reason": "This video involves extensive travel and multiple people across Japan, rather than being made at home by one person."
   }
  },
  {
@@ -276,6 +297,10 @@
    "sound_level": 3,
    "cost": "computer",
    "why_not": "The collage style relies heavily on standard cutout motion graphics and repetitive loops."
+  },
+  "judged": {
+   "yes": true,
+   "reason": "The video features designed motion graphics, 3D animations, and synchronized sound effects achievable by a solo creator."
   }
  },
  {
@@ -304,7 +329,8 @@
    "sound_level": 2,
    "cost": "computer",
    "why_not": "It relies heavily on standard motion graphics templates and repetitive flowcharts."
-  }
+  },
+  "tries": 1
  },
  {
   "id": "ErGrHPD7o2E",
@@ -562,7 +588,8 @@
    "cost": "computer",
    "why_not": "Mostly webcam footage of the presenter and interviewee with basic paper cutout overlays."
   },
-  "tries": 1
+  "tries": 1,
+  "file": "references/library/documentary/nature-video-ai-learned-the-internet-s-prejudices-and-that-s-a-problem.json"
  },
  {
   "id": "ekWd5VxI4yk",
@@ -907,6 +934,102 @@
    "sound_level": 2,
    "cost": "computer",
    "why_not": "It relies heavily on standard webcam footage and talking head shots with basic captions."
+  }
+ },
+ {
+  "id": "VUSCH7nQGIM",
+  "title": "It's literally a clock made of tiny clocks",
+  "creator": "Hyperplexed",
+  "place": "Video from the channel's own list",
+  "group": "tech and gaming challenge",
+  "reach": {
+   "views": 362585,
+   "usual": 68513,
+   "checked": "2026-12-31"
+  },
+  "look": {
+   "seconds": 332,
+   "category": "tutorial",
+   "about": "Building a clock made of smaller clocks using HTML and CSS",
+   "effects": "Animated code syntax blocks at 0:15, grid layout demonstrations at 0:43, clock hand angle mapping diagrams at 1:16",
+   "sounds": "Subtle mechanical click sounds during code animations at 0:15 and 0:43",
+   "made": 95,
+   "effect_level": 4,
+   "sound_level": 2,
+   "cost": "computer",
+   "why_not": "Mostly screencast code explanations with standard graphical overlays."
+  }
+ },
+ {
+  "id": "qO-Ctcvrd4s",
+  "title": "I Tried Apple as a Windows Person for a Year",
+  "creator": "Juxtopposed",
+  "place": "Video from the channel's own list",
+  "group": "tech and gaming challenge",
+  "reach": {
+   "views": 1303232,
+   "usual": 271267,
+   "checked": "2026-12-31"
+  },
+  "look": {
+   "seconds": 844,
+   "category": "commentary",
+   "about": "One year experience transitioning from Windows to the Apple ecosystem.",
+   "effects": "Quick transitions with animated icons and memes, moving text throughout, custom UI illustrations.",
+   "sounds": "Subtle UI clicks and transitions, background audio enhancement, meme audio snippets.",
+   "made": 50,
+   "effect_level": 3,
+   "sound_level": 2,
+   "cost": "computer",
+   "why_not": "Mostly desktop screen recordings with standard cuts, image overlays, and captions."
+  }
+ },
+ {
+  "id": "rba0WnXY3_w",
+  "title": "Unexpected score",
+  "creator": "Code Bullet",
+  "place": "Short from the channel's own list",
+  "group": "tech and gaming challenge",
+  "reach": {
+   "views": 77068,
+   "usual": 20953,
+   "checked": "2026-12-31"
+  },
+  "look": {
+   "seconds": 21,
+   "category": "commentary",
+   "about": "A streamer reacts to getting a high score in a game.",
+   "effects": "Animated character avatar with changing expressions and body movements throughout, plus dynamic captions synced to speech at 0:00-0:21.",
+   "sounds": "Subtle swoosh and ui chime sounds matching character poses and score display at 0:01 and 0:08.",
+   "made": 90,
+   "effect_level": 3,
+   "sound_level": 2,
+   "cost": "computer",
+   "why_not": "The game footage itself is standard screen capture with simple overlays."
+  }
+ },
+ {
+  "id": "ehAStJmx_Fo",
+  "title": "Using A.I. to DESTROY Minesweeper",
+  "creator": "Code Bullet",
+  "place": "Video from the channel's own list",
+  "group": "tech and gaming challenge",
+  "reach": {
+   "views": 5864006,
+   "usual": 2137449,
+   "checked": "2026-12-31"
+  },
+  "look": {
+   "seconds": 990,
+   "category": "product-demo",
+   "about": "Making an AI to beat Minesweeper and dominate leaderboards.",
+   "effects": "Animated character avatar gestures at 0:00, custom pixel art animations at 0:12, split-screen displays at 3:30",
+   "sounds": "Whoosh and click sound effects added to cursor movements",
+   "made": 40,
+   "effect_level": 2,
+   "sound_level": 2,
+   "cost": "computer",
+   "why_not": "Mostly screen recordings and a static cartoon avatar talking."
   }
  }
 ]

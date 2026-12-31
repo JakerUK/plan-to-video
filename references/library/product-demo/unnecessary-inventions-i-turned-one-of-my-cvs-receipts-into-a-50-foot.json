@@ -1,0 +1,186 @@
+{
+ "title": "I turned one of my CVS receipts into a 50 foot long rug",
+ "creator": "Unnecessary Inventions",
+ "url": "https://www.youtube.com/watch?v=utwV5cGcs5k",
+ "category": "product-demo",
+ "style": "tiny-story",
+ "tags": {
+  "length": [
+   "short-form"
+  ],
+  "orientation": [
+   "vertical"
+  ],
+  "voice": [
+   "on-camera",
+   "voice-only"
+  ],
+  "pace": [
+   "fast"
+  ],
+  "purpose": [
+   "entertaining"
+  ],
+  "topic": [
+   "design",
+   "culture"
+  ],
+  "feel": [
+   "playful",
+   "clean"
+  ],
+  "colour": [
+   "light",
+   "colourful"
+  ],
+  "camera": [
+   "handheld",
+   "static"
+  ],
+  "graphics": [
+   "screen-recording",
+   "object-in-hand"
+  ],
+  "transitions": [
+   "hard-cut"
+  ],
+  "sound": [
+   "quiet-music",
+   "few-effects"
+  ],
+  "hook": [
+   "problem",
+   "reveal"
+  ],
+  "structure": [
+   "story",
+   "step-by-step"
+  ]
+ },
+ "measured": {
+  "width": null,
+  "height": null,
+  "words_per_min": null,
+  "loudness_lufs": null,
+  "palette": [],
+  "seconds": 56,
+  "changes_per_min": 34.3
+ },
+ "notes": {
+  "summary": "A creator identifies the comical absurdity of long CVS receipts, recreates his receipt in design software, and manufactures a 50-foot rug.",
+  "hook": "The video opens with the presenter waving a ridiculously long receipt to camera, immediately setting up the comedic premise before revealing the rug.",
+  "pacing": "Fast-paced and brisk throughout, rapidly alternating between shopping b-roll, digital asset design screen captures, unboxing, and unrolling.",
+  "visuals": "Clean and well-lit interior studio shots combined with authentic point-of-view pharmacy footage and detailed screencasts of vector design work.",
+  "text": "Minimal on-screen text overlays, relying instead on high-contrast screen displays of the receipt typography and graphic design interface.",
+  "sound": "A cheerful background track underscores crisp spoken narration and diegetic Foley effects like box cutting and rolling out the carpet.",
+  "script": "Concise, problem-solution storytelling delivered in a witty deadpan tone that treats an absurd concept with extreme practical dedication."
+ },
+ "craft": {
+  "hook": "Presenter displays an endless CVS receipt to camera while stating the core frustration.",
+  "pacing": "Crisp one-second shot lengths during process steps, lingering longer on final payoff shots.",
+  "cuts": "Seamless jump cuts and action matches connecting each stage of production cleanly.",
+  "sfx": "Subtle natural Foley sounds including tape slicing, unboxing rustles, and carpet unrolling.",
+  "music": "Upbeat, playful instrumental backing track running steadily underneath the voiceover.",
+  "animation": "none",
+  "text": "No artificial graphics overlays; text is confined to physical receipts and software UI.",
+  "broll": "Fast observational clips documenting the CVS store visit, buying candy, and self-checkout.",
+  "colour": "Bright, natural white gallery studio lighting complemented by wood floors and red accents.",
+  "camera": "Wide tracking moves, low-angle floor mounts, and first-person POV perspective shots."
+ },
+ "borrow": [
+  "Contrast physical scale by juxtaposing small mundane source items against giant manufactured replicas.",
+  "Mount cameras directly onto physical props during unboxing or activation for immersive kinetic shots.",
+  "Build narrative momentum by inserting quick first-person retrieval footage before the design phase."
+ ],
+ "avoid": [
+  "Avoid lingering too long on software tutorials when the audience is waiting for the physical payoff.",
+  "Avoid cluttered captions that obscure the physical comedy and scale of the oversized prop."
+ ],
+ "story": [
+  [
+   0,
+   "shows long CVS receipt"
+  ],
+  [
+   2,
+   "unrolls CVS receipt rug"
+  ],
+  [
+   8,
+   "goes to CVS to buy a bag of Swedish Fish"
+  ],
+  [
+   19,
+   "designs the giant receipt"
+  ],
+  [
+   36,
+   "orders and unboxes the 50-foot rug"
+  ],
+  [
+   44,
+   "lays out the final CVS receipt rug"
+  ]
+ ],
+ "effects": [
+  {
+   "at": 28,
+   "looks": "Screen recording scrolls smoothly down an absurdly tall Illustrator canvas showing receipt coupons.",
+   "build": "Screen capture mouse scroll or pan tool over a 30000px high vector artboard, maintaining linear speed.",
+   "sound": "none"
+  },
+  {
+   "at": 45,
+   "looks": "Presenter shoves the giant rug roll forward, cutting immediately to a ground-level shot continuing the roll.",
+   "build": "Record a push from standing height, cut on forward momentum, match motion from floor-level camera.",
+   "sound": "Crisp swoosh and floor impact thud on contact"
+  },
+  {
+   "at": 46,
+   "looks": "The camera rolls smoothly along the floor with the unrolling rug, spinning the room dynamically.",
+   "build": "Fasten an action cam directly onto the rolling core facing outward as it unrolls across the floor.",
+   "sound": "Low mechanical rumbling and carpet fabric sliding on wood"
+  }
+ ],
+ "why": [
+  [
+   2,
+   "Cutting instantly from the paper receipt to the giant rolled rug preview hooks visual curiosity immediately."
+  ],
+  [
+   4,
+   "The wide perspective shot emphasizes scale as the rug stretches across the large open wood floor."
+  ],
+  [
+   14,
+   "Quick first-person perspective cut scanning the candy creates immediate relatable context for the story."
+  ],
+  [
+   28,
+   "Rapid screen scroll through the tall Illustrator artboard demonstrates the meticulous recreation effort."
+  ],
+  [
+   42,
+   "A punchy match on action showing the unboxing delivers tactile satisfaction and physical comedy."
+  ],
+  [
+   46,
+   "The rolling camera attached directly to the rug roll provides a novel, kinetic visual reveal."
+  ]
+ ],
+ "picked": "https://winners.webbyawards.com/2025/creators/creator-excellence/best-shortform-video/331980/the-cvs-receipt-rug-by-unnecessary-inventions",
+ "studied": {
+  "by": "gemini-3.8-flash",
+  "checked_by": "gemini-3.6-flash",
+  "on": "2026-12-31",
+  "parts": [
+   {
+    "kind": "the whole video",
+    "from": 0,
+    "to": 56,
+    "cuts_a_minute": 34.3
+   }
+  ]
+ },
+ "approved": "2026-12-29"
+}

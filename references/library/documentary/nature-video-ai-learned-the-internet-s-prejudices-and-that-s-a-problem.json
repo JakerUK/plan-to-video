@@ -1,0 +1,206 @@
+{
+ "title": "AI learned the internet's prejudices, and that's a problem",
+ "creator": "nature video",
+ "url": "https://www.youtube.com/watch?v=BGT7kuaruZY",
+ "category": "documentary",
+ "tags": {
+  "length": [
+   "long-form"
+  ],
+  "orientation": [
+   "horizontal"
+  ],
+  "voice": [
+   "on-camera"
+  ],
+  "pace": [
+   "steady",
+   "fast"
+  ],
+  "purpose": [
+   "informing",
+   "learning"
+  ],
+  "topic": [
+   "ai",
+   "tech",
+   "science"
+  ],
+  "feel": [
+   "playful",
+   "clean",
+   "warm"
+  ],
+  "colour": [
+   "light",
+   "colourful"
+  ],
+  "camera": [
+   "static"
+  ],
+  "graphics": [
+   "diagram",
+   "charts",
+   "b-roll"
+  ],
+  "transitions": [
+   "hard-cut"
+  ],
+  "sound": [
+   "quiet-music",
+   "few-effects"
+  ],
+  "hook": [
+   "reveal",
+   "problem"
+  ],
+  "structure": [
+   "investigation",
+   "story"
+  ]
+ },
+ "measured": {
+  "width": null,
+  "height": null,
+  "words_per_min": null,
+  "loudness_lufs": null,
+  "palette": [],
+  "seconds": 687,
+  "changes_per_min": null
+ },
+ "notes": {
+  "summary": "A science journalist explores how gender and age stereotypes propagate through search engines and AI models using paper-craft visuals and expert interviews.",
+  "hook": "The video opens with the presenter introducing herself as a woman on the internet, setting up the digital stereotypes she encounters.",
+  "pacing": "Fast-paced paper animations alternate with measured, articulate commentary from the presenter and the lead study researcher.",
+  "visuals": "Tactile collage stop-motion style with ripped paper, hand-drawn web browser borders, graph sketches, and cut-out bobblehead photos.",
+  "text": "Labels, search queries, and graph axes appear in a casual, hand-drawn font simulating pencil on textured construction paper.",
+  "sound": "Gentle acoustic plucking and light electronic beats support the dialogue alongside subtle paper shuffles and click sounds.",
+  "script": "Conversational yet rigorous science reporting that balances complex statistical research findings with humorous human banter."
+ },
+ "craft": {
+  "hook": "Presenter addresses camera candidly, framed by mock browser windows and troll comments.",
+  "pacing": "Snappy cutaways during introductory points give way to conversational pacing in interviews.",
+  "cuts": "Straight cuts between talking heads, moving paper collages, and data visualizations.",
+  "sfx": "Faint clicks and paper rustles punctuate new graphical elements appearing on paper backgrounds.",
+  "music": "Light, curious acoustic track maintains momentum underneath dialogue without overpowering.",
+  "animation": "Stop-motion style cardboard cutouts pop and slide in with slight jitter and drop shadows.",
+  "text": "Handwritten pencil-style titles, graph axes, and mock user comments.",
+  "broll": "Cut-out celebrity red-carpet portraits and stock portraits in Polaroid-style paper frames.",
+  "colour": "Warm neutral parchment tones accented with primary reds, blues, and natural plant greens.",
+  "camera": "Locked-off webcam-style medium close-ups of both speakers in home and office setups."
+ },
+ "borrow": [
+  "Using tactile paper textures and doodles to make abstract statistical models intuitive and friendly.",
+  "Keeping interview outtakes and genuine laughter to add warmth to technical academic topics.",
+  "Color-coding comparative data curves consistently across multiple graphical explanations."
+ ],
+ "avoid": [
+  "Letting video conference webcam quality look drab by neglecting cheerful graphics and clear pacing.",
+  "Over-animating text when simple sketched graphs convey the research finding faster."
+ ],
+ "story": [
+  [
+   0,
+   "introduces internet age and gender stereotypes"
+  ],
+  [
+   53,
+   "introduces research paper on age and gender distortion"
+  ],
+  [
+   92,
+   "explains IMDB and Google image analysis methods"
+  ],
+  [
+   308,
+   "explores word association patterns in text"
+  ],
+  [
+   407,
+   "compares online data with US census records"
+  ],
+  [
+   515,
+   "discusses artificial intelligence resume sorting bias"
+  ],
+  [
+   587,
+   "concludes on societal wisdom and AI implications"
+  ]
+ ],
+ "effects": [
+  {
+   "at": 2,
+   "looks": "Host video contracts into an illustrated torn-paper web browser frame as doodle elements appear.",
+   "build": "Scale down video layer into a masked card; overlay hand-drawn browser UI assets over paper texture background.",
+   "sound": "Subtle paper slide swoosh"
+  },
+  {
+   "at": 127,
+   "looks": "Caricature cutouts of male and female bodies with oversized heads pop beside an IMDb sketch.",
+   "build": "Mask out head and torso separately, animate scale bounce on appearance with drop shadow on parchment texture.",
+   "sound": "Quick light thud"
+  },
+  {
+   "at": 150,
+   "looks": "Polaroid cutout portraits spawn in sequence along a hand-drawn distribution arc.",
+   "build": "Step-by-step position and scale pop-in keyed to spoken names, following a path stroke.",
+   "sound": "Soft pop on each image landing"
+  }
+ ],
+ "why": [
+  [
+   2,
+   "Shrinking the host into a browser frame instantly grounds the topic visually in the online world."
+  ],
+  [
+   24,
+   "Rapid pop-in grid of diverse photo portraits effectively illustrates image search result variety."
+  ],
+  [
+   127,
+   "Bobblehead caricatures on paper mockups playfully explain the age disparity metrics."
+  ],
+  [
+   223,
+   "Split-screen reaction framing captures spontaneous natural rapport between journalist and researcher."
+  ],
+  [
+   378,
+   "Drawing the linear regression line over scatter plot dots neatly anchors the researcher's point."
+  ]
+ ],
+ "picked": "https://winners.webbyawards.com/2026/video-film/general-video-film/science-education/373148/would-chatgpt-hire-you-your-age-and-gender-matter",
+ "studied": {
+  "by": "gemini-3.8-flash",
+  "checked_by": "gemini-3.6-flash",
+  "on": "2026-12-31",
+  "parts": [
+   {
+    "kind": "the opening",
+    "from": 0,
+    "to": 30,
+    "cuts_a_minute": 12
+   },
+   {
+    "kind": "one of the best edited moments",
+    "from": 126,
+    "to": 171,
+    "cuts_a_minute": 12.7
+   },
+   {
+    "kind": "one of the best edited moments",
+    "from": 363,
+    "to": 408,
+    "cuts_a_minute": 6.7
+   },
+   {
+    "kind": "an ordinary stretch",
+    "from": 223,
+    "to": 253,
+    "cuts_a_minute": null
+   }
+  ]
+ },
+ "approved": "2026-12-29"
+}
