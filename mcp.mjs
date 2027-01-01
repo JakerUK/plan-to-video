@@ -269,7 +269,7 @@ export const TOOLS = {
     const found = search(query, ROOT, HOME, { category, length, look });
     found.forEach((n) => used.add(n.id));
     const notes = found.map((n) => `## ${n.title}  (${n.from}${n.trial ? ", on trial" : ""}${n.source ? `, ${n.source}` : ""})\n${n.text}`);
-    const music = /\b(music|song|track|tune)\b/i.test(query) ? tracks(query, json(join(ROOT, "references", "sound.json")).music).filter((m) => m.use !== "ask").slice(0, 3).map((m) => `- ${m.title}, ${m.artist}: ${USE[m.use]} (${m.licence}). ${m.note} ${m.url}${m.credit ? `\n  Credit: ${m.credit}` : ""}`) : [];
+    const music = /\b(music|song|track|tune)\b/i.test(query) ? tracks(query, json(join(ROOT, "references", "sound.json")).music).filter((m) => m.use !== "ask").slice(0, 6).map((m) => `- ${m.title}, ${m.artist}: ${USE[m.use]} (${m.licence}). ${m.note} ${m.url}${m.credit ? `\n  Credit: ${m.credit}` : ""}`) : [];
     // all of theirs, a line each: the AI picks by meaning, which matching words cannot
     const own = /\b(music|song|track|tune)\b/i.test(query) ? songs(HOME).map((t) => `- ${t.name}${t.artist ? `, ${t.artist}` : ""}: ${t.feel.join(", ")}. ${t.does} Use: ${t.when}.${t.path ? "" : " NO AUDIO FILE YET: ask them for it."}${t.rights ? ` Rights: ${t.rights}.` : ""}`) : [];
     // their own effects, only the few that fit
