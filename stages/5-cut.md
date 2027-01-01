@@ -9,7 +9,9 @@
    `graphics` where the words need help: read guide `graphics` first. `text` and `sfx` sparingly.
    **Sounds come only from their library** (`search` finds them). If none
    fits, leave the moment quiet, and offer two or three you made or found, played on that moment. Only one they say yes to
-   joins the library. Each effect lands on something seen, on its beat: no loose ticking. Not the same sound twice in a row.
+   joins the library. Picture and sound share one beat: an effect lands on something
+   seen, or the picture moves to the sound. With a steady sound, like a clock, put the cuts and movements on its ticks.
+   Not the same sound twice in a row.
    When they dislike one thing, change only that; the rest stays exactly as it was.
    Shorts: `shape: "tall"`, and set `face`.
 5. `render`. If it says STILL WORKING, call it again.
