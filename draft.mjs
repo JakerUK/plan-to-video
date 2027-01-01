@@ -90,6 +90,7 @@ export function tidy(adjust) {
 // text on screen: flat fade and a short rise, never a zoom
 const PLACES = { wide: { top: [960, 190], middle: [960, 520], bottom: [960, 860] }, tall: { top: [540, 420], middle: [540, 860], bottom: [540, 1400] } };
 const title = (t, accent, shape) => {
+  if (t.place === "credit") return `Dialogue: 1,${stamp(t.start)},${stamp(t.end)},Title,,0,0,0,,{\\an3\\pos(${FRAME[shape].w - 36},${FRAME[shape].h - 28})\\fs26\\b0\\bord2}${String(t.text).replace(/[{}\\]/g, "")}\n`;
   const at = PLACES[shape][t.place] ?? PLACES[shape].top, a = t.adjust ?? {};
   const x = at[0] + (a.x ?? 0), y = at[1] + (a.y ?? 0);
   const placed = `${a.scale ? `\\fscx${a.scale}\\fscy${a.scale}` : ""}${a.rotate ? `\\frz${-a.rotate}` : ""}${a.opacity === undefined ? "" : `\\alpha&H${Math.round(255 * (1 - a.opacity / 100)).toString(16).padStart(2, "0").toUpperCase()}&`}`;
@@ -140,6 +141,12 @@ export function joins(kept, i, transitions = []) {
   };
   const before = at(i - 1), after = at(i);
   return before || after ? { join: { before, after } } : {};
+}
+
+// whoever must be named for a picture is named bottom right while it shows: the maker and licence `broll` wrote down
+export function credits(shots, written) {
+  const owed = new Map([...written.matchAll(/^- (\S+): ".*" by (.+), (CC BY[^,]*), http/gm)].map(([, file, by, licence]) => [file, `${by}, ${licence}`]));
+  return shots.filter((s) => s.credit || owed.has(s.file)).map((s) => ({ text: s.credit ?? owed.get(s.file), start: s.start, end: s.end, place: "credit" }));
 }
 
 export function part([a, b], words, { shots = [], text = [], graphics = [], frames = [], most } = {}, to = (t) => t) {
@@ -330,7 +337,7 @@ function prepare(edit, at) {
     ...shots.filter((s) => s.box).map((s) => ({ kind: "window", title: s.title ?? "", box: s.box, length: long(s) })),
   ];
   drawn.forEach((g) => assert(g.length > 0.3, `"${g.title ?? g.text ?? g.kind}" sits in a part that is cut out: move it`));
-  return { off, on, words, duration, fps, W, H, shape, kept, to, shots, drawn };
+  return { off, on, words, duration, fps, W, H, shape, kept, to, shots, drawn, owed: credits(shots, existsSync(at("credits.md")) ? readFileSync(at("credits.md"), "utf8") : "") };
 }
 
 // the named clips on the studio window's timeline, worked out from the edit itself
@@ -373,7 +380,7 @@ async function main(args) {
   await alone(join(dir, ".rendering"));
   const edit = JSON.parse(readFileSync(file, "utf8"));
   const at = (p) => resolve(p).replaceAll("\\", "/"); // paths in the cut list are relative to where you run, as cut.mjs writes them
-  const { off, on, words, duration, fps, W, H, shape, kept, to, shots, drawn } = prepare(edit, at), tall = shape === "tall";
+  const { off, on, words, duration, fps, W, H, shape, kept, to, shots, drawn, owed } = prepare(edit, at), tall = shape === "tall";
   const height = tall ? (full ? 1920 : 854) : full ? H - (H % 2) : 480;
   const width = tall ? (full ? 1080 : 480) : Math.round((W * height) / H / 2) * 2;
   const cache = join(dir, full ? "parts-full" : "parts");
@@ -405,7 +412,7 @@ async function main(args) {
     const from = to(span[0]), till = to(span[1]), within = (list = []) => list.filter((r) => r.start < till && r.end > from);
     // a recording carries the zooms on it, timed from the first frame this part plays of it
     const zoomedShots = shots.map((s, i) => (within(zooms[i]).length ? { ...s, zoom: within(zooms[i]), zoomAt: +to(Math.max(span[0], s.start)).toFixed(4) } : s));
-    const p = part(span, words, { shots: zoomedShots, text: on.text, graphics: cards, frames: off.has("camera") ? [] : on.frames, most: tall ? 24 : 42 }, to);
+    const p = part(span, words, { shots: zoomedShots, text: [...(on.text ?? []), ...owed], graphics: cards, frames: off.has("camera") ? [] : on.frames, most: tall ? 24 : 42 }, to);
     if (!off.has("camera") && within(zooms.camera).length) (p.zoom = within(zooms.camera)), (p.zoomAt = +from.toFixed(4));
     if (off.has("captions")) p.captions = [];
     else if (edit.subtitles) p.subtitles = dress(edit.subtitles);

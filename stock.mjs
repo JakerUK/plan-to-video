@@ -22,8 +22,15 @@ export const commons = (found) => Object.values(found.query?.pages ?? {}).sort((
   id: `commons:${p.pageid}`, title: plain(p.title.replace(/^File:|\.\w+$/g, "")), kind: i.mime.split("/")[0], width: i.width, seconds: Math.round(i.duration ?? 0),
   licence: plain(i.extmetadata?.LicenseShortName?.value), by: plain(i.extmetadata?.Artist?.value) || "unknown", page: i.descriptionurl, file: i.url, small: i.thumburl,
 })).filter((x) => free(x.licence) && x.width >= (x.kind === "image" ? 1200 : 640));
-const COMMONS = { action: "query", format: "json", prop: "imageinfo", iiprop: "url|size|mime|extmetadata", iiextmetadatafilter: "LicenseShortName|Artist", iiurlwidth: 480 };
-const wiki = async (params) => commons(await (await ask("https://commons.wikimedia.org/w/api.php", { ...COMMONS, ...params })).json());
+const COMMONS = { action: "query", format: "json", prop: "imageinfo", iiprop: "url|size|mime|extmetadata", iiextmetadatafilter: "LicenseShortName|Artist", iiurlwidth: 500 };
+async function wiki(params) {
+  for (let tries = 3; tries; tries--) { // its search is often too busy for a moment
+    const found = await (await ask("https://commons.wikimedia.org/w/api.php", { ...COMMONS, ...params })).json();
+    if (!found.error) return commons(found);
+    await new Promise((done) => setTimeout(done, 2500));
+  }
+  throw new Error("Wikimedia Commons is too busy to search right now: try again in a minute");
+}
 
 const films = async (query) => (await (await ask("https://archive.org/advancedsearch.php", { q: `(${query.replace(/[^\p{L}\p{N} ]/gu, " ")}) AND collection:prelinger AND licenseurl:*publicdomain*`, "fl[]": "identifier,title,year", rows: 6, output: "json" })).json())
   .response.docs.map((d) => ({ id: `film:${d.identifier}`, title: plain(d.title), kind: "film", year: d.year, licence: "Public domain", by: "Prelinger Archives", page: `https://archive.org/details/${d.identifier}`, small: `https://archive.org/services/img/${d.identifier}` }));
@@ -80,5 +87,5 @@ export async function save(dir, id, name, at = 0, seconds = 8) {
   await run("ffmpeg", ["-v", "error", "-user_agent", headers["user-agent"], ...(x.kind === "image" ? [] : ["-ss", String(at)]), "-i", x.file, ...clip, file]);
   const line = `- ${out}: "${x.title}" by ${x.by}, ${x.licence}, ${x.page}\n`, credits = join(dir, "credits.md");
   if (!existsSync(credits) || !readFileSync(credits, "utf8").includes(line)) appendFileSync(credits, line);
-  return `Saved ${out}. Use it in edit's shots.${/^cc by/i.test(x.licence) ? " Its maker must be named: credits.md has the line for the description." : ""}`;
+  return `Saved ${out}. Use it in edit's shots.${/^cc by/i.test(x.licence) ? " Its maker is named bottom right while it shows, by itself; put the line from credits.md in the description too." : ""}`;
 }
