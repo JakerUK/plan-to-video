@@ -9,7 +9,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { keeps, probe, propose, remap, render, retime, silence } from "./cut.mjs";
 import { review, RULES } from "./review.mjs";
-import { check as checkSound, effects, find, music } from "./sound.mjs";
+import { check as checkSound, effects, families, find, music } from "./sound.mjs";
 import { missing, page, screen } from "./broll.mjs";
 import { draft, recipes } from "./recipes.mjs";
 import { outliers } from "./outliers.mjs";
@@ -88,6 +88,7 @@ for (const [name, set] of Object.entries(sfx)) {
 // sound: complete, free tracks come before ones that need permission, and nothing is lost to a plain word
 assert.deepEqual(checkSound(), []);
 assert.equal(find("funny vlog", music)[0].use, "credit");
+assert.deepEqual(families([{ name: "swoosh-01" }, { name: "pop" }, { name: "swoosh-02" }]).map((x) => [x.name, x.more]), [["swoosh-01", 1], ["pop", 0]]);
 assert(find("documentary", effects).length > 3);
 
 // recipes: every one gives a story that passes review, at every length and energy

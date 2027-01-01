@@ -14,7 +14,7 @@ import { grade as look, songs, sound, sounds, tune, tidy, TRANSITIONS } from "./
 import { keeps, probe } from "./cut.mjs";
 import { frames } from "./frames.mjs";
 import { dress, KINDS, valid } from "./graphics.mjs";
-import { USE, find as tracks } from "./sound.mjs";
+import { families, USE, find as tracks } from "./sound.mjs";
 import { direction, PARTS, readMix, saveMix, sayMix } from "./mix.mjs";
 import { command, guide as kitGuide, kit, kits, page, picture, sayKit } from "./kits.mjs";
 import { effects, GROUPS, search, spent } from "./library.mjs";
@@ -270,17 +270,20 @@ export const TOOLS = {
     found.forEach((n) => used.add(n.id));
     const notes = found.map((n) => `## ${n.title}  (${n.from}${n.trial ? ", on trial" : ""}${n.source ? `, ${n.source}` : ""})\n${n.text}`);
     const music = /\b(music|song|track|tune)\b/i.test(query) ? tracks(query, json(join(ROOT, "references", "sound.json")).music).filter((m) => m.use !== "ask").slice(0, 6).map((m) => `- ${m.title}, ${m.artist}: ${USE[m.use]} (${m.licence}). ${m.note} ${m.url}${m.credit ? `\n  Credit: ${m.credit}` : ""}`) : [];
-    // all of theirs, a line each: the AI picks by meaning, which matching words cannot
-    const own = /\b(music|song|track|tune)\b/i.test(query) ? songs(HOME).map((t) => `- ${t.name}${t.artist ? `, ${t.artist}` : ""}: ${t.feel.join(", ")}. ${t.does} Use: ${t.when}.${t.path ? "" : " NO AUDIO FILE YET: ask them for it."}${t.rights ? ` Rights: ${t.rights}.` : ""}`) : [];
+    // theirs: the ones they labelled by hand always, then those that fit
+    const mine = /\b(music|song|track|tune)\b/i.test(query) ? songs(HOME).map((t) => ({ ...t, moment: `${t.feel.join(" ")} ${t.when}` })) : [];
+    const fit = [...new Set([...mine.filter((t) => !t.guess?.length), ...tracks(query, mine)].map((t) => t.name))].slice(0, 12).map((n) => mine.find((t) => t.name === n));
+    const own = fit.map((t) => `- ${t.name}${t.artist ? `, ${t.artist}` : ""}: ${t.feel.join(", ")}${t.bpm ? `, about ${t.bpm} bpm` : ""}. ${t.does} Use: ${t.when}.${t.path ? "" : " NO AUDIO FILE YET: ask them for it."}${t.rights ? ` Rights: ${t.rights}.` : ""}`);
+    if (mine.length > fit.length) own.push(`${mine.length - fit.length} more. Search again with "music" and any of: ${[...new Set(mine.flatMap((t) => t.feel))].join(", ")}.`);
     // their own effects, only the few that fit
-    const pack = /\b(sfx|sounds?|effects?|\w*whoosh|swoosh|riser|click|music)\b/i.test(query) ? tracks(query, sounds(HOME).filter((x) => x.when).map((x) => ({ ...x, moment: `${x.when} ${x.kind} ${x.group}` }))).slice(0, 6) : [];
-    const effects = pack.map((x) => `- ${x.name} (${x.kind}, ${x.feel?.join(", ")}, ${x.seconds}s): ${x.when}`);
+    const pack = /\b(sfx|sounds?|effects?|\w*whoosh|swoosh|riser|click|music)\b/i.test(query) ? families(tracks(query, sounds(HOME).filter((x) => x.when).map((x) => ({ ...x, moment: `${x.when} ${x.kind} ${x.group}` })))) : [];
+    const effects = pack.slice(0, 8).map((x) => `- ${x.name} (${x.kind}, ${x.feel?.join(", ")}, ${x.seconds}s): ${x.when}${x.more ? `. ${x.more} more like it, take another each time: ${x.others.join(", ")}` : ""}`);
     if (pack[0]?.licence) effects.push(`Licence: ${pack[0].licence}`);
-    return [...notes, ...(effects.length ? [`## Their own sound effects: use the name in edit's sfx\n${effects.join("\n")}`] : []), ...(own.length ? [`## Their own songs, first choice: pick by feeling and moment, and use the name as edit's music\n${own.join("\n")}`] : []), ...(music.length ? [`## Music that fits (they download it)\n${music.join("\n")}`] : [])].join("\n\n") || "nothing found; try other words";
+    return [...notes, ...(effects.length ? [`## Their own sound effects: use the name in edit's sfx\n${effects.join("\n")}`] : []), ...(own.length ? [`## Their own songs, first choice: pick by feeling, moment and rights, and use the name as edit's music\n${own.join("\n")}`] : []), ...(music.length ? [`## Music that fits (they download it)\n${music.join("\n")}`] : [])].join("\n\n") || "nothing found; try other words";
   }),
   effects: tool(`Turns what they want to feel or see into single effects taken from good videos, with how to build each and a sound that fits. Read what they mean, not their words, and pick the one or two jobs that do it. ${Object.entries(GROUPS(ROOT)).map(([id, g]) => `${id}: ${g.does}`).join(". ")}.`, { groups: { type: "array", items: { type: "string", enum: Object.keys(GROUPS(ROOT)) } }, like: { ...S, description: "how it should look, in a few words" } }, ["groups"], ({ groups, like }) => {
     const found = effects(groups, ROOT, HOME, like), pack = sounds(HOME).filter((x) => x.when && !["game", "meme"].includes(x.group)).map((x) => ({ ...x, moment: `${x.when} ${x.kind} ${x.group}` }));
-    const heard = (e) => (/^none/i.test(e.sound) ? "" : ` Sound: ${e.sound}${((near) => (near.length ? ` In their pack: ${near.join(" or ")}.` : ""))(tracks(e.sound, pack).slice(0, 2).map((x) => x.name))}`);
+    const heard = (e) => (/^none/i.test(e.sound) ? "" : ` Sound: ${e.sound}${((near) => (near.length ? ` In their pack: ${near.join(" or ")}.` : ""))(families(tracks(e.sound, pack)).slice(0, 2).map((x) => x.name))}`);
     return found.length ? `${found.map((g) => `## ${g.id}: ${g.does}\n${g.list.map((e) => `- ${e.name}${e.past ? ` (they used it in ${e.past} video${e.past > 1 ? "s" : ""})` : ""}: ${e.does}. ${e.looks} Build: ${e.build}${heard(e)} Seen: ${e.url}`).join("\n") || "- no version studied yet"}`).join("\n\n")}\n\nUse a different version each time, in their own look and with their own pictures. Put its name in the beat's move.` : `no such group: use ${Object.keys(GROUPS(ROOT)).join(", ")}`;
   }),
   broll: tool("Find real footage and pictures anyone may use, and save them into the video. With query: a numbered sheet to choose from by eye. With id of a film: its moments. With id and name: saves it (for film and video only the seconds needed) and writes its credit.", { ...folder, query: { ...S, description: "what should be seen, in two or three plain words: filing cabinets" }, kind: { ...S, enum: ["image", "video", "film"], description: "film is old public domain footage, mostly 1930s to 1960s" }, id: S, name: { ...S, description: "b01-archive-room" }, at: { ...N, description: "seconds into it" }, seconds: N }, [], ({ folder, query, kind = "image", id, name, at, seconds }) =>

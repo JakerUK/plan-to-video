@@ -246,7 +246,7 @@ export function sounds(home = process.env.PLAN_TO_VIDEO_HOME || join(homedir(), 
   return [...list, ...own.filter((x) => !list.some((y) => y.name === x.name)).map((x) => ({
     name: x.name, group: x.group, file: join(home, "sfx", basename(x.file)), trim: num(x.trim), hit: num(x.hit_s), gain: num(x.gain_db), seconds: num(x.length_s),
     volume: 0.15 + 0.1 * (x.energy ?? 1), // every sound in a pack is levelled, so a bigger one starts a little louder
-    kind: x.kind, feel: x.feel, when: x.when, licence,
+    kind: x.kind, feel: x.feel, when: x.when, licence: x.licence ?? licence,
   }))];
 }
 // their own songs, labelled in their words: <home>/music/music.json. One without its audio yet can be found, not used
