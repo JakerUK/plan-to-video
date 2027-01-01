@@ -284,6 +284,16 @@ console.log("all good");
   console.log("effects: ok");
 }
 
+// stock: only what anyone may use, and sharp enough
+{
+  const { commons, free } = await import("./stock.mjs");
+  assert(["Public domain", "CC0", "CC BY 4.0", "CC BY-SA 3.0"].every(free) && !["CC BY-NC 2.0", "CC BY-ND 4.0", "Fair use", ""].some(free));
+  const p = (pageid, mime, width, licence) => ({ pageid, index: pageid, title: `File:Room ${pageid}.jpg`, imageinfo: [{ mime, width, url: "u", extmetadata: { LicenseShortName: { value: licence }, Artist: { value: "<a href='x'>Ann</a>" } } }] });
+  const got = commons({ query: { pages: { a: p(2, "image/jpeg", 3000, "CC0"), b: p(1, "image/jpeg", 400, "CC0"), c: p(3, "image/jpeg", 3000, "Fair use"), d: p(4, "image/svg+xml", 3000, "CC0") } } });
+  assert.deepEqual(got.map((x) => [x.id, x.by]), [["commons:2", "Ann"]]);
+  console.log("stock: ok");
+}
+
 // plan.mjs: a plan is whole, exact and inside the guardrails, and nothing is edited without a yes to that very plan
 {
   const { amounts, approve, brief, drift, gate, isApproved, limits, problems, save, taste } = await import("./plan.mjs");
