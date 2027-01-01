@@ -249,6 +249,11 @@ export function sounds(home = process.env.PLAN_TO_VIDEO_HOME || join(homedir(), 
     kind: x.kind, feel: x.feel, when: x.when, licence,
   }))];
 }
+// their own songs, labelled in their words: <home>/music/music.json. One without its audio yet can be found, not used
+export function songs(home) {
+  const list = join(home, "music", "music.json");
+  return existsSync(list) ? JSON.parse(readFileSync(list, "utf8")).tracks.map((t) => ({ ...t, path: t.file && [join(home, "music", basename(t.file))].find(existsSync) })) : [];
+}
 export function sound(name) {
   const list = sounds(), found = list.find((x) => x.name === name);
   const near = list.filter((x) => String(name).split("-").some((w) => w.length > 2 && x.name.includes(w))).slice(0, 8);
@@ -261,15 +266,16 @@ export const cues = (sfx, kept, to) => sfx.filter((x) => kept.some(([a, b]) => x
   const s = sound(x.name), start = to(x.at) - s.hit;
   return { file: s.file, at: +Math.max(0, start).toFixed(3), trim: +(s.trim + Math.max(0, -start)).toFixed(3), volume: +(Number(x.volume ?? s.volume) * 10 ** (s.gain / 20)).toFixed(4), ...(x.seconds > 0 ? { seconds: Number(x.seconds) } : {}) };
 });
-// quiet music under everything: { file, lufs, credit }, a file name, or "none". A name is looked for beside the video, then in <home>/music
+// quiet music under everything: { file, lufs, credit }, a file name, or "none". A name is looked for beside the video, then in <home>/music, as a file or as one of their songs
 export function tune(m, dir, home) {
   if (!m || m === "none") return null;
   const t = typeof m === "string" ? { file: m } : m;
-  const file = [resolve(dir, t.file), join(home, "music", basename(t.file))].find(existsSync);
-  assert(file, `no such music: ${t.file}`);
+  const own = songs(home).find((x) => x.name === t.file);
+  const file = [resolve(dir, t.file), join(home, "music", basename(t.file))].find(existsSync) ?? own?.path;
+  assert(file, own ? `"${own.name}" has no audio file yet: ask them for it` : `no such music: ${t.file}`);
   const lufs = Number(t.lufs ?? -38);
   assert(lufs <= -20 && lufs >= -60, "music lufs goes from -60 (barely there) to -20; the voice is at -14");
-  return { file, lufs, credit: t.credit };
+  return { file, lufs, credit: t.credit ?? own?.credit };
 }
 // reads the whole track, so once for each file: the live view asks after every change
 const loudness = (file) => once(file, "loudness", () => {
