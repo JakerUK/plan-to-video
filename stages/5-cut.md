@@ -7,6 +7,9 @@
    One `edit` with the rest, exactly as planned:
    `fix` misheard names. `shots` for screen recordings; `crop` off taskbars, `hide` keys, emails and names.
    `graphics` where the words need help: read guide `graphics` first. `text` and `sfx` sparingly.
+   **Sounds come only from their library** (`search` finds them). Never make one in code or fetch one on your own. If none
+   fits, leave the moment quiet and tell them what is missing. A new sound goes in only after they have heard it and said yes.
+   Never put the same sound on moments in a row.
    Shorts: `shape: "tall"`, and set `face`.
 5. `render`. If it says STILL WORKING, call it again.
    Fix what the checks and guardrails find.

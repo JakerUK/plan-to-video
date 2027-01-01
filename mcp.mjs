@@ -395,7 +395,7 @@ export const TOOLS = {
       text: many({ text: S, start: S, end: S, place: { ...S, enum: ["top", "middle"] }, accent: { type: "boolean" } }, ["text", "start", "end"], "a few words over the picture"),
       zooms: many({ start: S, end: S, scale: N, in: N, out: N, at: { type: "array", items: N }, on: S }, ["start", "end", "scale"], "zoom into the picture. scale 100-300 percent; in and out: ease seconds, default 0, a cut; at: [across, down] 0 to 1, default the face; on: camera or a shot number. Zooms that touch go straight from one to the next"),
       unzoom: { type: "array", items: { type: "integer" }, description: "remove these zooms, counted from 0 in time order" },
-      sfx: many({ name: { ...S, description: "click, swoosh, swoosh-out, key, land, pop, or one of their own that search found" }, at: { ...S, description: "the moment the hit lands" }, volume: N, seconds: { ...N, description: "stop a long one after this" } }, ["name", "at"]),
+      sfx: many({ name: { ...S, description: "only from the library, never made or fetched: click, swoosh, swoosh-out, key, land, pop, or one of their own that search found" }, at: { ...S, description: "the moment the hit lands" }, volume: N, seconds: { ...N, description: "stop a long one after this" } }, ["name", "at"]),
       music: { ...S, description: "a file name, or none. Theirs applies by itself" },
       grade: { ...S, description: "camera colour: clean, bright, warm, cool or none" },
       shape: { ...S, enum: ["wide", "tall"], description: "tall is for Shorts, Reels and TikTok" }, face: { ...N, description: "tall only: where the face is, 0 left to 1 right" },
