@@ -451,7 +451,7 @@ console.log("all good");
 
 // graphics fill in a person's style, refuse what will not fit, and b-roll plays on through a cut in the voice
 {
-  const { valid, theme, page } = await import("./graphics.mjs");
+  const { valid, theme, page, dust } = await import("./graphics.mjs");
   const { lines, part, windowBox } = await import("./draft.mjs");
   const { propose, retime } = await import("./cut.mjs");
   const { when } = await import("./mcp.mjs");
@@ -464,6 +464,14 @@ console.log("all good");
   const [, px, py, pz] = photo.match(/translate\((-?[\d.]+)px,(-?[\d.]+)px\) scale\(([\d.]+)\)/).map(Number);
   assert(pz === 5 && px >= 1920 - 1920 * pz && px <= 0 && py <= 0 && py >= 1080 - 1536 * pz);
   assert.throws(() => valid({ kind: "callout", file: "a.png", items: [{ text: "Export", spot: [2, 0] }] }), /spot/);
+  // grain goes over animations, but behind the window round a recording; two in a row differ, and a new one leaves the far ones as they were
+  const cards = ["a", "b", "c", "d", "e", "f"].map((text) => ({ kind: "title", text, length: 2 })), grainy = dust([...cards, { kind: "window", length: 2 }], "grain", "nowhere");
+  assert(grainy.slice(0, 6).every((g, i, all) => g.dust && (!i || g.dust.pick !== all[i - 1].dust.pick)));
+  const framed = page([{ ...grainy[6], title: "", box: { x: 300, y: 200, w: 900, h: 500 } }], theme({}, "nowhere")).html;
+  assert(framed.indexOf('class="clip dust"') < framed.indexOf('class="win"'));
+  assert.deepEqual(dust([{ kind: "title", text: "new", length: 2 }, ...cards], "grain", "nowhere").at(-1), grainy[5]);
+  assert.match(page(grainy.slice(0, 1), theme({}, "nowhere")).html, /class="clip dust"/);
+  assert.throws(() => dust(cards, "lost", "nowhere"), /no overlay called lost/);
   const S = theme({ colors: { anchor: "#A64DFF" }, background: "dots" }, "nowhere");
   const { html, frames } = page([{ kind: "title", text: "<script>", length: 60 }], S);
   assert(html.includes("&lt;script&gt;") && html.includes("#A64DFF"));

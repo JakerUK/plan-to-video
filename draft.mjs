@@ -329,7 +329,7 @@ function prepare(edit, at) {
     assert(existsSync(at(s.file)), `no such recording: ${s.file}`);
     if (s.crop) rect(s.crop, "crop");
     (s.hide ?? []).forEach((r) => rect(r, "hide"));
-    if ((s.frame ?? style.screen ?? "full") !== "window") return s;
+    if ((s.frame ?? look().screen ?? "full") !== "window") return s;
     const [w, h] = measure(at(s.file)), [, , cw, ch] = s.crop ?? [0, 0, 1, 1];
     return { ...s, box: windowBox((w * cw) / (h * ch), shape) };
   });
