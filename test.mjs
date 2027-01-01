@@ -512,6 +512,7 @@ console.log("all good");
     if (effects) assert.ok(all.some((c) => c.from === 837) && all.some((c) => c.from === 30), "the moments the look named come first");
   }
   assert.deepEqual(choose({ seconds: 90, best: [], plain: 10 }), [{ kind: "the whole video", from: 0, to: 90 }]);
+  assert.deepEqual(choose({ seconds: 600, best: [{ at: 40 }, { at: 200 }, { at: 400 }], plain: 300 }, "intro").map((c) => c.to - c.from), [60, 20, 20, 20]);
   const parts = choose({ seconds: 842, best: [{ at: 20 }, { at: 200 }, { at: 210 }, { at: 840 }], plain: 205 }).sort((a, b) => a.from - b.from);
   assert.equal(parts.length, 4);
   assert(parts.every((p, i) => p.to <= 842 && (!i || p.from >= parts[i - 1].to)));
