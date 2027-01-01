@@ -14,10 +14,11 @@
 //   "speed": [{ "start": 3, "end": 6, "rate": 2 }]        that stretch plays faster or slower, voice pitch kept
 //   "transitions": [{ "at": 7.1, "kind": "dissolve" | "zoom" | "swipe" | "shake", "seconds": 0.3 }]   on a cut: picture only, length unchanged
 //   "frames": [{ "start": 3, "end": 6, "adjust": { "scale": 115 } }]   the same for the camera over that stretch
+//   "overlay": "dust" or "none"                           sheets in <home>/overlays/<name>/ over everything but the subtitles; "clean": true on a shot keeps it off
 import assert from "node:assert";
 import { execFile, execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { cpSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -147,6 +148,29 @@ export function joins(kept, i, transitions = []) {
 export function credits(shots, written) {
   const owed = new Map([...written.matchAll(/^- (\S+): ".*" by (.+), (CC BY[^,]*), http/gm)].map(([, file, by, licence]) => [file, `${by}, ${licence}`]));
   return shots.filter((s) => s.credit || owed.has(s.file)).map((s) => ({ text: s.credit ?? owed.get(s.file), start: s.start, end: s.end, place: "credit" }));
+}
+
+// dirt, grain or paper laid over the picture, under the subtitles: see-through pictures in <home>/overlays/<name>/
+export function sheets(name, home) {
+  if (!name || name === "none") return [];
+  const dir = join(home, "overlays", basename(String(name))), list = existsSync(dir) ? readdirSync(dir).filter((f) => PICTURE.test(f)).sort() : [];
+  assert(list.length, `no overlay called ${name}: put see-through pictures in ${dir}`);
+  return list.map((f) => join(dir, f));
+}
+// one sheet stays still for a whole shot, and the next shot gets another (or the same one flipped). Picked by what the shot
+// is, not its number, so adding a shot redraws only its neighbours. `shots` are in finished-video time; `clean` ones get none
+export function dirt(shots, total, count) {
+  const edges = [...new Set([0, total, ...shots.flatMap((s) => [s.start, s.end])])].filter((t) => t >= 0 && t <= total).sort((a, b) => a - b), out = [];
+  edges.slice(1).forEach((end, i) => {
+    const start = edges[i], on = shots.findLast((s) => s.start <= start && s.end > start), last = out.at(-1), key = on ? on.key : `camera after ${last?.on ? last.key : ""}`;
+    if (last && last.on === on && (on || !last.on)) return void (last.end = end);
+    let pick = createHash("sha1").update(key).digest().readUInt16BE() % (count * 4);
+    const near = out.slice(-Math.min(3, count - 1) || out.length).map((d) => d.pick % count); // not a sheet just seen
+    while (near.includes(pick % count)) pick = (pick + 1) % (count * 4);
+    if (pick === last?.pick) pick = (pick + 1) % (count * 4);
+    out.push({ start, end, key, on, pick });
+  });
+  return out.filter((d) => !d.on?.clean).map(({ start, end, pick }) => ({ start, end, sheet: pick % count, flip: Math.floor(pick / count) }));
 }
 
 export function part([a, b], words, { shots = [], text = [], graphics = [], frames = [], most } = {}, to = (t) => t) {
@@ -329,7 +353,7 @@ function prepare(edit, at) {
     assert(existsSync(at(s.file)), `no such recording: ${s.file}`);
     if (s.crop) rect(s.crop, "crop");
     (s.hide ?? []).forEach((r) => rect(r, "hide"));
-    if ((s.frame ?? style.screen ?? "full") !== "window") return s;
+    if ((s.frame ?? look().screen ?? "full") !== "window") return s;
     const [w, h] = measure(at(s.file)), [, , cw, ch] = s.crop ?? [0, 0, 1, 1];
     return { ...s, box: windowBox((w * cw) / (h * ch), shape) };
   });
@@ -414,6 +438,8 @@ async function main(args) {
   for (const s of shots) if (s.box) s.back = art.files[w++];
 
   const zooms = ramps(on.zooms, to, restOn(edit, shape));
+  const cover = sheets(edit.overlay ?? style.all.overlay, home);
+  const spread = cover.length ? dirt([...shots, ...cards].map((s) => ({ key: `${s.kind ?? s.file} ${s.start}`, clean: s.clean, start: to(s.start), end: to(s.end) })), to(duration), cover.length) : [];
   const names = kept.map((span, index) => {
     const from = to(span[0]), till = to(span[1]), within = (list = []) => list.filter((r) => r.start < till && r.end > from);
     // a recording carries the zooms on it, timed from the first frame this part plays of it
@@ -422,9 +448,11 @@ async function main(args) {
     if (!off.has("camera") && within(zooms.camera).length) (p.zoom = within(zooms.camera)), (p.zoomAt = +from.toFixed(4));
     if (off.has("captions")) p.captions = [];
     else if (edit.subtitles) p.subtitles = dress(edit.subtitles);
+    const over = spread.filter((d) => d.start < till && d.end > from).map((d) => ({ file: cover[d.sheet], flip: d.flip, start: +Math.max(0, d.start - from).toFixed(4), end: +(Math.min(d.end, till) - from).toFixed(4) }));
+    if (over.length) p.over = over;
     const rate = span[2] ?? 1;
     if (!off.has("camera")) Object.assign(p, joins(kept, index, edit.transitions));
-    const stamps = [edit.source, ...p.shots.map((s) => s.file)].map((f) => statSync(f).mtimeMs);
+    const stamps = [edit.source, ...p.shots.map((s) => s.file), ...over.map((d) => d.file)].map((f) => statSync(f).mtimeMs);
     const name = createHash("sha1").update(JSON.stringify([3, span, p, stamps, height, shape, edit.face, at(edit.source), style, colour, gpu])).digest("hex").slice(0, 16);
     const out = join(cache, `${name}.mkv`);
     if (existsSync(out)) return `${name}.mkv`;
@@ -509,8 +537,17 @@ async function main(args) {
         put(s.file, s.from, s, (pad, n) => `${prepare(s)(pad, n)}scale=${even(b.w)}:${even(b.h)}:flags=lanczos,setsar=1,fps=${fps}`, `${even(b.x)}:${even(b.y)}`, { x: even(b.x), y: even(b.y), w: even(b.w), h: even(b.h) });
       } else put(s.file, s.from, s, (pad, n) => `${prepare(s)(pad, n)}${fit}`);
     }
-    writeFileSync(join(cache, `${name}.ass`), ass(p.captions, style, p.text, shape, p.subtitles));
-    graph.push(`[v${layer}]subtitles=${name}.ass${fonts ? ":fontsdir=fonts" : ""}[v]`);
+    const write = (file, captions, text, pad) => {
+      writeFileSync(join(cache, file), ass(captions, style, text, shape, p.subtitles));
+      graph.push(`[v${layer}]subtitles=${file}${fonts ? ":fontsdir=fonts" : ""}[${pad}]`);
+    };
+    if (over.length && p.text.length) (write(`${name}-text.ass`, [], p.text, "words"), graph.push(`[words]null[v${++layer}]`));
+    for (const d of over) {
+      inputs.push("-i", at(d.file));
+      graph.push(`[${++input}:v]${tall ? "transpose=1," : ""}${d.flip & 1 ? "hflip," : ""}${d.flip & 2 ? "vflip," : ""}scale=${width}:${height},format=rgba[o${input}]`);
+      graph.push(`[v${layer}][o${input}]overlay=${during(d)}[v${++layer}]`);
+    }
+    write(`${name}.ass`, p.captions, over.length ? [] : p.text, "v");
     graph.push(`[0:a]${rate === 1 ? "" : `atempo=${Math.sqrt(rate)},atempo=${Math.sqrt(rate)},apad,atrim=end=${length.toFixed(6)},`}afade=t=in:d=0.008,afade=t=out:st=${Math.max(length - 0.008, 0).toFixed(3)}:d=0.008,aresample=48000[a]`);
     jobs.push(async () => {
       // PCM sound in the parts: AAC pads each file, and the joins would drift

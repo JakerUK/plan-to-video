@@ -394,6 +394,24 @@ console.log("all good");
   const wave = execFileSync("ffmpeg", ["-v", "error", "-i", join(dir, "draft.mp4"), "-vn", "-ac", "1", "-ar", "8000", "-f", "s16le", "-"], { maxBuffer: 1 << 26 });
   const first = Array.from({ length: wave.length / 2 }, (_, i) => Math.abs(wave.readInt16LE(i * 2))).findIndex((v) => v > 1000) / 8000;
   assert(Math.abs(first - 5) < 0.03, `the hit landed at ${first}`);
+  // an overlay covers the picture but never the subtitles; each shot gets its own, and a clean shot none
+  const { dirt } = await import("./draft.mjs"), shot = (key, start, end, clean) => ({ key, start, end, clean });
+  const laid = dirt([shot("a", 2, 4), shot("b", 4, 6, true)], 9, 6);
+  assert.deepEqual(laid.map((d) => [d.start, d.end]), [[0, 2], [2, 4], [6, 9]]);
+  assert(laid.every((d, i) => !i || d.sheet !== laid[i - 1].sheet || d.flip !== laid[i - 1].flip), "two shots in a row get different dirt");
+  assert.deepEqual(dirt([shot("a", 2, 4), shot("new", 7, 8)], 9, 6)[1], dirt([shot("a", 2, 4)], 9, 6)[1], "a new shot leaves the others as they were");
+  const top = (overlay) => {
+    writeFileSync(join(dir, "words.json"), JSON.stringify({ words: [{ word: "MMMMMMMM", start: 0, end: 9 }] }));
+    writeFileSync(join(dir, "cuts.json"), JSON.stringify({ source: "take.mp4", transcript: "words.json", cuts: [], music: "none", overlay, shots: [{ file: "overlays/grey/1.png", start: 5, end: 6 }] }));
+    execFileSync(process.execPath, [join(import.meta.dirname, "draft.mjs"), "cuts.json"], { cwd: dir, stdio: "pipe" });
+    const px = execFileSync("ffmpeg", ["-v", "error", "-ss", "2", "-i", join(dir, "draft.mp4"), "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "gray", "-"], { maxBuffer: 1 << 26 });
+    return [px[0], px.reduce((a, b) => Math.max(a, b))];
+  };
+  mkdirSync(join(dir, "overlays", "grey"), { recursive: true });
+  execFileSync("ffmpeg", ["-v", "error", "-f", "lavfi", "-i", "color=gray:s=32x18", "-frames:v", "1", join(dir, "overlays", "grey", "1.png")]);
+  const [[bare], [covered, words]] = [top("none"), top("grey")];
+  assert(bare < 20 && covered > 110 && words > 240, `black ${bare}, covered ${covered}, subtitles ${words}`);
+  assert.throws(() => top("lost"), /no overlay called lost/);
   if (was === undefined) delete process.env.PLAN_TO_VIDEO_HOME; else process.env.PLAN_TO_VIDEO_HOME = was;
   rmSync(dir, { recursive: true, force: true });
   console.log("edit extras: ok");

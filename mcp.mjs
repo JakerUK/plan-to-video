@@ -10,7 +10,7 @@ import { dirname, extname, isAbsolute, join, relative, resolve } from "node:path
 import { createInterface } from "node:readline";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { check, note, rename, score } from "./feedback.mjs";
-import { grade as look, songs, sound, sounds, tune, tidy, TRANSITIONS } from "./draft.mjs";
+import { grade as look, sheets, songs, sound, sounds, tune, tidy, TRANSITIONS } from "./draft.mjs";
 import { keeps, probe } from "./cut.mjs";
 import { frames } from "./frames.mjs";
 import { dress, KINDS, valid } from "./graphics.mjs";
@@ -138,6 +138,7 @@ export function edit(dir, a) {
   }
   if (a.grade !== undefined) (look(a.grade), (next.grade = a.grade));
   if (a.music !== undefined) (tune(a.music, dir, HOME), (next.music = a.music));
+  if (a.overlay !== undefined) (sheets(a.overlay, HOME), (next.overlay = a.overlay));
   if (a.shape !== undefined) (assert(["wide", "tall"].includes(a.shape), "shape is wide or tall"), (next.shape = a.shape));
   if (a.hidden !== undefined) next.hidden = a.hidden.filter((k) => ["captions", "text", "graphics", "shots", "camera", "sfx", "music", "zooms"].includes(k));
   if (a.splits !== undefined) next.splits = a.splits.filter(Number.isFinite);
@@ -396,13 +397,14 @@ export const TOOLS = {
       add: many({ start: S, end: S }, ["start", "end"], "cut a stretch"),
       remove: { type: "array", items: { type: "integer" }, description: "put these cuts back" }, accept: { type: "array", items: { type: "integer" }, description: "take these maybes" },
       graphics: many({ kind: { ...S, enum: KINDS }, start: S, end: S }, ["kind", "start", "end"], "full-screen animated graphics in their style. Read guide \"graphics\" for the other fields"),
-      shots: many({ file: S, start: S, end: S, in: N, title: S, frame: { ...S, enum: ["window", "full"] }, crop: area, hide: { type: "array", items: area } }, ["file", "start", "end"], "screen recordings or pictures over the voice. in: seconds into the file. crop and each hide (blurs private things) are [left, top, width, height] from 0 to 1"),
+      shots: many({ file: S, start: S, end: S, in: N, title: S, frame: { ...S, enum: ["window", "full"] }, crop: area, hide: { type: "array", items: area }, clean: { type: "boolean", description: "no overlay: it already has its own dirt" } }, ["file", "start", "end"], "screen recordings or pictures over the voice. in: seconds into the file. crop and each hide (blurs private things) are [left, top, width, height] from 0 to 1"),
       text: many({ text: S, start: S, end: S, place: { ...S, enum: ["top", "middle"] }, accent: { type: "boolean" } }, ["text", "start", "end"], "a few words over the picture"),
       zooms: many({ start: S, end: S, scale: N, in: N, out: N, at: { type: "array", items: N }, on: S }, ["start", "end", "scale"], "zoom into the picture. scale 100-300 percent; in and out: ease seconds, default 0, a cut; at: [across, down] 0 to 1, default the face; on: camera or a shot number. Zooms that touch go straight from one to the next"),
       unzoom: { type: "array", items: { type: "integer" }, description: "remove these zooms, counted from 0 in time order" },
       sfx: many({ name: { ...S, description: "only from the library, landing on something seen: click, swoosh, swoosh-out, key, land, pop, or one of their own that search found" }, at: { ...S, description: "the moment the hit lands" }, volume: N, seconds: { ...N, description: "stop a long one after this" } }, ["name", "at"]),
       music: { ...S, description: "a file name, the name of one of their songs, or none. Theirs applies by itself" },
       grade: { ...S, description: "camera colour: clean, bright, warm, cool or none" },
+      overlay: { ...S, description: "dirt or grain over everything but the subtitles: one of theirs, or none. Theirs applies by itself" },
       shape: { ...S, enum: ["wide", "tall"], description: "tall is for Shorts, Reels and TikTok" }, face: { ...N, description: "tall only: where the face is, 0 left to 1 right" },
       transitions: many({ at: S, kind: { ...S, enum: Object.keys(TRANSITIONS) }, seconds: N }, ["at", "kind"], "on a cut: picture only, the length stays. A plain cut is the default; zoom only when they ask"),
       speed: many({ start: S, end: S, rate: N }, ["start", "end", "rate"], "play a stretch faster or slower, 0.25 to 4, voice pitch kept"),
