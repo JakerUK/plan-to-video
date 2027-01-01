@@ -276,12 +276,11 @@ console.log("all good");
     assert(e.name && e.does && e.groups.every((g) => groups[g]) && !names.has(e.name), `${f}: ${e.name}`);
     names.add(e.name);
   }
-  assert.equal(effects("glitch warning", ".", home)[0].id, "broken-signal");
-  assert(effects("documentary shots going through an archive", ".", home).some((g) => g.id === "archive-dig" && g.list.length > 1));
-  const first = effects("glitch warning", ".", home)[0].list[0].name;
-  spent([first, "none"], ".", home);
-  assert.notEqual(effects("glitch warning", ".", home)[0].list[0].name, first);
-  assert.equal(effects("", ".", home).length, Object.keys(groups).length);
+  const first = () => effects(["broken-signal"], ".", home)[0].list[0].name, before = first();
+  spent([before, "none"], ".", home);
+  assert.notEqual(first(), before);
+  assert.equal(effects(["travel-through"], ".", home, "rug")[0].list[0].near, 1);
+  assert(effects(Object.keys(groups), ".", home).every((g) => g.list.length));
   console.log("effects: ok");
 }
 
