@@ -348,7 +348,7 @@ const LOOKING = "Watch and listen to this video as a hard to please motion desig
 // a song, in words an editor can search for. Heard twice without being told the first answer, so what both agree on can be trusted.
 // Printed and never saved here: whose song it is decides where the notes belong.
 async function listen(id = process.argv[3]) {
-  assert(/^[\w-]{11}$/.test(id ?? ""), "listen needs a YouTube id");
+  if (!/^[\w-]{11}$/.test(id ?? "")) throw new Error("listen needs a YouTube id");
   const { feel, category, purpose } = read("references/tags.json"), pick = (tags, description) => list({ type: "STRING", enum: Object.keys(tags) }, description);
   const schema = object({
     heard: text("what is playing: instruments, texture, voice or none, in one plain line"), emotion: text("the exact feeling, in 3 to 8 plain words, like: hopeful but a little lost"),
