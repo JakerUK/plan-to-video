@@ -96,16 +96,12 @@ export function search(query, root, home, { limit = 4, chars = 3600, category, l
 const USED = (home) => join(home, "effects.json");
 const counts = (home) => (existsSync(USED(home)) ? JSON.parse(readFileSync(USED(home), "utf8")) : {});
 const every = (root) => styles(root).flatMap((s) => s.effects.map((e) => ({ ...e, url: `${s.source}&t=${e.at}`, video: s.title })));
-export function effects(query, root, home, most = 8) {
-  const groups = JSON.parse(readFileSync(join(root, "references", "effects.json"), "utf8")).groups, all = every(root), past = counts(home), wanted = [...new Set(tokens(query ?? ""))];
-  const score = (text, worth) => { const t = new Set(tokens(text)); return wanted.filter((w) => t.has(w)).length * worth; };
-  const own = (e) => score(`${e.name} ${e.does}`, 2) + score(e.looks, 1);
-  const found = Object.entries(groups).map(([id, g]) => {
-    const list = all.filter((e) => e.groups.includes(id)).sort((a, b) => (past[a.name] ?? 0) - (past[b.name] ?? 0) || own(b) - own(a));
-    return { id, ...g, list, score: score(`${id.replaceAll("-", " ")} ${g.words}`, 3) + score(`${g.does} ${g.is}`, 1) + Math.max(0, ...list.map(own)) };
-  });
-  if (!wanted.length) return found.map((g) => ({ ...g, list: [], size: g.list.length }));
-  return found.filter((g) => g.score > 1).sort((a, b) => b.score - a.score).slice(0, 2).map((g) => ({ ...g, list: g.list.slice(0, most).map((e) => ({ ...e, past: past[e.name] ?? 0 })), size: g.list.length }));
+export const GROUPS = (root) => JSON.parse(readFileSync(join(root, "references", "effects.json"), "utf8")).groups;
+export function effects(ids, root, home, like = "", most = 8) {
+  const groups = GROUPS(root), past = counts(home), wanted = new Set(tokens(like));
+  const near = (e) => new Set(tokens(`${e.name} ${e.does} ${e.looks}`).filter((w) => wanted.has(w))).size;
+  const all = every(root).map((e) => ({ ...e, past: past[e.name] ?? 0, near: near(e) })).sort((a, b) => a.past - b.past || b.near - a.near);
+  return ids.filter((id) => groups[id]).map((id) => ({ id, ...groups[id], list: all.filter((e) => e.groups.includes(id)).slice(0, most) }));
 }
 // the library effects named in a plan: counted once they have said yes to it
 export function spent(moves, root, home) {
