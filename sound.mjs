@@ -14,12 +14,13 @@ export const USE = { credit: "FREE WITH CREDIT", subscription: "NEEDS A SUBSCRIP
 const FITS = { ...TAGS.category, ...TAGS.purpose };
 
 const words = (s) => String(s).toLowerCase().match(/[a-z0-9]{3,}/g) ?? [];
+const FILLER = new Set("and but for from into music song that the this track with".split(" ")); // in every note, so they say nothing
 export function find(query, items) {
   const text = ` ${words(query).join(" ")} `;
   // "funny" or "educational" becomes the tag it means
   const wanted = [FITS, TAGS.feel].flatMap((g) => Object.entries(g)).filter(([tag, also]) => [tag, ...also].some((a) => text.includes(` ${words(a).join(" ")} `))).map(([tag]) => tag);
   return items
-    .map((i) => ({ ...i, score: 3 * [...(i.fits ?? []), ...(i.feel ?? [])].filter((t) => wanted.includes(t)).length + words(query).filter((w) => words(`${i.title ?? i.name} ${i.artist ?? ""} ${i.moment ?? ""} ${i.note ?? ""}`).includes(w)).length }))
+    .map((i) => ({ ...i, score: 3 * [...(i.fits ?? []), ...(i.feel ?? [])].filter((t) => wanted.includes(t)).length + words(query).filter((w) => !FILLER.has(w) && words(`${i.title ?? i.name} ${i.artist ?? ""} ${i.moment ?? ""} ${i.note ?? ""}`).includes(w)).length }))
     .filter((i) => i.score)
     .sort((a, b) => (a.use === "ask") - (b.use === "ask") || b.score - a.score || Object.keys(USE).indexOf(a.use) - Object.keys(USE).indexOf(b.use));
 }

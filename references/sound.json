@@ -380,6 +380,262 @@
       "checked": "2026-12-24"
     },
     {
+      "title": "Convergence",
+      "artist": "Scott Buckley",
+      "url": "https://www.scottbuckley.com.au/library/convergence/",
+      "use": "credit",
+      "licence": "CC BY 4.0",
+      "credit": "'Convergence' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au",
+      "fits": [
+        "documentary",
+        "inspiring",
+        "animation"
+      ],
+      "feel": [
+        "cinematic",
+        "techy"
+      ],
+      "note": "Sad but with energy: strings and synth that end on a driving beat. For a question that builds to an answer.",
+      "checked": "2027-01-01"
+    },
+    {
+      "title": "Emergent",
+      "artist": "Scott Buckley",
+      "url": "https://www.scottbuckley.com.au/library/emergent/",
+      "use": "credit",
+      "licence": "CC BY 4.0",
+      "credit": "'Emergent' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au",
+      "fits": [
+        "documentary",
+        "animation",
+        "inspiring"
+      ],
+      "feel": [
+        "cinematic",
+        "bold"
+      ],
+      "note": "Dark and driving. Builds from mystery to a big emotional finish, for a build-up to a reveal.",
+      "checked": "2027-01-01"
+    },
+    {
+      "title": "Sanctuary",
+      "artist": "Scott Buckley",
+      "url": "https://www.scottbuckley.com.au/library/sanctuary/",
+      "use": "credit",
+      "licence": "CC BY 4.0",
+      "credit": "'Sanctuary' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au",
+      "fits": [
+        "documentary",
+        "animation"
+      ],
+      "feel": [
+        "cinematic"
+      ],
+      "note": "Suspense and mystery on piano, strings and synth, for an unknown place or an open question.",
+      "checked": "2027-01-01"
+    },
+    {
+      "title": "Decoherence",
+      "artist": "Scott Buckley",
+      "url": "https://www.scottbuckley.com.au/library/decoherence/",
+      "use": "credit",
+      "licence": "CC BY 4.0",
+      "credit": "'Decoherence' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au",
+      "fits": [
+        "documentary",
+        "informing"
+      ],
+      "feel": [
+        "cinematic"
+      ],
+      "note": "Eerie and haunting: shifting synths and ominous strings, for something wrong under the surface.",
+      "checked": "2027-01-01"
+    },
+    {
+      "title": "Machina",
+      "artist": "Scott Buckley",
+      "url": "https://www.scottbuckley.com.au/library/machina/",
+      "use": "credit",
+      "licence": "CC BY 4.0",
+      "credit": "'Machina' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au",
+      "fits": [
+        "documentary",
+        "learning",
+        "animation"
+      ],
+      "feel": [
+        "techy",
+        "cinematic"
+      ],
+      "note": "Glitchy, moody electronics like 1980s science fiction, for computers, AI and how a machine works.",
+      "checked": "2027-01-01"
+    },
+    {
+      "title": "Uprising",
+      "artist": "Scott Buckley",
+      "url": "https://www.scottbuckley.com.au/library/uprising/",
+      "use": "credit",
+      "licence": "CC BY 4.0",
+      "credit": "'Uprising' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au",
+      "fits": [
+        "inspiring",
+        "documentary"
+      ],
+      "feel": [
+        "bold",
+        "cinematic"
+      ],
+      "note": "Slow build out of darkness to a heroic finish, for a comeback or a win.",
+      "checked": "2027-01-01"
+    },
+    {
+      "title": "Simulacra",
+      "artist": "Scott Buckley",
+      "url": "https://www.scottbuckley.com.au/library/simulacra/",
+      "use": "credit",
+      "licence": "CC BY 4.0",
+      "credit": "'Simulacra' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au",
+      "fits": [
+        "entertaining",
+        "animation"
+      ],
+      "feel": [
+        "bold",
+        "cinematic"
+      ],
+      "note": "Fast, high energy action for a chase, a race or a countdown. Too busy under talking.",
+      "checked": "2027-01-01"
+    },
+    {
+      "title": "Discovery",
+      "artist": "Scott Buckley",
+      "url": "https://www.scottbuckley.com.au/library/discovery/",
+      "use": "credit",
+      "licence": "CC BY 4.0",
+      "credit": "'Discovery' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au",
+      "fits": [
+        "inspiring",
+        "documentary",
+        "product-demo"
+      ],
+      "feel": [
+        "cinematic",
+        "warm"
+      ],
+      "note": "Hopeful, with quick synth patterns and strings, for a breakthrough or a first look.",
+      "checked": "2027-01-01"
+    },
+    {
+      "title": "There Was A Time",
+      "artist": "Scott Buckley",
+      "url": "https://www.scottbuckley.com.au/library/there-was-a-time/",
+      "use": "credit",
+      "licence": "CC BY 4.0",
+      "credit": "'There Was A Time' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au",
+      "fits": [
+        "documentary",
+        "inspiring"
+      ],
+      "feel": [
+        "warm",
+        "cinematic"
+      ],
+      "note": "Nostalgic and a little sad, yet lifting, for looking back at how things were.",
+      "checked": "2027-01-01"
+    },
+    {
+      "title": "Passage of Time",
+      "artist": "Scott Buckley",
+      "url": "https://www.scottbuckley.com.au/library/passage-of-time/",
+      "use": "credit",
+      "licence": "CC BY 4.0",
+      "credit": "'Passage of Time' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au",
+      "fits": [
+        "documentary",
+        "learning"
+      ],
+      "feel": [
+        "cinematic",
+        "premium"
+      ],
+      "note": "Solemn and slow, growing to a stately end, for history and archives.",
+      "checked": "2027-01-01"
+    },
+    {
+      "title": "Aurora",
+      "artist": "Scott Buckley",
+      "url": "https://www.scottbuckley.com.au/library/aurora/",
+      "use": "credit",
+      "licence": "CC BY 4.0",
+      "credit": "'Aurora' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au",
+      "fits": [
+        "documentary",
+        "podcast",
+        "inspiring"
+      ],
+      "feel": [
+        "calm",
+        "warm"
+      ],
+      "note": "Warm, slow synths and strings that soften away, for a quiet, thoughtful stretch.",
+      "checked": "2027-01-01"
+    },
+    {
+      "title": "Origami",
+      "artist": "Scott Buckley",
+      "url": "https://www.scottbuckley.com.au/library/origami/",
+      "use": "credit",
+      "licence": "CC BY 4.0",
+      "credit": "'Origami' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au",
+      "fits": [
+        "entertaining",
+        "commentary",
+        "tutorial"
+      ],
+      "feel": [
+        "playful",
+        "clean"
+      ],
+      "note": "Upbeat electro jazz with an odd groove, for a clever plan, a montage or a sneaky moment.",
+      "checked": "2027-01-01"
+    },
+    {
+      "title": "Neon",
+      "artist": "Scott Buckley",
+      "url": "https://www.scottbuckley.com.au/library/neon/",
+      "use": "credit",
+      "licence": "CC BY 4.0",
+      "credit": "'Neon' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au",
+      "fits": [
+        "animation",
+        "entertaining",
+        "documentary"
+      ],
+      "feel": [
+        "techy",
+        "raw"
+      ],
+      "note": "Moody 1980s electronics with a lead solo, for late nights, tech and gaming.",
+      "checked": "2027-01-01"
+    },
+    {
+      "title": "Special Ops",
+      "artist": "Scott Buckley",
+      "url": "https://www.scottbuckley.com.au/library/special-ops/",
+      "use": "credit",
+      "licence": "CC BY 4.0",
+      "credit": "'Special Ops' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au",
+      "fits": [
+        "entertaining",
+        "commentary"
+      ],
+      "feel": [
+        "playful"
+      ],
+      "note": "Light spy comedy on strings and winds, for a silly mission or a plan going wrong.",
+      "checked": "2027-01-01"
+    },
+    {
       "title": "Cylinder Five",
       "artist": "Chris Zabriskie",
       "url": "https://www.youtube.com/watch?v=ye6fxEeZm2g",
