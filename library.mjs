@@ -95,7 +95,7 @@ export function search(query, root, home, { limit = 4, chars = 3600, category, l
 // used least come first, so the same one does not turn up in every video.
 const USED = (home) => join(home, "effects.json");
 const counts = (home) => (existsSync(USED(home)) ? JSON.parse(readFileSync(USED(home), "utf8")) : {});
-const every = (root) => styles(root).flatMap((s) => s.effects.map((e) => ({ ...e, url: `${s.source}&t=${e.at}`, video: s.title })));
+const every = (root) => styles(root).flatMap((s) => s.effects.map((e) => ({ ...e, url: /youtu/.test(s.source) ? `${s.source}&t=${e.at}` : `${s.source} at ${clock(e.at)}`, video: s.title })));
 export const GROUPS = (root) => JSON.parse(readFileSync(join(root, "references", "effects.json"), "utf8")).groups;
 export function effects(ids, root, home, like = "", most = 8) {
   const groups = GROUPS(root), past = counts(home), wanted = new Set(tokens(like));

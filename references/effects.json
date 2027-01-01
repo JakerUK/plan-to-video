@@ -60,6 +60,14 @@
   "make-room": {
    "does": "Moves from the speaker to the evidence without losing them",
    "is": "The speaker shrinks into a frame and the rest of the space fills"
+  },
+  "scene-swap": {
+   "does": "Changes the scene while keeping the mood",
+   "is": "One picture burns, tiles or breaks away to uncover the next"
+  },
+  "staged-moment": {
+   "does": "Shows something that happened and nobody filmed",
+   "is": "A small lit set, model or cut-out scene acts it out, clearly not real footage"
   }
  }
 }
