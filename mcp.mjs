@@ -10,7 +10,7 @@ import { dirname, extname, isAbsolute, join, relative, resolve } from "node:path
 import { createInterface } from "node:readline";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { check, note, rename, score } from "./feedback.mjs";
-import { grade as look, sound, sounds, tune, tidy, TRANSITIONS } from "./draft.mjs";
+import { grade as look, songs, sound, sounds, tune, tidy, TRANSITIONS } from "./draft.mjs";
 import { keeps, probe } from "./cut.mjs";
 import { frames } from "./frames.mjs";
 import { dress, KINDS, valid } from "./graphics.mjs";
@@ -265,16 +265,18 @@ export const TOOLS = {
     return `saved ${file}`;
   }),
   search: tool("Find video styles and craft notes (story, editing, sound, look, music) from what the person says they want. Their own liked styles come first. Returns only the few that fit, and says which styles are not proven yet.",
-    { query: { ...S, description: "what they want, in their words" }, category: { ...S, enum: CATEGORIES, description: "only this kind of video" }, length: { ...S, enum: ["short-form", "long-form"], description: "short-form is three minutes or less" }, style: { ...S, enum: STYLES, description: "one named style" } }, ["query"], ({ query, category, length, style: look }) => {
+    { query: { ...S, description: "what they want, in their words. For a song: music, then the feeling and the moment" }, category: { ...S, enum: CATEGORIES, description: "only this kind of video" }, length: { ...S, enum: ["short-form", "long-form"], description: "short-form is three minutes or less" }, style: { ...S, enum: STYLES, description: "one named style" } }, ["query"], ({ query, category, length, style: look }) => {
     const found = search(query, ROOT, HOME, { category, length, look });
     found.forEach((n) => used.add(n.id));
     const notes = found.map((n) => `## ${n.title}  (${n.from}${n.trial ? ", on trial" : ""}${n.source ? `, ${n.source}` : ""})\n${n.text}`);
     const music = /\b(music|song|track|tune)\b/i.test(query) ? tracks(query, json(join(ROOT, "references", "sound.json")).music).filter((m) => m.use !== "ask").slice(0, 3).map((m) => `- ${m.title}, ${m.artist}: ${USE[m.use]} (${m.licence}). ${m.note} ${m.url}${m.credit ? `\n  Credit: ${m.credit}` : ""}`) : [];
+    // all of theirs, a line each: the AI picks by meaning, which matching words cannot
+    const own = /\b(music|song|track|tune)\b/i.test(query) ? songs(HOME).map((t) => `- ${t.name}${t.artist ? `, ${t.artist}` : ""}: ${t.feel.join(", ")}. ${t.does} Use: ${t.when}.${t.path ? "" : " NO AUDIO FILE YET: ask them for it."}${t.rights ? ` Rights: ${t.rights}.` : ""}`) : [];
     // their own effects, only the few that fit
     const pack = /\b(sfx|sounds?|effects?|\w*whoosh|swoosh|riser|click|music)\b/i.test(query) ? tracks(query, sounds(HOME).filter((x) => x.when).map((x) => ({ ...x, moment: `${x.when} ${x.kind} ${x.group}` }))).slice(0, 6) : [];
     const effects = pack.map((x) => `- ${x.name} (${x.kind}, ${x.feel?.join(", ")}, ${x.seconds}s): ${x.when}`);
     if (pack[0]?.licence) effects.push(`Licence: ${pack[0].licence}`);
-    return [...notes, ...(effects.length ? [`## Their own sound effects: use the name in edit's sfx\n${effects.join("\n")}`] : []), ...(music.length ? [`## Music that fits (they download it)\n${music.join("\n")}`] : [])].join("\n\n") || "nothing found; try other words";
+    return [...notes, ...(effects.length ? [`## Their own sound effects: use the name in edit's sfx\n${effects.join("\n")}`] : []), ...(own.length ? [`## Their own songs, first choice: pick by feeling and moment, and use the name as edit's music\n${own.join("\n")}`] : []), ...(music.length ? [`## Music that fits (they download it)\n${music.join("\n")}`] : [])].join("\n\n") || "nothing found; try other words";
   }),
   effects: tool(`Turns what they want to feel or see into single effects taken from good videos, with how to build each and a sound that fits. Read what they mean, not their words, and pick the one or two jobs that do it. ${Object.entries(GROUPS(ROOT)).map(([id, g]) => `${id}: ${g.does}`).join(". ")}.`, { groups: { type: "array", items: { type: "string", enum: Object.keys(GROUPS(ROOT)) } }, like: { ...S, description: "how it should look, in a few words" } }, ["groups"], ({ groups, like }) => {
     const found = effects(groups, ROOT, HOME, like), pack = sounds(HOME).filter((x) => x.when && !["game", "meme"].includes(x.group)).map((x) => ({ ...x, moment: `${x.when} ${x.kind} ${x.group}` }));
@@ -396,7 +398,7 @@ export const TOOLS = {
       zooms: many({ start: S, end: S, scale: N, in: N, out: N, at: { type: "array", items: N }, on: S }, ["start", "end", "scale"], "zoom into the picture. scale 100-300 percent; in and out: ease seconds, default 0, a cut; at: [across, down] 0 to 1, default the face; on: camera or a shot number. Zooms that touch go straight from one to the next"),
       unzoom: { type: "array", items: { type: "integer" }, description: "remove these zooms, counted from 0 in time order" },
       sfx: many({ name: { ...S, description: "only from the library, landing on something seen: click, swoosh, swoosh-out, key, land, pop, or one of their own that search found" }, at: { ...S, description: "the moment the hit lands" }, volume: N, seconds: { ...N, description: "stop a long one after this" } }, ["name", "at"]),
-      music: { ...S, description: "a file name, or none. Theirs applies by itself" },
+      music: { ...S, description: "a file name, the name of one of their songs, or none. Theirs applies by itself" },
       grade: { ...S, description: "camera colour: clean, bright, warm, cool or none" },
       shape: { ...S, enum: ["wide", "tall"], description: "tall is for Shorts, Reels and TikTok" }, face: { ...N, description: "tall only: where the face is, 0 left to 1 right" },
       transitions: many({ at: S, kind: { ...S, enum: Object.keys(TRANSITIONS) }, seconds: N }, ["at", "kind"], "on a cut: picture only, the length stays. A plain cut is the default; zoom only when they ask"),

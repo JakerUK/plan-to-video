@@ -361,7 +361,7 @@ console.log("all good");
 
 // draft.mjs: text holds across a join without fading twice, grades take numbers only
 {
-  const { part, grade, sound, cues } = await import("./draft.mjs");
+  const { part, grade, sound, cues, tune } = await import("./draft.mjs");
   const p = part([10, 15], [], { text: [{ text: "Hi", start: 8, end: 12 }] });
   assert.deepStrictEqual([p.text[0].fadeIn, p.text[0].start], [0, 0]);
   assert.equal(grade({ gamma: "1,movie=x" }), "");
@@ -376,6 +376,12 @@ console.log("all good");
   assert.deepEqual(cues([{ name: "dark-riser", at: 6 }, { name: "pop", at: 4.5 }, { name: "dark-riser", at: 1, volume: 1 }], kept, to).map((x) => [x.at, x.trim, x.volume]), [[3, 0.5, 0.2255], [0, 1.5, 0.5012]]);
   assert.throws(() => sound("riser"), /Close: dark-riser/);
   assert.match(sound("pop").file, /assets/);
+  // their songs go by name, and one without its audio says so
+  mkdirSync(join(dir, "music"));
+  writeFileSync(join(dir, "music", "a.wav"), "");
+  writeFileSync(join(dir, "music", "music.json"), JSON.stringify({ tracks: [{ name: "here", file: "a.wav", credit: "By A" }, { name: "not-yet" }] }));
+  assert.deepEqual(tune("here", dir, dir), { file: join(dir, "music", "a.wav"), lufs: -38, credit: "By A" });
+  assert.throws(() => tune("not-yet", dir, dir), /no audio file yet/);
   // rendered: the beep starts at 5s in the finished video although the riser began before the join, and no picture is redrawn
   execFileSync("ffmpeg", ["-v", "error", "-f", "lavfi", "-i", "color=s=160x90:r=30:d=9", "-f", "lavfi", "-i", "anullsrc=r=48000:cl=mono", "-shortest", join(dir, "take.mp4")]);
   writeFileSync(join(dir, "words.json"), JSON.stringify({ words: [] }));
