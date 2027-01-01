@@ -7,9 +7,10 @@
    One `edit` with the rest, exactly as planned:
    `fix` misheard names. `shots` for screen recordings; `crop` off taskbars, `hide` keys, emails and names.
    `graphics` where the words need help: read guide `graphics` first. `text` and `sfx` sparingly.
-   **Sounds come only from their library** (`search` finds them). Never make one in code or fetch one on your own. If none
-   fits, leave the moment quiet and tell them what is missing. A new sound goes in only after they have heard it and said yes.
-   Never put the same sound on moments in a row.
+   **Sounds come only from their library** (`search` finds them). If none
+   fits, leave the moment quiet, and offer two or three you made or found, played on that moment. Only one they say yes to
+   joins the library. Each effect lands on something seen, on its beat: no loose ticking. Not the same sound twice in a row.
+   When they dislike one thing, change only that; the rest stays exactly as it was.
    Shorts: `shape: "tall"`, and set `face`.
 5. `render`. If it says STILL WORKING, call it again.
    Fix what the checks and guardrails find.

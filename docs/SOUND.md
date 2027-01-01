@@ -59,7 +59,7 @@ Set `"sfx"` in the plan. Every style has the same six sounds, so switching chang
 | `land` | A result or text arrives |
 | `swoosh`, `swoosh-out` | Something opens, and closes |
 
-- **Real means recorded.** Sounds rebuilt in code still sound artificial, even good ones. Never make one. A new sound joins the library only after the person has heard it and said yes.
+- **Real means recorded.** Sounds rebuilt in code still sound artificial, even good ones. If the library has none that fits, offer a few on the real moment. A new sound joins only after the person has heard it and said yes.
 - **Type like a person.** About 8 to 12 uneven key presses a second. Deleting a word is one held key. Pasted text is one `land`, not typing.
 - **Judge loudness by spikes, not averages.** A click can have a quiet average and still jump out. The build holds spikes down.
 - **With music and no voice,** effects sit 3 to 8 dB under the music at that moment. A quiet intro needs quieter effects.
