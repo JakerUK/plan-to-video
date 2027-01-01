@@ -1,0 +1,181 @@
+{
+ "title": "Super Mario x OREO Limited Edition Cookies",
+ "creator": "OREO Cookie",
+ "url": "https://www.youtube.com/watch?v=VJrFh8rZ9pU",
+ "category": "animation",
+ "tags": {
+  "length": [
+   "short-form"
+  ],
+  "orientation": [
+   "horizontal"
+  ],
+  "voice": [
+   "no-voice"
+  ],
+  "pace": [
+   "fast",
+   "steady"
+  ],
+  "purpose": [
+   "selling",
+   "entertaining"
+  ],
+  "topic": [
+   "food",
+   "gaming"
+  ],
+  "feel": [
+   "playful",
+   "bold",
+   "clean"
+  ],
+  "colour": [
+   "colourful",
+   "light"
+  ],
+  "camera": [
+   "static",
+   "3d-move"
+  ],
+  "graphics": [
+   "3d-objects",
+   "kinetic-type"
+  ],
+  "transitions": [
+   "hard-cut"
+  ],
+  "sound": [
+   "driving-music",
+   "many-effects"
+  ],
+  "hook": [
+   "reveal"
+  ],
+  "structure": [
+   "single-idea"
+  ]
+ },
+ "measured": {
+  "width": null,
+  "height": null,
+  "words_per_min": null,
+  "loudness_lufs": null,
+  "palette": [],
+  "seconds": 58,
+  "changes_per_min": 26.4
+ },
+ "notes": {
+  "summary": "A 3D animated Rube Goldberg machine features embossed Super Mario Oreo cookies rolling, bouncing, and diving into glasses of milk.",
+  "hook": "An Oreo cookie flips open on a bright blue surface before springing upright next to a tall glass of milk to establish the playful premise.",
+  "pacing": "The edit maintains a rhythmic, metronomic pace synchronized with the musical beat, ramping up visual density before the dramatic splash.",
+  "visuals": "Saturated primary colors, glossy plastic textures, tiled backgrounds, and mechanical toy contraptions inspired by classic Mario level design.",
+  "text": "Clean white sans-serif typography appears during the pack reveal and final brand slogan, framed cleanly against the blue background.",
+  "sound": "Upbeat retro 8-bit inspired synth music drives the montage, accompanied by tactile clicks, bounces, mechanical gear rattles, and liquid splashes.",
+  "script": "The video carries no voiceover, communicating its narrative purely through environmental toy-like action, music cues, and on-screen callouts."
+ },
+ "craft": {
+  "hook": "A cookie pops up on a spring lever next to a milk glass, immediately setting toy-like physics.",
+  "pacing": "Every cut locks tightly to the musical downbeat, creating an irresistible kinetic rhythm.",
+  "cuts": "Hard cuts jump between diverse mechanical modules of the contraption on musical phrases.",
+  "sfx": "Every cookie bounce, lever tap, mechanical click, and milk splash is precisely foleyed.",
+  "music": "Driving chiptune-infused pop soundtrack accelerates momentum toward the final splashdown.",
+  "animation": "Stylized physics simulation with snappy cartoon easing on levers, wheels, and bounces.",
+  "text": "Bold white type delivers campaign slogan and call-to-action crisply over packaging.",
+  "broll": "none",
+  "colour": "Signature Oreo royal blue tiled walls paired with iconic Mario yellow, red, and green accents.",
+  "camera": "Fixed orthographic and isometric angles mixed with dynamic downward plunging tracks."
+ },
+ "borrow": [
+  "Syncing mechanical machine actions directly to musical downbeats.",
+  "Maintaining a consistent graphic color palette across diverse scene compositions.",
+  "Varying shot scale between ultra close-up details and sprawling synchronous arrays."
+ ],
+ "avoid": [
+  "Cluttering toy-like product demonstrations with distracting voiceover.",
+  "Overusing fluid dynamic splashes before the intended climax."
+ ],
+ "story": [
+  [
+   0,
+   "introduces cookies falling into milk"
+  ],
+  [
+   5,
+   "complex Rube Goldberg machine mechanism"
+  ],
+  [
+   25,
+   "spiral track action sequence"
+  ],
+  [
+   43,
+   "Bowser cookie splash"
+  ],
+  [
+   48,
+   "Super Mario Oreo product reveal"
+  ]
+ ],
+ "effects": [
+  {
+   "at": 11,
+   "looks": "A conveyor belt setup duplicates into a modular grid pattern moving synchronously.",
+   "build": "Instanced 3D asset arrays animated with looped linear motion cycles offset by quarter-beats.",
+   "sound": "Layered mechanical whirrs and glass taps on each conveyor."
+  },
+  {
+   "at": 25,
+   "looks": "Cookies and milk cups rotate down concentric spiral slides viewed from an overhead vertical axis.",
+   "build": "Path constraints along helical splines, spinning camera slightly counter to track rotation.",
+   "sound": "Fast rolling ball rattle sound synced to spiral speed."
+  },
+  {
+   "at": 45,
+   "looks": "Bowser cookie slams downward creating a slow-motion fluid crown splash that whites out the frame.",
+   "build": "FLIP liquid simulation rendered with thick milk viscosity, blending to full-screen white flash.",
+   "sound": "Heavy bass impact followed by a wet, explosive splash."
+  }
+ ],
+ "why": [
+  [
+   5,
+   "The direct plunge into milk cut on the splash impact transitions smoothly into the complex machine."
+  ],
+  [
+   11,
+   "Symmetrical framing expands across nine conveyor belts simultaneously, rewarding viewer curiosity."
+  ],
+  [
+   25,
+   "Sudden top-down spiral perspective shift breaks planar movement and accelerates kinetic momentum."
+  ],
+  [
+   32,
+   "Rapid micro-cuts across three distinct flipping mechanisms generate rhythmic percussive energy."
+  ],
+  [
+   45,
+   "Tension build-up halts momentarily on Bowser's face before the massive climax splash."
+  ],
+  [
+   49,
+   "Falling cookie shower smoothly settles into the product packaging presentation on beat."
+  ]
+ ],
+ "picked": "https://winners.webbyawards.com/2024/advertising-media-pr/craft/best-use-of-animation-or-motion-graphics/297838/super-mario-x-oreo-limited-edition-cookies",
+ "studied": {
+  "by": "gemini-3.8-flash",
+  "checked_by": "gemini-3.6-flash",
+  "on": "2027-01-01",
+  "parts": [
+   {
+    "kind": "the whole video",
+    "from": 0,
+    "to": 58,
+    "cuts_a_minute": 26.4
+   }
+  ]
+ },
+ "approved": "2026-12-29"
+}

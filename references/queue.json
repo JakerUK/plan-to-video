@@ -5,7 +5,20 @@
   "creator": "AI Copium",
   "place": "Sent in by hand",
   "answer": "yes",
-  "answered": "2026-12-31"
+  "answered": "2026-12-31",
+  "tries": 1,
+  "look": {
+   "seconds": 776,
+   "category": "commentary",
+   "about": "Google's AlphaFold Kinome and its potential to decode cell signaling networks.",
+   "effects": "Smooth website screen recordings and UI pans (0:09), animated graph overlays and structural comparisons (0:44), glowing particle cell animations (9:53)",
+   "sounds": "Subtle whooshes and tech interface clicks matching screen transitions throughout.",
+   "made": 15,
+   "effect_level": 2,
+   "sound_level": 2,
+   "cost": "computer",
+   "why_not": "Mostly talking head interviews and screen recordings with standard slide and browser zooms."
+  }
  },
  {
   "id": "e2zjpCqTmyo",
@@ -13,7 +26,20 @@
   "creator": "ColdFusion",
   "place": "Sent in by hand",
   "answer": "yes",
-  "answered": "2026-12-31"
+  "answered": "2026-12-31",
+  "file": "references/library/documentary/coldfusion-the-ai-industry-is-a-complete-mess.json",
+  "look": {
+   "seconds": 1324,
+   "category": "commentary",
+   "about": "Discussion on AI security breaches involving OpenAI agents.",
+   "effects": "Animated news overlays and title cards, screen recordings and document highlight animations",
+   "sounds": "Whooshes and digital transition sounds matching cuts",
+   "made": 65,
+   "effect_level": 2,
+   "sound_level": 2,
+   "cost": "computer",
+   "why_not": "Mostly talking head footage interspersed with standard news clips and web page screenshots."
+  }
  },
  {
   "id": "ZhsWaYRjk0U",
@@ -21,7 +47,20 @@
   "creator": "Hoog",
   "place": "Sent in by hand",
   "answer": "yes",
-  "answered": "2026-12-31"
+  "answered": "2026-12-31",
+  "file": "references/library/documentary/hoog-what-did-amodei-see.json",
+  "look": {
+   "seconds": 4907,
+   "category": "commentary",
+   "about": "examining whether tech CEOs warnings about AGI safety are marketing stunts",
+   "effects": "animated grid pattern 0:01, particle holograms 0:05, green retro text 0:12",
+   "sounds": "retro computer bleeps 0:01, mechanical clicks 0:10",
+   "made": 15,
+   "effect_level": 2,
+   "sound_level": 1,
+   "cost": "computer",
+   "why_not": "mostly standard talking head footage with simple cutaways and occasional archive material"
+  }
  },
  {
   "id": "TtKowq3ABNQ",
@@ -354,7 +393,11 @@
    "cost": "computer",
    "why_not": "It relies heavily on standard motion graphics templates and repetitive flowcharts."
   },
-  "tries": 1
+  "tries": 1,
+  "judged": {
+   "yes": true,
+   "reason": "Dynamic motion graphics, slick flowchart animations, and well-synced clicks create an engaging, solo-producible digital animation."
+  }
  },
  {
   "id": "ErGrHPD7o2E",
@@ -842,7 +885,8 @@
    "sound_level": 4,
    "cost": "computer",
    "why_not": "it is a fully 3D animated commercial relying on standard motion graphics software."
-  }
+  },
+  "file": "references/library/animation/oreo-cookie-super-mario-x-oreo-limited-edition-cookies.json"
  },
  {
   "id": "V5wLQ-8eyQI",

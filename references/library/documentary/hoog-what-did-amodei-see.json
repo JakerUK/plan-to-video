@@ -1,0 +1,188 @@
+{
+ "title": "What did Amodei see?",
+ "creator": "Hoog",
+ "url": "https://www.youtube.com/watch?v=ZhsWaYRjk0U",
+ "category": "documentary",
+ "style": "evidence-hunt",
+ "tags": {
+  "length": [
+   "long-form"
+  ],
+  "orientation": [
+   "horizontal"
+  ],
+  "voice": [
+   "voice-only",
+   "on-camera"
+  ],
+  "pace": [
+   "steady"
+  ],
+  "purpose": [
+   "informing",
+   "learning"
+  ],
+  "topic": [
+   "ai",
+   "tech"
+  ],
+  "feel": [
+   "techy",
+   "cinematic",
+   "calm"
+  ],
+  "colour": [
+   "dark",
+   "monochrome",
+   "one-accent"
+  ],
+  "camera": [
+   "static"
+  ],
+  "graphics": [
+   "diagram",
+   "archive-footage",
+   "3d-objects"
+  ],
+  "transitions": [
+   "hard-cut"
+  ],
+  "sound": [
+   "quiet-music",
+   "few-effects"
+  ],
+  "hook": [
+   "claim",
+   "reveal"
+  ],
+  "structure": [
+   "investigation",
+   "story"
+  ]
+ },
+ "measured": {
+  "width": null,
+  "height": null,
+  "words_per_min": null,
+  "loudness_lufs": null,
+  "palette": [],
+  "seconds": 488,
+  "changes_per_min": 25
+ },
+ "notes": {
+  "summary": "An investigative video essay analyzing whether AI safety warnings by industry CEOs are genuine or cynical corporate marketing.",
+  "hook": "The video opens on an eerie digital matrix grid before naming a specific date and executive whose warning made history.",
+  "pacing": "The edit maintains a measured, contemplative pace that accelerates into montage bursts when cataloging community skepticism.",
+  "visuals": "Dark aesthetic built on black backgrounds, Game of Life pixel grids, point-cloud 3D figures, archival science diagrams, and clips.",
+  "text": "Minimal on-screen typography restricted to contextual academic labels, viewer comment cards, and brief source quotes.",
+  "sound": "Low, atmospheric synth drone bed paired with quiet digital clicking accents underneath clean voiceover and interview soundbites.",
+  "script": "A journalistic narrative examining Dario Amodei's physics background and questioning the true incentives behind AI alarmism."
+ },
+ "craft": {
+  "hook": "An eerie green digital lattice resolves into Conway's Game of Life under solemn voiceover.",
+  "pacing": "Deliberate narrative pacing that periodically quickens into staccato montage sequences.",
+  "cuts": "Hard cuts between isolated figures in dark voids, retro archival footage, and interviews.",
+  "sfx": "Muted digital blips, mechanical keyboard typing, and ambient low-frequency drones.",
+  "music": "Sparse, tense electronic synth textures providing subtle forward momentum without melodrama.",
+  "animation": "Cellular automaton grids evolving alongside glowing point-cloud neural filaments.",
+  "text": "Clean sans-serif white labels and authentic dark-mode UI comment cards.",
+  "broll": "Archival cell division microscopy, retro space animations, and data centers on black voids.",
+  "colour": "Dominated by deep pitch black, matrix greens, cool whites, and desaturated vintage clips.",
+  "camera": "Locked-off static framings and locked archival rostrum captures with zero artificial drift."
+ },
+ "borrow": [
+  "Grounding abstract corporate topics with pure black negative space and minimalist point-cloud figures.",
+  "Rapid-fire bursts of real community comments to illustrate skepticism without lengthy explanations.",
+  "Flash-cutting historical textbook diagrams to convey deep technical research in seconds."
+ ],
+ "avoid": [
+  "Overusing unrelated retro sci-fi space clips that feel disconnected from modern computing realities.",
+  "Letting interview soundbites drag without cutaway illustration."
+ ],
+ "story": [
+  [
+   0,
+   "Explains why Anthropic CEO Dario Amodei warned the industry to slow down"
+  ],
+  [
+   52,
+   "Raises the question of whether AI warnings are just marketing hype for IPOs"
+  ],
+  [
+   160,
+   "Examines Dario Amodei's background in physics and biophysics"
+  ]
+ ],
+ "effects": [
+  {
+   "at": 0,
+   "looks": "Glowing green phosphor pixels iterate Conway's Game of Life algorithm over an isometric grid.",
+   "build": "Grid mesh overlay, thresholded noise pattern driving square opacity, chromatic aberration at edges.",
+   "sound": "Soft electronic frequency hum."
+  },
+  {
+   "at": 59,
+   "looks": "Isolated dark-mode comment cards pop onto the screen in rapid succession across the black canvas.",
+   "build": "Cropped UI graphic assets timed to cuts every 12 to 24 frames on a pure black background.",
+   "sound": "Faint mechanical click on each cut."
+  },
+  {
+   "at": 276,
+   "looks": "A human seated in darkness composed of point-cloud particles sprouts glowing light trails from its head.",
+   "build": "Depth map mesh rendered as points, spline paths animated with trim paths and glowing particle heads.",
+   "sound": "Deep atmospheric drone pulse."
+  }
+ ],
+ "why": [
+  [
+   5,
+   "Sudden hard cut to a silhouette on pure black grounds the abstract digital pattern into a human story."
+  ],
+  [
+   29,
+   "Placing the speaker miniature in a vast black void alongside a quotation card conveys isolation and weight."
+  ],
+  [
+   59,
+   "Rapid sequential flashing of YouTube comments mimics scrolling through collective online cynicism."
+  ],
+  [
+   70,
+   "Cutting to heavy iron bunker doors opening provides an ominous visual metaphor for unlocking uncontrollable tech."
+  ],
+  [
+   276,
+   "A point-cloud digital figure emitting neural threadlines visualizes thought processes without cheesy CGI tropes."
+  ],
+  [
+   287,
+   "A machine-gun montage of academic biophysics diagrams establishes rigorous credentials in under four seconds."
+  ]
+ ],
+ "studied": {
+  "by": "gemini-3.8-flash",
+  "checked_by": "gemini-3.6-flash",
+  "on": "2027-01-01",
+  "parts": [
+   {
+    "kind": "the opening",
+    "from": 0,
+    "to": 30,
+    "cuts_a_minute": 15
+   },
+   {
+    "kind": "one of the best edited moments",
+    "from": 59,
+    "to": 104,
+    "cuts_a_minute": 17.3
+   },
+   {
+    "kind": "an ordinary stretch",
+    "from": 268,
+    "to": 298,
+    "cuts_a_minute": 25
+   }
+  ]
+ },
+ "approved": "2026-12-31"
+}
