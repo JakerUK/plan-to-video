@@ -105,12 +105,23 @@
  "effects": [
   {
    "at": 140,
+   "name": "focus pull to a tiny label",
+   "does": "Shows how small the thing is before naming it",
+   "groups": [
+    "point-out",
+    "how-much"
+   ],
    "looks": "Camera racks focus onto a metallic ballpoint pen where floating microscopic text labels pinpoint a tiny black hole dot.",
    "build": "Model pen tip in 3D space, composite sub-millimeter particle with depth of field blur, track floating text labels with leader lines.",
    "sound": "Soft metallic ting followed by a light airy whoosh."
   },
   {
    "at": 448,
+   "name": "grid sinking into a black hole",
+   "does": "Lets you see gravity pulling",
+   "groups": [
+    "idea-model"
+   ],
    "looks": "A white grid floor bends and funnels downwards into a pitch-black sphere, pulling and stretching the astronaut character.",
    "build": "Animate a subdivision surface mesh with a negative vertex displacement modifier pulling toward the black hole center.",
    "sound": "Low-frequency rubbery warping drone with sub-bass rumble."

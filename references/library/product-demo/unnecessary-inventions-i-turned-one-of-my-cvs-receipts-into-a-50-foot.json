@@ -125,18 +125,33 @@
  "effects": [
   {
    "at": 28,
+   "name": "endless receipt scroll",
+   "does": "Lets the length itself be the joke",
+   "groups": [
+    "how-much"
+   ],
    "looks": "Screen recording scrolls smoothly down an absurdly tall Illustrator canvas showing receipt coupons.",
    "build": "Screen capture mouse scroll or pan tool over a 30000px high vector artboard, maintaining linear speed.",
    "sound": "none"
   },
   {
    "at": 45,
+   "name": "shove cut to the floor",
+   "does": "Carries one push across two angles",
+   "groups": [
+    "travel-through"
+   ],
    "looks": "Presenter shoves the giant rug roll forward, cutting immediately to a ground-level shot continuing the roll.",
    "build": "Record a push from standing height, cut on forward momentum, match motion from floor-level camera.",
    "sound": "Crisp swoosh and floor impact thud on contact"
   },
   {
    "at": 46,
+   "name": "camera rolls with the rug",
+   "does": "Puts the viewer inside the movement",
+   "groups": [
+    "travel-through"
+   ],
    "looks": "The camera rolls smoothly along the floor with the unrolling rug, spinning the room dynamically.",
    "build": "Fasten an action cam directly onto the rolling core facing outward as it unrolls across the floor.",
    "sound": "Low mechanical rumbling and carpet fabric sliding on wood"

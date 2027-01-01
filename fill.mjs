@@ -168,7 +168,7 @@ export function choose({ seconds, best, plain }, focus) {
 }
 
 const NOTES = ["summary", "hook", "pacing", "visuals", "text", "sound", "script"];
-const STYLES = read("references/styles.json");
+const STYLES = read("references/styles.json"), EFFECTS = read("references/effects.json").groups;
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 70).replace(/^-|-$/g, "");
 const files = () => readdirSync(at("references/library"), { recursive: true }).filter((f) => f.endsWith(".json")).map((f) => `references/library/${f}`);
 const cap = (s, n) => (s = String(s).replace(/\s+/g, " ").trim(), s.length <= n ? s : `${s.slice(0, n - 1).replace(/\s+\S*$/, "")}…`);
@@ -192,7 +192,7 @@ async function study(q) {
     notes: object(Object.fromEntries(NOTES.map((n) => [n, text("one or two plain sentences, 40 to 300 characters")]))),
     craft: object(Object.fromEntries(Object.entries(CRAFT).map(([k, v]) => [k, text(`${v}: ${line}`)]))),
     why: list(object({ ...place, reason: text("what is done there and why it works, 20 to 140 characters") }), "six moments, spread over the clips, where the editing itself is excellent"),
-    effects: list(object({ ...place, looks: text("what the viewer sees move, step by step, at most 140 characters"), build: text("how to make it on a computer: layers, start and end, speed, easing, at most 140 characters"), sound: text("the sound that lands on it and exactly when, at most 60 characters, or none") }), "the three to five best editing effects, the ones worth making again"),
+    effects: list(object({ ...place, name: text("what an editor would call it, specific, 2 to 6 plain words, like: rapid comment burst"), does: text("its job for the viewer, at most 80 characters, like: shows a crowd doubting, in a few seconds"), groups: list({ type: "STRING", enum: [...Object.keys(EFFECTS), "none"] }, `the one or two groups it belongs to. ${Object.entries(EFFECTS).map(([k, g]) => `${k}: ${g.is}`).join(". ")}. none: nothing fits`), looks: text("what the viewer sees move, step by step, at most 140 characters"), build: text("how to make it on a computer: layers, start and end, speed, easing, at most 140 characters"), sound: text("the sound that lands on it and exactly when, at most 60 characters, or none") }), "the three to five best editing effects, the ones worth making again"),
     borrow: list({ type: "STRING" }, "three habits worth borrowing, under 100 characters each"), avoid: list({ type: "STRING" }, "one or two things not to copy, or that would fail elsewhere"),
   }), { clips, fps: 4 });
   if (seen.category === "none" && q.answer === "yes") seen.category = "animation";
@@ -215,8 +215,9 @@ async function study(q) {
   }), { clips, fps: 2 });
   const why = seen.why.filter((w, i) => second(w) !== null && w.reason.length >= 10 && check.claims.find((c) => c.n === i)?.holds).map((w) => [second(w), cap(w.reason, 160)]).sort((a, b) => a[0] - b[0]);
   if (why.length < 3) return `only ${why.length} of ${seen.why.length} reasons held up`;
-  const effects = seen.effects.filter((e, i) => second(e) !== null && check.effects.find((c) => c.n === i)?.holds).map((e) => ({ at: second(e), looks: cap(e.looks, 160), build: cap(e.build, 160), sound: cap(e.sound, 80) })).sort((a, b) => a.at - b.at);
+  const effects = seen.effects.filter((e, i) => second(e) !== null && check.effects.find((c) => c.n === i)?.holds).map((e) => ({ at: second(e), name: cap(e.name, 50).toLowerCase(), does: cap(e.does, 90), groups: [...new Set(e.groups)].filter((g) => EFFECTS[g]).slice(0, 2), looks: cap(e.looks, 160), build: cap(e.build, 160), sound: cap(e.sound, 80) })).sort((a, b) => a.at - b.at);
   if (effects.length < 2) return `only ${effects.length} of ${seen.effects.length} effects held up`;
+  for (const e of effects) if (!e.groups.length) console.log(`  no group yet for: ${e.name}`);
   if (!check.sound_holds) return "the two did not agree about the sound";
   const tags = Object.fromEntries(Object.keys(TAGS).filter((g) => g !== "category").map((g) => [g, g === "length" ? [whole.seconds <= 180 ? "short-form" : "long-form"] : [...new Set(seen.tags[g])].slice(0, 3)]));
   const file = files().find((f) => read(f).url?.includes(q.id)) ?? `references/library/${seen.category}/${slug(`${q.creator} ${q.title}`)}.json`, old = read(file, {});

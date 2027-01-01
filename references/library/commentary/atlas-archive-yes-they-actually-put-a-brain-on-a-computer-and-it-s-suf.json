@@ -125,24 +125,46 @@
  "effects": [
   {
    "at": 4,
+   "name": "glitching title over sound waves",
+   "does": "Makes the opening words feel unstable",
+   "groups": [
+    "broken-signal",
+    "word-picture"
+   ],
    "looks": "Bold capital text flashes with horizontal RGB color fringing and oscillating audio signal lines on a black canvas.",
    "build": "Add text layer over black solid, apply chromatic aberration and horizontal directional blur, blend with animated oscilloscope lines.",
    "sound": "Digital glitch chirp accompanied by a low electrical hum."
   },
   {
    "at": 18,
+   "name": "dark map pins the city",
+   "does": "Grounds a strange story in a real place",
+   "groups": [
+    "place-it"
+   ],
    "looks": "A minimalist dark map animates contour lines, zooming toward a glowing marker card that pins Melbourne.",
    "build": "Vector map layer on dark grid, stroke offset on topographic outlines, camera scale keyframe with a track matte callout box.",
    "sound": "Soft UI tick as the label card locks into place."
   },
   {
    "at": 26,
+   "name": "footage inside the word",
+   "does": "Lets one word carry the picture and its meaning",
+   "groups": [
+    "word-picture"
+   ],
    "looks": "Massive block lettering reveals moving video of lab dishes and liquid drops contained strictly inside the font glyphs.",
    "build": "Set text layer as an alpha track matte above high-contrast laboratory b-roll against a pure black background.",
    "sound": "Deep muffled sub-bass thump on the impact cut."
   },
   {
    "at": 370,
+   "name": "two engravings split the screen",
+   "does": "Sets up a dilemma with old pictures",
+   "groups": [
+    "split-compare",
+    "archive-dig"
+   ],
    "looks": "A fine vertical dividing line splits the screen as high-contrast stippled animal engravings slide into place.",
    "build": "Split frame with a central 1px white stroke, mask two vintage etchings with subtle grain, slide in with linear ease.",
    "sound": "Subtle paper slide texture on entry."

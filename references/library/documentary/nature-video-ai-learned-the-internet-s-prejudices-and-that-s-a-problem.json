@@ -131,18 +131,34 @@
  "effects": [
   {
    "at": 2,
+   "name": "host shrinks into a paper browser",
+   "does": "Hands over from the speaker to the story",
+   "groups": [
+    "make-room",
+    "cut-out-collage"
+   ],
    "looks": "Host video contracts into an illustrated torn-paper web browser frame as doodle elements appear.",
    "build": "Scale down video layer into a masked card; overlay hand-drawn browser UI assets over paper texture background.",
    "sound": "Subtle paper slide swoosh"
   },
   {
    "at": 127,
+   "name": "big-head cut-outs",
+   "does": "Makes a dry comparison funny",
+   "groups": [
+    "cut-out-collage"
+   ],
    "looks": "Caricature cutouts of male and female bodies with oversized heads pop beside an IMDb sketch.",
    "build": "Mask out head and torso separately, animate scale bounce on appearance with drop shadow on parchment texture.",
    "sound": "Quick light thud"
   },
   {
    "at": 150,
+   "name": "polaroids along a curve",
+   "does": "Puts faces on a graph, one at a time",
+   "groups": [
+    "cut-out-collage"
+   ],
    "looks": "Polaroid cutout portraits spawn in sequence along a hand-drawn distribution arc.",
    "build": "Step-by-step position and scale pop-in keyed to spoken names, following a path stroke.",
    "sound": "Soft pop on each image landing"

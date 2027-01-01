@@ -122,12 +122,22 @@
  "effects": [
   {
    "at": 332,
+   "name": "hacked download window",
+   "does": "Turns an ordinary window into a threat",
+   "groups": [
+    "broken-signal"
+   ],
    "looks": "A white download modal flashes violently with digital glitch artifacts, chromatic aberration, and a bold red hacking warning.",
    "build": "Duplicate dialog layer, apply RGB split and glitch displacement map, animate red warning overlay with sudden opacity jumps.",
    "sound": "Harsh digital distortion burst and low warning hum."
   },
   {
    "at": 678,
+   "name": "street melts into a data tunnel",
+   "does": "Moves from the real world to the hidden system",
+   "groups": [
+    "travel-through"
+   ],
    "looks": "A slow-motion street scene dissolves seamlessly into a 3D polygonal wireframe tunnel flying toward darkness.",
    "build": "Composite 3D plexus tunnel render over footage, keyframe mask expansion from the center, and match movement speed.",
    "sound": "Rising atmospheric whoosh transitioning into a soft pulse."

@@ -136,18 +136,33 @@
  "effects": [
   {
    "at": 19,
+   "name": "pulse lights up the network",
+   "does": "Shows one signal setting off the next",
+   "groups": [
+    "connections"
+   ],
    "looks": "Colored light pulses travel sequentially through connected line pathways, triggering circular nodes to change states.",
    "build": "Vector node network in After Effects; animate trim paths on stroke lines with offset timing, triggering glow layers on nodes.",
    "sound": "none"
   },
   {
    "at": 230,
+   "name": "cursor highlights the line",
+   "does": "Reads the proof along with the viewer",
+   "groups": [
+    "page-focus"
+   ],
    "looks": "A mouse cursor drags across a paragraph of web text, creating a smooth cyan highlight over the active words.",
    "build": "Screen record cursor action or animate mouse asset over web UI layer; reveal color overlay rectangle with linear wipe.",
    "sound": "none"
   },
   {
    "at": 248,
+   "name": "hard zoom into the paragraph",
+   "does": "Jumps to the part that matters without a slow push",
+   "groups": [
+    "page-focus"
+   ],
    "looks": "Sudden digital zoom jump directly into the body paragraph to emphasize key statistical reading material.",
    "build": "Scale up web page screenshot layer by 125% on a single hard cut, reframing text block to upper-center screen.",
    "sound": "none"
