@@ -25,6 +25,13 @@ export function find(query, items) {
     .sort((a, b) => (a.use === "ask") - (b.use === "ask") || b.score - a.score || Object.keys(USE).indexOf(a.use) - Object.keys(USE).indexOf(b.use));
 }
 
+// swoosh-01 to swoosh-20 are one sound in many versions: show one, name a few others
+export function families(list) {
+  const all = new Map();
+  for (const x of list) { const key = x.name.replace(/-\d+[a-z]?$/, ""); all.set(key, [...(all.get(key) ?? []), x]); }
+  return [...all.values()].map(([x, ...rest]) => ({ ...x, more: rest.length, others: rest.slice(0, 5).map((y) => y.name) }));
+}
+
 export function check() {
   const bad = [];
   for (const m of music) {
