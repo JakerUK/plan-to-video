@@ -19,6 +19,7 @@ import { direction, PARTS, readMix, saveMix, sayMix } from "./mix.mjs";
 import { command, guide as kitGuide, kit, kits, page, picture, sayKit } from "./kits.mjs";
 import { effects, GROUPS, search, spent } from "./library.mjs";
 import { CRAFT, LOOKS, folder as studied, keep, measure, moment, name as nameShots, report, sheet } from "./study.mjs";
+import * as stock from "./stock.mjs";
 import { fresh, notes, open as openStudio } from "./studio.mjs";
 import { BALANCE, FIELDS, LEVELS, amounts, approve, brief, drift, gate, isApproved, outline, save as savePlan } from "./plan.mjs";
 
@@ -280,6 +281,8 @@ export const TOOLS = {
     const heard = (e) => (/^none/i.test(e.sound) ? "" : ` Sound: ${e.sound}${((near) => (near.length ? ` In their pack: ${near.join(" or ")}.` : ""))(tracks(e.sound, pack).slice(0, 2).map((x) => x.name))}`);
     return found.length ? `${found.map((g) => `## ${g.id}: ${g.does}\n${g.list.map((e) => `- ${e.name}${e.past ? ` (they used it in ${e.past} video${e.past > 1 ? "s" : ""})` : ""}: ${e.does}. ${e.looks} Build: ${e.build}${heard(e)} Seen: ${e.url}`).join("\n") || "- no version studied yet"}`).join("\n\n")}\n\nUse a different version each time, in their own look and with their own pictures. Put its name in the beat's move.` : `no such group: use ${Object.keys(GROUPS(ROOT)).join(", ")}`;
   }),
+  broll: tool("Find real footage and pictures anyone may use, and save them into the video. With query: a numbered sheet to choose from by eye. With id of a film: its moments. With id and name: saves it (for film and video only the seconds needed) and writes its credit.", { ...folder, query: { ...S, description: "what should be seen, in two or three plain words: filing cabinets" }, kind: { ...S, enum: ["image", "video", "film"], description: "film is old public domain footage, mostly 1930s to 1960s" }, id: S, name: { ...S, description: "b01-archive-room" }, at: { ...N, description: "seconds into it" }, seconds: N }, [], ({ folder, query, kind = "image", id, name, at, seconds }) =>
+    (id ? (name ? stock.save(need(folder), id, name, at, seconds) : stock.moments(id)) : stock.look(query ?? "", kind))),
   plan: tool("The whole video on paper before any edit. With only category: its guardrails, what a beat needs, and the style mix they chose. With mix: sets that mix, from what they say they want. With beats: checks it and draws storyboard.html. With approve, only after they said yes: unlocks edit. With read: what is saved.",
     { ...folder, category: { ...S, enum: CATEGORIES }, title: S, goal: { ...S, description: "what the viewer should think or do at the end" }, reference: { ...S, description: "the style it follows" }, shape: { ...S, enum: ["wide", "tall"] },
       sections: many({ name: S, start: N, end: N, job: S }, ["name", "start", "end", "job"], "the big parts first, in finished-video seconds"),
@@ -392,7 +395,7 @@ export const TOOLS = {
       text: many({ text: S, start: S, end: S, place: { ...S, enum: ["top", "middle"] }, accent: { type: "boolean" } }, ["text", "start", "end"], "a few words over the picture"),
       zooms: many({ start: S, end: S, scale: N, in: N, out: N, at: { type: "array", items: N }, on: S }, ["start", "end", "scale"], "zoom into the picture. scale 100-300 percent; in and out: ease seconds, default 0, a cut; at: [across, down] 0 to 1, default the face; on: camera or a shot number. Zooms that touch go straight from one to the next"),
       unzoom: { type: "array", items: { type: "integer" }, description: "remove these zooms, counted from 0 in time order" },
-      sfx: many({ name: { ...S, description: "click, swoosh, swoosh-out, key, land, pop, or one of their own that search found" }, at: { ...S, description: "the moment the hit lands" }, volume: N, seconds: { ...N, description: "stop a long one after this" } }, ["name", "at"]),
+      sfx: many({ name: { ...S, description: "only from the library, landing on something seen: click, swoosh, swoosh-out, key, land, pop, or one of their own that search found" }, at: { ...S, description: "the moment the hit lands" }, volume: N, seconds: { ...N, description: "stop a long one after this" } }, ["name", "at"]),
       music: { ...S, description: "a file name, or none. Theirs applies by itself" },
       grade: { ...S, description: "camera colour: clean, bright, warm, cool or none" },
       shape: { ...S, enum: ["wide", "tall"], description: "tall is for Shorts, Reels and TikTok" }, face: { ...N, description: "tall only: where the face is, 0 left to 1 right" },
