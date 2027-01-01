@@ -1,0 +1,213 @@
+{
+ "title": "Explainer: What Is an Algorithm?",
+ "creator": "Stanford Graduate School of Business",
+ "url": "https://www.youtube.com/watch?v=kaGpgiXExS0",
+ "category": "animation",
+ "tags": {
+  "length": [
+   "short-form"
+  ],
+  "orientation": [
+   "horizontal"
+  ],
+  "voice": [
+   "voice-only"
+  ],
+  "pace": [
+   "steady"
+  ],
+  "purpose": [
+   "learning",
+   "informing"
+  ],
+  "topic": [
+   "tech",
+   "ai",
+   "science"
+  ],
+  "feel": [
+   "clean",
+   "premium",
+   "techy"
+  ],
+  "colour": [
+   "light",
+   "warm-tones",
+   "one-accent"
+  ],
+  "camera": [
+   "static",
+   "3d-move"
+  ],
+  "graphics": [
+   "diagram",
+   "kinetic-type",
+   "3d-objects"
+  ],
+  "transitions": [
+   "slide",
+   "morph",
+   "zoom-through"
+  ],
+  "sound": [
+   "quiet-music",
+   "few-effects"
+  ],
+  "hook": [
+   "question"
+  ],
+  "structure": [
+   "step-by-step",
+   "comparison",
+   "framework"
+  ]
+ },
+ "measured": {
+  "width": null,
+  "height": null,
+  "words_per_min": null,
+  "loudness_lufs": null,
+  "palette": [],
+  "seconds": 91,
+  "changes_per_min": null
+ },
+ "notes": {
+  "summary": "An elegant graphic explainer defines algorithms by moving from everyday human routines like baking and shoe-tying to modern computing.",
+  "hook": "The video opens with animated editorial brackets framing a bold typography title card that poses a fundamental question.",
+  "pacing": "The pace remains calm and measured, giving diagrams room to draw on screen before transitioning smoothly via geometric shapes.",
+  "visuals": "Sleek Swiss-style typography pairs with 3D isometric models, flat branching decision trees, and warm editorial colour blocking.",
+  "text": "Clean serif and sans-serif titles label every concept concisely, functioning both as diagrammatic milestones and visual headers.",
+  "sound": "A smooth, inquisitive electric electric piano track drives under an authoritative, friendly voiceover with understated foley.",
+  "script": "The narration breaks down technical jargon into intuitive physical metaphors before scaling up to machine learning and daily life."
+ },
+ "craft": {
+  "hook": "Animated thin brackets snap together to frame a single title question in crimson serif type.",
+  "pacing": "Deliberate and rhythmic, holding diagrams just long enough for the voiceover to finish each step.",
+  "cuts": "Almost seamless motion flow, relying on folding boxes and sliding split screens over hard cuts.",
+  "sfx": "Muffled digital clicks, mechanical thuds, and subtle whooshes accentuating folding geometry.",
+  "music": "A steady, gentle percussive groove with soft synth pads that supports narration without clutter.",
+  "animation": "Precise kinetic layouts with custom easing curves where vectors unfold like paper origami.",
+  "text": "High-contrast serif headings paired with neat monospaced body copy for technical routines.",
+  "broll": "A single closing aerial shot of Stanford campus grounds grounds the abstract animation in reality.",
+  "colour": "Editorial palette of cream, charcoal black, rich crimson red, and punchy mustard yellow accents.",
+  "camera": "Locked planar framing alternating with smooth isometric zooms and 3D geometric tunnel fly-throughs."
+ },
+ "borrow": [
+  "Ground technical computer concepts in physical household metaphors before introducing hardware.",
+  "Use geometric origami fold transitions instead of standard slide or push cuts to maintain graphic continuity.",
+  "Pair stark editorial typography with muted cream backgrounds to make technical explainers feel premium."
+ ],
+ "avoid": [
+  "Crowding animated decision trees with dense, unreadable code rather than simple legible micro-steps.",
+  "Abruptly switching between vector motion graphics and live footage without a framing device."
+ ],
+ "story": [
+  [
+   0,
+   "Asks what an algorithm is"
+  ],
+  [
+   7,
+   "Compares algorithms to baking and shoe-tying"
+  ],
+  [
+   17,
+   "Explains that algorithms are replicable steps"
+  ],
+  [
+   26,
+   "Uses a bedtime routine as an example"
+  ],
+  [
+   50,
+   "Shows how algorithms get more complicated"
+  ],
+  [
+   64,
+   "Lists applications of complex algorithms"
+  ],
+  [
+   81,
+   "Concludes that algorithms are how we get things done"
+  ]
+ ],
+ "effects": [
+  {
+   "at": 10,
+   "name": "3d box fold transition",
+   "does": "Connects two disparate real-world examples into a shared system.",
+   "groups": [
+    "travel-through",
+    "split-compare"
+   ],
+   "looks": "A split rectangular card folds backwards in 3D perspective to reveal procedural instruction lists on inside panels.",
+   "build": "Two 3D layer planes parented to a central Y-axis null, rotated 90 degrees with strong motion blur and drop shadow.",
+   "sound": "A delicate paper flip whoosh."
+  },
+  {
+   "at": 16,
+   "name": "origami mobile morph",
+   "does": "Translates an abstract geometric motif into a functional logic model.",
+   "groups": [
+    "idea-model",
+    "connections"
+   ],
+   "looks": "A rotating multifaceted star unfolds outwards, sprouting connecting black rods and suspended geometric shapes.",
+   "build": "Extruded 3D shapes unparenting and sliding along wireframe paths with dampened spring overshoot easing.",
+   "sound": "A gentle mechanical snap followed by soft chime."
+  },
+  {
+   "at": 38,
+   "name": "branching logic push",
+   "does": "Visualises unexpected decision points modifying an established routine.",
+   "groups": [
+    "point-out",
+    "split-compare"
+   ],
+   "looks": "A red line shoots laterally from a list item, sliding the screen boundary and populating fresh instructions on white.",
+   "build": "Trim paths stroke animation triggering a mask expansion and horizontal position slide of adjacent typography.",
+   "sound": "Subtle low-frequency thud on connection."
+  }
+ ],
+ "why": [
+  [
+   10,
+   "The 3D cube fold transition smoothly translates a 2D split-screen into dual comparative recipe steps."
+  ],
+  [
+   16,
+   "The folding origami star seamlessly expands into a balanced physical mobile representing algorithmic logic."
+  ],
+  [
+   26,
+   "Collapsing 3D mobile shapes into concentric rings creates a hypnotic visual tunnel into the next sequence."
+  ],
+  [
+   38,
+   "Splitting the screen with a vertical slide cleanly juxtaposes the baseline routine with branching exceptions."
+  ],
+  [
+   52,
+   "A crimson canvas populated by procedural decision lines elegantly illustrates exponential logical branching."
+  ],
+  [
+   71,
+   "Unfolding four square feature cards into a rotating grid consolidates diverse algorithmic applications."
+  ]
+ ],
+ "picked": "https://winners.webbyawards.com/2024/video-film/general-video-film/how-to-explainer-diy/285243/explainer-what-is-an-algorithm",
+ "studied": {
+  "by": "gemini-3.8-flash",
+  "checked_by": "gemini-3.6-flash",
+  "on": "2027-01-01",
+  "parts": [
+   {
+    "kind": "the whole video",
+    "from": 0,
+    "to": 91,
+    "cuts_a_minute": null
+   }
+  ]
+ },
+ "approved": "2026-12-29"
+}
