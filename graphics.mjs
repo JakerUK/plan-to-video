@@ -6,8 +6,8 @@
 import assert from "node:assert";
 import { execFile, execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, extname, join } from "node:path";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { basename, dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -195,8 +195,29 @@ export function theme(style, home) {
   const clean = (f) => String(f ?? "").replace(/["'\\;{}<>\r\n]/g, "");
   const names = [style.graphicFont, style.captionFont, style.font].filter(Boolean).map(clean);
   const own = names.map((name) => [name, files.find((f) => f.toLowerCase().startsWith(name.toLowerCase().replace(/ /g, "")))]).find(([, f]) => f);
-  return { c, move, time, ease, font: own?.[0] ?? clean(style.font ?? "Inter"), fontFile: own && join(folder, own[1]), weight: Number(style.weight) || 600, radius: Math.min(Number(style.radius ?? 24), 48), background: style.background ?? "plain" };
+  return { c, move, time, ease, font: own?.[0] ?? clean(style.font ?? "Inter"), fontFile: own && join(folder, own[1]), weight: Number(style.weight) || 600, radius: Math.min(Number(style.radius ?? 24), 48), background: style.background ?? "plain", overlay: style.overlay && style.overlay !== "none" ? basename(String(style.overlay)) : undefined };
 }
+
+// grain or dirt printed on the animations themselves, never on footage, recordings, subtitles or words laid over a video.
+// style.overlay names a folder of see-through pictures in <home>/overlays/, or is "grain": plain film grain, made here.
+// It stays still while an animation is on screen, and the next animation gets another sheet, or one turned over.
+export function dust(list, name, home) {
+  if (!name) return list;
+  const dir = join(home, "overlays", name), files = existsSync(dir) ? readdirSync(dir).filter((f) => /\.(png|webp)$/i.test(f)).sort() : [];
+  assert(files.length || name === "grain", `no overlay called ${name}: put see-through pictures in ${dir}`);
+  const count = files.length || 24, last = [];
+  return list.map((g) => {
+    if (g.kind === "window") return g; // the frame round a screen recording
+    // picked by what it says, so a changed card leaves the far ones as they were drawn
+    const mark = createHash("sha1").update(JSON.stringify(g)).digest();
+    let pick = mark.readUInt16BE() % count;
+    while (last.slice(-Math.min(3, count - 1)).includes(pick) && count > 1) pick = (pick + 1) % count;
+    last.push(pick);
+    const file = files.length ? join(dir, files[pick]) : undefined;
+    return { ...g, dust: { pick, turn: mark[2] % 4, ...(file ? { file, made: statSync(file).mtimeMs } : {}) } };
+  });
+}
+const film = (seed) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080"><filter id="n" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="${seed + 1}"/><feColorMatrix values="1.6 0 0 0 -.3 1.6 0 0 0 -.3 1.6 0 0 0 -.3 0 0 0 0 .22"/></filter><rect width="1920" height="1080" filter="url(#n)"/></svg>`)}`;
 
 export function page(list, S, shape = "wide") {
   const F = FRAME[shape], tall = shape === "tall", c = S.c;
@@ -205,8 +226,9 @@ export function page(list, S, shape = "wide") {
   const parts = list.map((g, n) => {
     const p = draw(g, n, at, S, F);
     const frames = Math.min(Math.round(g.length * FPS), Math.ceil(p.settled * FPS) + 1 + loop);
+    const from = at;
     at += frames / FPS;
-    return { ...p, frames, html: p.html.replace("SPAN", r3(frames / FPS)) };
+    return { ...p, frames, html: p.html.replace("SPAN", r3(frames / FPS)) + (g.dust ? `<img id="dust${n}" class="clip dust" alt="" src="${g.dust.src ?? film(g.dust.pick)}" style="transform:translate(-50%,-50%) rotate(${tall ? 90 : 0}deg) scale(${g.dust.turn & 1 ? -1 : 1},${g.dust.turn & 2 ? -1 : 1})${g.dust.src ? "" : ";mix-blend-mode:hard-light"}" data-start="${r3(from)}" data-duration="${r3(frames / FPS)}" data-track-index="2">` : "") };
   });
   const font = S.fontFile ? `@font-face{font-family:"${S.font}";font-weight:100 900;src:url(data:font/${extname(S.fontFile).slice(1)};base64,${readFileSync(S.fontFile).toString("base64")})}` : "";
   const html = `<!doctype html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=${F.w}, height=${F.h}"/>
@@ -215,7 +237,7 @@ ${font}
 *{margin:0;padding:0;box-sizing:border-box}html,body{width:${F.w}px;height:${F.h}px;overflow:hidden;background:${c.ground}}
 #root{position:relative;width:${F.w}px;height:${F.h}px;overflow:hidden;background:${c.ground};color:${c.ink};font-family:"${S.font}",sans-serif;font-weight:${S.weight};letter-spacing:-.02em}
 #dots{position:absolute;inset:-340px;background:radial-gradient(circle,${blend(c.ground, c.ink, 0.13)} 2px,transparent 2.6px) 0 0/34px 34px}
-.g{position:absolute;inset:0}i{font-style:normal}s,u{text-decoration:none;display:inline-block}
+.g{position:absolute;inset:0}.dust{position:absolute;left:50%;top:50%;width:1920px;height:1080px;max-width:none}i{font-style:normal}s,u{text-decoration:none;display:inline-block}
 .mid,.col{position:absolute;left:${F.x}px;top:${F.y}px;width:${F.bw}px;height:${F.bh}px;display:flex;flex-direction:column;justify-content:center}
 .mid{align-items:center;text-align:center;gap:34px}.col{gap:${tall ? 26 : 22}px}
 .big{line-height:1.06;letter-spacing:-.035em;text-wrap:balance}.num{font-variant-numeric:tabular-nums}
@@ -261,8 +283,8 @@ export function hyperframes() {
 // Returns the file for each graphic, in order. `length` is in seconds; `src`, if any, is a full path to a picture.
 export async function graphics(list, { style = {}, home, shape = "wide", cache, dry }) {
   const S = theme(style, home);
-  const all = list.map((g) => {
-    valid(g);
+  list.forEach(valid);
+  const all = dust(list, S.overlay, home).map((g) => {
     const frames = Math.max(1, Math.round(g.length * FPS));
     const item = { ...g, length: frames / FPS };
     const name = `g-${createHash("sha1").update(JSON.stringify([DESIGN, item, shape, S])).digest("hex").slice(0, 16)}`;
@@ -277,6 +299,7 @@ export async function graphics(list, { style = {}, home, shape = "wide", cache, 
     const work = mkdtempSync(join(cache, "page-")); // always a fresh folder: Windows may still hold files of the last one
     copyFileSync(gsap, join(work, "gsap.min.js"));
     todo.forEach(({ item }, n) => {
+      if (item.dust?.file) copyFileSync(item.dust.file, join(work, (item.dust.src = `dust-${n}${extname(item.dust.file)}`)));
       if (!item.file) return;
       const pic = `pic-${n}${extname(item.file).toLowerCase()}`;
       copyFileSync(item.file, join(work, pic));
