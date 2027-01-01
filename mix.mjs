@@ -6,7 +6,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { kits, sayKit } from "./kits.mjs";
-import { lacking } from "./library.mjs";
+import { lacking, open } from "./library.mjs";
 import { amounts } from "./plan.mjs";
 
 const ROOT = fileURLToPath(new URL(".", import.meta.url));
@@ -27,14 +27,14 @@ function load(home) {
   const own = kits(home).map((k) => ({ id: `mine/${k.id}`, kit: k, text: `# ${k.name}\n${sayKit(k)} Parts: ${k.parts.join(", ")}.\nIt has its own working templates: call in_style with id "${k.id}" and build with them. That replaces the cut, edit and render tools.` }));
   return { videos, mine: [...own, ...mine] };
 }
-const inside = (videos, id) => videos.filter((e) => id === e.category || id === `${e.category}/${e.style}`);
+const inside = (videos, id) => videos.filter((e) => (id === e.category && open(e.style)) || id === `${e.category}/${e.style}`);
 
 // what a picker shows: the few big genres, each with its named styles, then the person's own notes
 export function genres(home = house()) {
   const { videos, mine } = load(home);
   const one = (id) => { const all = inside(videos, id); return { id, name: plain(id), videos: all.length, examples: all.slice(0, 3).map((e) => ({ title: e.title, creator: e.creator, url: e.url })) }; };
   return [
-    ...[...new Set(videos.map((e) => e.category))].sort().map((c) => ({ ...one(c), styles: [...new Set(inside(videos, c).map((e) => e.style).filter(Boolean))].sort().map((s) => one(`${c}/${s}`)) })),
+    ...[...new Set(videos.map((e) => e.category))].sort().map((c) => ({ ...one(c), styles: [...new Set(videos.filter((e) => e.category === c).map((e) => e.style).filter(Boolean))].sort().map((s) => one(`${c}/${s}`)) })),
     ...mine.map((n) => ({ id: n.id, name: n.text.match(/^# (.+)/m)?.[1].trim() ?? plain(n.id), mine: true, ...(n.kit && Object.fromEntries(["about", "genre", "category", "parts", "needs", "shape", "preview", "poster"].map((k) => [k, n.kit[k]]))) })),
   ];
 }

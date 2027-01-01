@@ -10,6 +10,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { basename } from "node:path";
 import { parseArgs } from "node:util";
 import { ROLES } from "./story.mjs";
+import { open } from "./library.mjs";
 import { CRAFT } from "./study.mjs";
 
 const LIB = new URL("references/library/", import.meta.url);
@@ -99,7 +100,7 @@ function check(entries) {
   // a style earns its name when three videos share it
   for (const c of Object.keys(TAGS.category)) for (const s of Object.keys(STYLES[c] ?? {})) {
     const n = entries.filter((e) => e.category === c && e.style === s).length;
-    if (n < 3) problems.push(`styles.json: "${s}" has ${n} videos, and a style needs three`);
+    if (n < 3 && open(s)) problems.push(`styles.json: "${s}" has ${n} videos, and a style needs three`);
   }
   return problems;
 }
@@ -137,12 +138,12 @@ function add(video) {
 }
 
 if (cmd === "search") {
-  const found = search(arg ?? "", load().filter((e) => !opt.category || e.category === opt.category)).slice(0, +(opt.top ?? 5));
+  const found = search(arg ?? "", load().filter((e) => open(e.style, arg) && (!opt.category || e.category === opt.category))).slice(0, +(opt.top ?? 5));
   if (opt.json) console.log(JSON.stringify(found, null, 2));
   else if (!found.length) console.log("Nothing matched. Try other words, or see the choices with: node refs.mjs tags");
   else for (const r of found) console.log(`${r.score.toFixed(1).padStart(5)}  ${r.id}\n       ${r.title} (${r.creator})${r.url ? ` ${r.url}` : ""}\n       matched: ${r.matched.join(", ") || "words in the notes"}\n       ${r.notes.summary}\n`);
 } else if (cmd === "brief") {
-  const found = search(arg ?? "", load().filter((e) => !opt.category || e.category === opt.category)).slice(0, +(opt.top ?? 3));
+  const found = search(arg ?? "", load().filter((e) => open(e.style, arg) && (!opt.category || e.category === opt.category))).slice(0, +(opt.top ?? 3));
   // one page, however large the library: three entries, two sentences a note, a few points each
   const short = (t) => t.split(/(?<=[.!?]) (?=[A-Z'"])/).slice(0, 2).join(" ");
   // keep only entries that are close to the best match, so a weak one does not water it down
