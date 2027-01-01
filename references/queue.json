@@ -6,7 +6,19 @@
   "place": "Sent in by hand",
   "focus": "intro",
   "answer": "yes",
-  "answered": "2027-01-01"
+  "answered": "2027-01-01",
+  "look": {
+   "seconds": 3813,
+   "category": "commentary",
+   "about": "An essay on the potential existential risks of artificial general intelligence.",
+   "effects": "Animated concept diagrams and timelines throughout, bold chapter headings, stylized typography overlays (00:03, 00:55, 04:34)",
+   "sounds": "Subtle digital risers and text pop sounds accompanying on-screen graphics (00:08, 00:34, 01:14)",
+   "made": 90,
+   "effect_level": 3,
+   "sound_level": 1,
+   "cost": "computer",
+   "why_not": "Mostly a man talking to a camera with recurring graphic cards and charts."
+  }
  },
  {
   "id": "3a9hZ839-GY",
