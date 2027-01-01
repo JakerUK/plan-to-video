@@ -1,0 +1,205 @@
+{
+ "title": "Yes, They Actually Put a Brain On a Computer, and It’s Suffering.",
+ "creator": "Atlas Archive",
+ "url": "https://www.youtube.com/watch?v=E14VxhLYM-0",
+ "category": "commentary",
+ "tags": {
+  "length": [
+   "long-form"
+  ],
+  "orientation": [
+   "horizontal"
+  ],
+  "voice": [
+   "on-camera"
+  ],
+  "pace": [
+   "fast",
+   "steady"
+  ],
+  "purpose": [
+   "learning",
+   "informing"
+  ],
+  "topic": [
+   "science",
+   "tech",
+   "ai"
+  ],
+  "feel": [
+   "cinematic",
+   "techy",
+   "bold"
+  ],
+  "colour": [
+   "dark",
+   "monochrome",
+   "cool-tones"
+  ],
+  "camera": [
+   "multi-angle",
+   "static"
+  ],
+  "graphics": [
+   "kinetic-type",
+   "archive-footage",
+   "diagram"
+  ],
+  "transitions": [
+   "hard-cut"
+  ],
+  "sound": [
+   "quiet-music",
+   "many-effects"
+  ],
+  "hook": [
+   "question",
+   "problem"
+  ],
+  "structure": [
+   "investigation",
+   "single-idea"
+  ]
+ },
+ "measured": {
+  "width": null,
+  "height": null,
+  "words_per_min": null,
+  "loudness_lufs": null,
+  "palette": [],
+  "seconds": 1591,
+  "changes_per_min": 4.5
+ },
+ "notes": {
+  "summary": "An intellectual video essay investigating biological computers and machine consciousness using talking head footage and rich mixed media.",
+  "hook": "The video opens with a direct command to imagine an analogy, immediately plunging the viewer into abstract cellular chaos and glitch art.",
+  "pacing": "The intro moves at a breakneck teaser pace with rapid montage cuts, settling into a deliberate lecture cadence during deeper arguments.",
+  "visuals": "Dark aesthetic featuring historical engravings, glowing vector maps, scientific b-roll, high-contrast typography, and archival news.",
+  "text": "Clean sans-serif words flash as stark punctuation on black and white canvases, emphasizing key philosophical terms and questions.",
+  "sound": "Atmospheric bass drones and subtle glitch textures accentuate fast edits while allowing the voiceover to remain pristine and intimate.",
+  "script": "A philosophical script that bridges modern biotechnology breakthroughs with classical Cartesian dualism and animal consciousness."
+ },
+ "craft": {
+  "hook": "Speaker addresses the viewer directly before an explosive series of glitching concepts.",
+  "pacing": "Frantic, beat-synced teaser montage slows down into steady conversational lectures.",
+  "cuts": "Hard cuts timed tightly to speech pauses, vocal plosives, and musical accents.",
+  "sfx": "Subtle static crackles, digital glitches, sub-bass drops, and sharp camera clicks.",
+  "music": "Low ambient synth drones that swell under tense intellectual debates.",
+  "animation": "Smooth typography slide-reveals and chalk-textured line drawings on black.",
+  "text": "Bold sans-serif title cards centered on screen or placed beside vintage prints.",
+  "broll": "Archival news broadcasts, retro 1931 Frankenstein clips, and lab microscopy.",
+  "colour": "Dominated by deep blacks, crisp whites, and desaturated cool scientific hues.",
+  "camera": "Locked-off wide center angle switching to an intimate off-axis 45-degree punch-in."
+ },
+ "borrow": [
+  "Cut to full-screen single-word typography cards on spoken key terms to create intellectual punch.",
+  "Use high-contrast archival woodcuts and etchings alongside modern tech topics to feel timeless.",
+  "Alternate between an authoritative straight-on camera and an intimate side angle on topic shifts."
+ ],
+ "avoid": [
+  "Overusing rapid sub-second flash montages outside the opening teaser hook.",
+  "Letting ambient synthesizer drones drown out nuanced philosophical narration."
+ ],
+ "story": [
+  [
+   0,
+   "Introduces the concept of biological computers and the question of consciousness"
+  ],
+  [
+   301,
+   "Explores Descartes' fallacy regarding animal suffering and qualia"
+  ],
+  [
+   678,
+   "Discusses the limitations of empirical science in observing the 'why' versus 'how'"
+  ],
+  [
+   1059,
+   "Raises the terrifying implications of the entire universe potentially being conscious"
+  ],
+  [
+   1403,
+   "Reflects on the complexity of suffering and why lab-grown neurons are suffering"
+  ]
+ ],
+ "effects": [
+  {
+   "at": 4,
+   "looks": "Bold capital text flashes with horizontal RGB color fringing and oscillating audio signal lines on a black canvas.",
+   "build": "Add text layer over black solid, apply chromatic aberration and horizontal directional blur, blend with animated oscilloscope lines.",
+   "sound": "Digital glitch chirp accompanied by a low electrical hum."
+  },
+  {
+   "at": 18,
+   "looks": "A minimalist dark map animates contour lines, zooming toward a glowing marker card that pins Melbourne.",
+   "build": "Vector map layer on dark grid, stroke offset on topographic outlines, camera scale keyframe with a track matte callout box.",
+   "sound": "Soft UI tick as the label card locks into place."
+  },
+  {
+   "at": 26,
+   "looks": "Massive block lettering reveals moving video of lab dishes and liquid drops contained strictly inside the font glyphs.",
+   "build": "Set text layer as an alpha track matte above high-contrast laboratory b-roll against a pure black background.",
+   "sound": "Deep muffled sub-bass thump on the impact cut."
+  },
+  {
+   "at": 370,
+   "looks": "A fine vertical dividing line splits the screen as high-contrast stippled animal engravings slide into place.",
+   "build": "Split frame with a central 1px white stroke, mask two vintage etchings with subtle grain, slide in with linear ease.",
+   "sound": "Subtle paper slide texture on entry."
+  }
+ ],
+ "why": [
+  [
+   1,
+   "Cutting directly from the word spoken to a stark full-screen title card forces immediate cognitive focus."
+  ],
+  [
+   4,
+   "The rapid alternation between glitching horizontal waveforms and typographic noise mirrors perceptual chaos."
+  ],
+  [
+   16,
+   "Topographic glowing contour lines animate outward across Australia to cleanly ground the origin of the story."
+  ],
+  [
+   26,
+   "Masking lab petri dish footage inside the word ALIVE turns the title card into an eerie narrative metaphor."
+  ],
+  [
+   370,
+   "Splitting the screen with engraved animal sketches visually establishes the philosophical dilemma instantly."
+  ]
+ ],
+ "studied": {
+  "by": "gemini-3.8-flash",
+  "checked_by": "gemini-3.6-flash",
+  "on": "2027-01-01",
+  "parts": [
+   {
+    "kind": "the opening",
+    "from": 0,
+    "to": 60,
+    "cuts_a_minute": 42.5
+   },
+   {
+    "kind": "one of the best edited moments",
+    "from": 206,
+    "to": 226,
+    "cuts_a_minute": null
+   },
+   {
+    "kind": "one of the best edited moments",
+    "from": 365,
+    "to": 385,
+    "cuts_a_minute": null
+   },
+   {
+    "kind": "an ordinary stretch",
+    "from": 875,
+    "to": 895,
+    "cuts_a_minute": 4.5
+   }
+  ]
+ },
+ "approved": "2027-01-01"
+}

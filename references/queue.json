@@ -6,7 +6,19 @@
   "place": "Sent in by hand",
   "focus": "intro",
   "answer": "yes",
-  "answered": "2027-01-01"
+  "answered": "2027-01-01",
+  "look": {
+   "seconds": 126,
+   "category": "tutorial",
+   "about": "Masterclass on how to grow a YouTube channel successfully",
+   "effects": "Animated graphics 0:06, 3D diagrams 0:34, moving chapter text 0:45",
+   "sounds": "Whooshes and pops on text appearances 0:02, 0:09",
+   "made": 70,
+   "effect_level": 3,
+   "sound_level": 2,
+   "cost": "computer",
+   "why_not": "It mostly features a talking head in front of a plain background."
+  }
  },
  {
   "id": "E14VxhLYM-0",
@@ -15,7 +27,20 @@
   "place": "Sent in by hand",
   "focus": "intro",
   "answer": "yes",
-  "answered": "2027-01-01"
+  "answered": "2027-01-01",
+  "file": "references/library/commentary/atlas-archive-yes-they-actually-put-a-brain-on-a-computer-and-it-s-suf.json",
+  "look": {
+   "seconds": 1471,
+   "category": "commentary",
+   "about": "Philosophical discussion on whether lab grown brain cells can suffer.",
+   "effects": "animated typewriter text throughout, diagrams with arrows at 02:45, split screen comparisons at 09:39, chalk-style title cards",
+   "sounds": "whooshes and interface clicks matching text animations, occasional atmospheric drone",
+   "made": 65,
+   "effect_level": 3,
+   "sound_level": 2,
+   "cost": "computer",
+   "why_not": "Mostly talking head footage interspersed with standard historical images and basic text overlays."
+  }
  },
  {
   "id": "7pe-6q9Mv0Q",
@@ -36,7 +61,8 @@
    "sound_level": 2,
    "cost": "computer",
    "why_not": "Mostly talking head interviews and screen recordings with standard slide and browser zooms."
-  }
+  },
+  "file": "references/library/documentary/ai-copium-google-s-new-alphafold-breakthrough-is-insane.json"
  },
  {
   "id": "e2zjpCqTmyo",
@@ -411,7 +437,7 @@
    "cost": "computer",
    "why_not": "It relies heavily on standard motion graphics templates and repetitive flowcharts."
   },
-  "tries": 1,
+  "tries": 2,
   "judged": {
    "yes": true,
    "reason": "Dynamic motion graphics, slick flowchart animations, and well-synced clicks create an engaging, solo-producible digital animation."
