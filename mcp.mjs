@@ -17,7 +17,7 @@ import { dress, KINDS, valid } from "./graphics.mjs";
 import { USE, find as tracks } from "./sound.mjs";
 import { direction, PARTS, readMix, saveMix, sayMix } from "./mix.mjs";
 import { command, guide as kitGuide, kit, kits, page, picture, sayKit } from "./kits.mjs";
-import { search } from "./library.mjs";
+import { effects, search, spent } from "./library.mjs";
 import { CRAFT, LOOKS, folder as studied, keep, measure, moment, name as nameShots, report, sheet } from "./study.mjs";
 import { fresh, notes, open as openStudio } from "./studio.mjs";
 import { BALANCE, FIELDS, LEVELS, amounts, approve, brief, drift, gate, isApproved, outline, save as savePlan } from "./plan.mjs";
@@ -275,6 +275,12 @@ export const TOOLS = {
     if (pack[0]?.licence) effects.push(`Licence: ${pack[0].licence}`);
     return [...notes, ...(effects.length ? [`## Their own sound effects: use the name in edit's sfx\n${effects.join("\n")}`] : []), ...(music.length ? [`## Music that fits (they download it)\n${music.join("\n")}`] : [])].join("\n\n") || "nothing found; try other words";
   }),
+  effects: tool("Single effects taken from good videos, grouped by the job they do, like going through an archive, showing what people say, or a glitch warning. Gives several versions of each to choose from, with how to build them and a sound that fits. Without query: the groups.", { query: { ...S, description: "what the moment should do or look like" } }, [], ({ query }) => {
+    const found = effects(query, ROOT, HOME), pack = sounds(HOME).filter((x) => x.when && !["game", "meme"].includes(x.group)).map((x) => ({ ...x, moment: `${x.when} ${x.kind} ${x.group}` }));
+    if (!query) return found.map((g) => `${g.id} (${g.size}): ${g.does}. ${g.is}.`).join("\n");
+    const heard = (e) => (/^none/i.test(e.sound) ? "" : ` Sound: ${e.sound}${((near) => (near.length ? ` In their pack: ${near.join(" or ")}.` : ""))(tracks(e.sound, pack).slice(0, 2).map((x) => x.name))}`);
+    return found.length ? `${found.map((g) => `## ${g.id}: ${g.does}\n${g.list.map((e) => `- ${e.name}${e.past ? ` (they used it in ${e.past} video${e.past > 1 ? "s" : ""})` : ""}: ${e.does}. ${e.looks} Build: ${e.build}${heard(e)} Seen: ${e.url}`).join("\n") || "- no version studied yet"}`).join("\n\n")}\n\nUse a different version each time, in their own look and with their own pictures. Put its name in the beat's move.` : "nothing found: call it without query for the groups";
+  }),
   plan: tool("The whole video on paper before any edit. With only category: its guardrails, what a beat needs, and the style mix they chose. With mix: sets that mix, from what they say they want. With beats: checks it and draws storyboard.html. With approve, only after they said yes: unlocks edit. With read: what is saved.",
     { ...folder, category: { ...S, enum: CATEGORIES }, title: S, goal: { ...S, description: "what the viewer should think or do at the end" }, reference: { ...S, description: "the style it follows" }, shape: { ...S, enum: ["wide", "tall"] },
       sections: many({ name: S, start: N, end: N, job: S }, ["name", "start", "end", "job"], "the big parts first, in finished-video seconds"),
@@ -283,7 +289,11 @@ export const TOOLS = {
       amount: { type: "object", description: "only if they ask for more or less than usual, in this video: little, right (the default) or lot, for all or for one thing", properties: Object.fromEntries(["all", ...Object.keys(BALANCE.parts)].map((k) => [k, { ...S, enum: LEVELS }])) },
       approve: { type: "boolean" }, read: { type: "boolean" } }, ["folder"], ({ folder, approve: yes, read: show, mix, amount, ...p }) => {
       const dir = need(folder);
-      if (yes) return approve(dir);
+      if (yes) {
+        const said = approve(dir);
+        spent(json(join(dir, "plan.json")).beats.map((b) => b.move), ROOT, HOME);
+        return said;
+      }
       if (show) return `${outline(json(join(dir, "plan.json")))}\n${isApproved(dir) ? "Approved" : "Not approved"}\n${read(join(dir, "plan.json")).slice(0, 20000)}`;
       const had = readMix(dir), chosen = mix || (amount && had) ? saveMix(dir, { ...(mix ?? had), ...(amount && { amount }) }, home()) : had, base = chosen?.base.split("/")[0];
       assert(!amount || chosen, "choose the style with mix first, then the amount");

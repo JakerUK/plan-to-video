@@ -120,18 +120,33 @@
  "effects": [
   {
    "at": 11,
+   "name": "one belt becomes a grid",
+   "does": "Turns one machine into a whole factory",
+   "groups": [
+    "how-much"
+   ],
    "looks": "A conveyor belt setup duplicates into a modular grid pattern moving synchronously.",
    "build": "Instanced 3D asset arrays animated with looped linear motion cycles offset by quarter-beats.",
    "sound": "Layered mechanical whirrs and glass taps on each conveyor."
   },
   {
    "at": 25,
+   "name": "spiral slide from above",
+   "does": "Makes a simple journey hypnotic",
+   "groups": [
+    "how-much"
+   ],
    "looks": "Cookies and milk cups rotate down concentric spiral slides viewed from an overhead vertical axis.",
    "build": "Path constraints along helical splines, spinning camera slightly counter to track rotation.",
    "sound": "Fast rolling ball rattle sound synced to spiral speed."
   },
   {
    "at": 45,
+   "name": "slam into a white splash",
+   "does": "Ends the build-up and clears the frame for what is next",
+   "groups": [
+    "big-impact"
+   ],
    "looks": "Bowser cookie slams downward creating a slow-motion fluid crown splash that whites out the frame.",
    "build": "FLIP liquid simulation rendered with thick milk viscosity, blending to full-screen white flash.",
    "sound": "Heavy bass impact followed by a wet, explosive splash."

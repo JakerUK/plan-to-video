@@ -269,6 +269,22 @@ console.log("all good");
   console.log("study: ok");
 }
 
+// effects: each has a name, a job and a known group, and the one they used last time is no longer first
+{
+  const { effects, spent } = await import("./library.mjs"), { groups } = json("references/effects.json"), home = mkdtempSync(join(tmpdir(), "fx-")), names = new Set();
+  for (const f of readdirSync("references/library", { recursive: true }).filter((f) => f.endsWith(".json"))) for (const e of json(join("references/library", f)).effects ?? []) {
+    assert(e.name && e.does && e.groups.every((g) => groups[g]) && !names.has(e.name), `${f}: ${e.name}`);
+    names.add(e.name);
+  }
+  assert.equal(effects("glitch warning", ".", home)[0].id, "broken-signal");
+  assert(effects("documentary shots going through an archive", ".", home).some((g) => g.id === "archive-dig" && g.list.length > 1));
+  const first = effects("glitch warning", ".", home)[0].list[0].name;
+  spent([first, "none"], ".", home);
+  assert.notEqual(effects("glitch warning", ".", home)[0].list[0].name, first);
+  assert.equal(effects("", ".", home).length, Object.keys(groups).length);
+  console.log("effects: ok");
+}
+
 // plan.mjs: a plan is whole, exact and inside the guardrails, and nothing is edited without a yes to that very plan
 {
   const { amounts, approve, brief, drift, gate, isApproved, limits, problems, save, taste } = await import("./plan.mjs");
@@ -512,6 +528,7 @@ console.log("all good");
     if (effects) assert.ok(all.some((c) => c.from === 837) && all.some((c) => c.from === 30), "the moments the look named come first");
   }
   assert.deepEqual(choose({ seconds: 90, best: [], plain: 10 }), [{ kind: "the whole video", from: 0, to: 90 }]);
+  assert.deepEqual(choose({ seconds: 600, best: [{ at: 40 }, { at: 200 }, { at: 400 }], plain: 300 }, "intro").map((c) => c.to - c.from), [60, 20, 20, 20]);
   const parts = choose({ seconds: 842, best: [{ at: 20 }, { at: 200 }, { at: 210 }, { at: 840 }], plain: 205 }).sort((a, b) => a.from - b.from);
   assert.equal(parts.length, 4);
   assert(parts.every((p, i) => p.to <= 842 && (!i || p.from >= parts[i - 1].to)));

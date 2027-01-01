@@ -99,12 +99,22 @@
  "effects": [
   {
    "at": 2,
+   "name": "blur rush into the face",
+   "does": "Jumps closer with a burst of speed",
+   "groups": [
+    "travel-through"
+   ],
    "looks": "The entire frame blurs into an intense directional zoom toward the center before cutting to a tight portrait.",
    "build": "Apply radial zoom blur for four frames ramping up quickly, then cut to a punched-in shot.",
    "sound": "Quick air swoosh effect."
   },
   {
    "at": 17,
+   "name": "red and cyan split",
+   "does": "Marks a mistake or a jolt for a moment",
+   "groups": [
+    "broken-signal"
+   ],
    "looks": "The screen splits momentarily into separated red and cyan colour layers with horizontal jitter.",
    "build": "Duplicate video track, offset red and blue channels by 12 pixels horizontally for six frames.",
    "sound": "Digital tape glitch buzz."

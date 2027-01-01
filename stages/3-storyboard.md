@@ -11,6 +11,7 @@ Read `script.md` and `style` (its `rules` are binding).
    **Aim for just right.** Every style has a too little and a too much, and the guardrails say what each looks like. The
    middle is the default. If they ask for more or less, of everything or one thing, pass `amount`.
    Choose the few moments the story needs to stand out, say why in `big`, and let the rest breathe.
+   For a designed moment, ask `effects` what it should do and pick a version; for the next one, pick another.
    Name designed animations in `move`. It lists repeats as a prompt to think, not a rule: a meant repeat is fine.
 4. If it says NOT SAVED, fix the plan. Do not argue with a guardrail: if they want to break one, put it in `limits` in their style.
 5. Show them the macro plan and `storyboard.html`. **Wait for a yes.** Then `plan` with `approve: true`. Never approve for them.

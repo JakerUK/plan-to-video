@@ -116,18 +116,33 @@
  "effects": [
   {
    "at": 0,
+   "name": "green cells growing on a grid",
+   "does": "Opens on a pattern that seems alive, to raise a question",
+   "groups": [
+    "idea-model"
+   ],
    "looks": "Glowing green phosphor pixels iterate Conway's Game of Life algorithm over an isometric grid.",
    "build": "Grid mesh overlay, thresholded noise pattern driving square opacity, chromatic aberration at edges.",
    "sound": "Soft electronic frequency hum."
   },
   {
    "at": 59,
+   "name": "rapid comment burst",
+   "does": "Shows a crowd doubting, in a few seconds",
+   "groups": [
+    "public-voices"
+   ],
    "looks": "Isolated dark-mode comment cards pop onto the screen in rapid succession across the black canvas.",
    "build": "Cropped UI graphic assets timed to cuts every 12 to 24 frames on a pure black background.",
    "sound": "Faint mechanical click on each cut."
   },
   {
    "at": 276,
+   "name": "thoughts leaving a figure of dots",
+   "does": "Shows thinking without a cheesy robot",
+   "groups": [
+    "idea-model"
+   ],
    "looks": "A human seated in darkness composed of point-cloud particles sprouts glowing light trails from its head.",
    "build": "Depth map mesh rendered as points, spline paths animated with trim paths and glowing particle heads.",
    "sound": "Deep atmospheric drone pulse."

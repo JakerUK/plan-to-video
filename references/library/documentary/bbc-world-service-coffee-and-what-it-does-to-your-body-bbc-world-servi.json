@@ -103,18 +103,35 @@
  "effects": [
   {
    "at": 26,
+   "name": "circled bean opens into a molecule",
+   "does": "Goes from the real thing to what is inside it",
+   "groups": [
+    "point-out",
+    "idea-model"
+   ],
    "looks": "A dotted circle highlights a tumbling coffee bean before tethering out into a 3D caffeine molecule model.",
    "build": "Tracked callout circle with stroke dash offset animation, parented to a 3D ball-and-stick chemical model in 3D space.",
    "sound": "Digital high-frequency chime and whoosh."
   },
   {
    "at": 55,
+   "name": "old engraving wiped into neon",
+   "does": "Jumps from history to now in one wipe",
+   "groups": [
+    "archive-dig",
+    "split-compare"
+   ],
    "looks": "A vertical wipe splits a vintage engraving of a goat into a glowing neon geometric slice.",
    "build": "Linear wipe transition masked down the center with contrasting glowing edge strokes applied to the left layer.",
    "sound": "Electric hum and subtle mechanical snap."
   },
   {
    "at": 338,
+   "name": "padlock on the brain",
+   "does": "Shows something being blocked, then freed",
+   "groups": [
+    "idea-model"
+   ],
    "looks": "A stylized golden padlock clamps onto an anatomical brain model before sliding apart horizontally.",
    "build": "3D asset parented to brain rotation; scale keys on the lock shackle followed by a split-screen displacement wipe.",
    "sound": "Heavy metallic latch click."

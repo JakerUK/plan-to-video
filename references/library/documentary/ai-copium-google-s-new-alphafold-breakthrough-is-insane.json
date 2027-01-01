@@ -1,0 +1,229 @@
+{
+ "title": "Google’s New AlphaFold Breakthrough Is INSANE…",
+ "creator": "AI Copium",
+ "url": "https://www.youtube.com/watch?v=7pe-6q9Mv0Q",
+ "category": "documentary",
+ "tags": {
+  "length": [
+   "long-form"
+  ],
+  "orientation": [
+   "horizontal"
+  ],
+  "voice": [
+   "voice-only"
+  ],
+  "pace": [
+   "steady"
+  ],
+  "purpose": [
+   "informing",
+   "learning"
+  ],
+  "topic": [
+   "ai",
+   "science",
+   "tech"
+  ],
+  "feel": [
+   "techy",
+   "clean",
+   "cinematic"
+  ],
+  "colour": [
+   "dark",
+   "cool-tones",
+   "colourful"
+  ],
+  "camera": [
+   "static",
+   "screen-follow"
+  ],
+  "graphics": [
+   "diagram",
+   "screen-recording",
+   "b-roll"
+  ],
+  "transitions": [
+   "hard-cut"
+  ],
+  "sound": [
+   "quiet-music",
+   "few-effects"
+  ],
+  "hook": [
+   "question",
+   "reveal"
+  ],
+  "structure": [
+   "story",
+   "investigation"
+  ]
+ },
+ "measured": {
+  "width": null,
+  "height": null,
+  "words_per_min": null,
+  "loudness_lufs": null,
+  "palette": [],
+  "seconds": 717,
+  "changes_per_min": 3
+ },
+ "notes": {
+  "summary": "A documentary video essay exploring the scientific impact of DeepMind's AlphaFold models and new cellular mapping breakthroughs.",
+  "hook": "The video opens by prompting the viewer to imagine simulating a living cell digitally, backed by slick biological 3D visuals.",
+  "pacing": "The edit maintains a deliberate, calm explanatory rhythm, speeding up cut density during montage B-roll of lab researchers.",
+  "visuals": "Sleek dark-mode interface captures, complex animated nodal network graphs, 3D molecular renders, and documentary lab footage.",
+  "text": "Clean typography limited to web documentation, scientific article headers, and diagrams with mouse cursor highlighting.",
+  "sound": "Low, ambient electronic background synthesizer music supports a clear, authoritative male narration track.",
+  "script": "Script delivers an informative technical breakdown translating complex biological AI research into accessible concepts."
+ },
+ "craft": {
+  "hook": "Thought experiment prompt paired with a clean 3D cell division render morphing into infinity.",
+  "pacing": "Measured narrative delivery with accelerated cut tempos during archival b-roll sequences.",
+  "cuts": "Straight cuts between webpage screenshots, animated signal networks, and archival footage.",
+  "sfx": "Subtle UI clicks, low atmospheric rumbles, and quiet swooshes supporting transitions.",
+  "music": "Steady, meditative synth drone bed playing continuously beneath voiceover narration.",
+  "animation": "Flowing network line pulses and nodes lighting up sequentially across signaling pathways.",
+  "text": "On-screen text is predominantly native UI elements and highlighted research article text.",
+  "broll": "Archival tech office footage, lab scientists at workstations, and building exteriors.",
+  "colour": "Dominated by deep charcoal grey and dark UI palettes contrasted with bright neon nodes.",
+  "camera": "Mostly static screen captures punctuated with subtle slow push-ins and jump cuts."
+ },
+ "borrow": [
+  "Use interactive mouse cursor highlights to guide reader eyes across complex research text.",
+  "Anchor abstract technical animations with real-world documentary b-roll of working scientists.",
+  "Design complex biological signaling diagrams with distinct, high-contrast color-coded pathways."
+ ],
+ "avoid": [
+  "Leaving static documentation text on screen without motion or reframing for too many seconds.",
+  "Overusing harsh digital sound effects on scientific charts when ambient music is sufficient."
+ ],
+ "story": [
+  [
+   0,
+   "introduces the concept of digital cell recreation"
+  ],
+  [
+   52,
+   "discusses AlphaFold's historical impact on biology"
+  ],
+  [
+   153,
+   "explains AlphaFold Kinome and cellular signaling switches"
+  ],
+  [
+   244,
+   "shows performance and accuracy metrics of the model"
+  ],
+  [
+   322,
+   "details testing AlphaFold Kinome on yeast cells"
+  ],
+  [
+   432,
+   "connects findings to human disease research"
+  ],
+  [
+   570,
+   "discusses the path toward a virtual cell"
+  ],
+  [
+   660,
+   "concludes with thoughts on the future of medicine"
+  ]
+ ],
+ "effects": [
+  {
+   "at": 19,
+   "name": "pulse lights up the network",
+   "does": "Shows one signal setting off the next",
+   "groups": [
+    "connections"
+   ],
+   "looks": "Colored light pulses travel sequentially through connected line pathways, triggering circular nodes to change states.",
+   "build": "Vector node network in After Effects; animate trim paths on stroke lines with offset timing, triggering glow layers on nodes.",
+   "sound": "none"
+  },
+  {
+   "at": 230,
+   "name": "cursor highlights the line",
+   "does": "Reads the proof along with the viewer",
+   "groups": [
+    "page-focus"
+   ],
+   "looks": "A mouse cursor drags across a paragraph of web text, creating a smooth cyan highlight over the active words.",
+   "build": "Screen record cursor action or animate mouse asset over web UI layer; reveal color overlay rectangle with linear wipe.",
+   "sound": "none"
+  },
+  {
+   "at": 248,
+   "name": "hard zoom into the paragraph",
+   "does": "Jumps to the part that matters without a slow push",
+   "groups": [
+    "page-focus"
+   ],
+   "looks": "Sudden digital zoom jump directly into the body paragraph to emphasize key statistical reading material.",
+   "build": "Scale up web page screenshot layer by 125% on a single hard cut, reframing text block to upper-center screen.",
+   "sound": "none"
+  }
+ ],
+ "why": [
+  [
+   6,
+   "Hard cutting from abstract 3D cell renders to a microscope aperture shot grounds the concept in tangible scientific observation."
+  ],
+  [
+   17,
+   "Switching immediately to an animated wiring diagram as signaling is explained gives the viewer an intuitive mental framework."
+  ],
+  [
+   69,
+   "Cutting to an interview talking head of Demis Hassabis establishes instant authority before expanding back to team b-roll."
+  ],
+  [
+   86,
+   "Isolating a spinning multi-colored 3D protein structure against black punctuates the team's labor with its tangible outcome."
+  ],
+  [
+   369,
+   "Punching in on the multi-panel kinase signaling map directs viewer focus immediately as the voiceover talks about AI predictions."
+  ],
+  [
+   380,
+   "Cutting from dense digital diagrams to the sunny exterior of the Crick Institute provides a refreshing visual breath."
+  ]
+ ],
+ "studied": {
+  "by": "gemini-3.8-flash",
+  "checked_by": "gemini-3.6-flash",
+  "on": "2027-01-01",
+  "parts": [
+   {
+    "kind": "the opening",
+    "from": 0,
+    "to": 30,
+    "cuts_a_minute": 10
+   },
+   {
+    "kind": "one of the best edited moments",
+    "from": 56,
+    "to": 101,
+    "cuts_a_minute": 13.3
+   },
+   {
+    "kind": "one of the best edited moments",
+    "from": 360,
+    "to": 405,
+    "cuts_a_minute": null
+   },
+   {
+    "kind": "an ordinary stretch",
+    "from": 227,
+    "to": 257,
+    "cuts_a_minute": 3
+   }
+  ]
+ },
+ "approved": "2026-12-31"
+}

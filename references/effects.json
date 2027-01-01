@@ -1,0 +1,80 @@
+{
+ "about": "The layer above single effects. Every effect in the library has a name, what it does, and one or two of these groups, so a video can use a different version of the same idea each time. `does` is the job, `is` what it looks like, `words` what people might call it. Add a group only when two effects need it.",
+ "groups": {
+  "broken-signal": {
+   "does": "Something went wrong, or the viewer is jolted awake",
+   "is": "The picture or words tear, flicker or split into colours like a bad signal",
+   "words": "glitch warning error hack static rgb distortion alert"
+  },
+  "public-voices": {
+   "does": "Shows what real people think, without explaining it",
+   "is": "Comments, posts, headlines or quotes arrive as cards",
+   "words": "comment burst tweet post reddit quote reaction news headline"
+  },
+  "page-focus": {
+   "does": "Points the eye at the exact words that matter, as proof",
+   "is": "A real page, article or paper is highlighted, cropped or zoomed to one line",
+   "words": "document article highlight screenshot text research evidence"
+  },
+  "archive-dig": {
+   "does": "Makes history and proof feel real, like opening a file",
+   "is": "Old film, photos, prints or papers are brought out and laid in place",
+   "words": "archive documentary vintage retro old footage engraving photograph history folder"
+  },
+  "connections": {
+   "does": "Shows how one thing leads to another",
+   "is": "Light or lines travel between points and wake them up",
+   "words": "network nodes lines diagram signal flow system"
+  },
+  "point-out": {
+   "does": "Names a small thing so nobody misses it",
+   "is": "A circle, line or label picks out one part of the picture",
+   "words": "callout label circle arrow annotate detail"
+  },
+  "travel-through": {
+   "does": "Carries the viewer somewhere new in one movement",
+   "is": "The camera rushes, flies or rolls from one scene into the next",
+   "words": "transition zoom tunnel dissolve match cut whoosh fly"
+  },
+  "idea-model": {
+   "does": "Makes an idea you cannot see into a thing you can",
+   "is": "A simple drawn or 3D model acts the idea out",
+   "words": "metaphor 3d explain concept simulation mind brain"
+  },
+  "split-compare": {
+   "does": "Puts two sides next to each other to be judged",
+   "is": "The frame divides, and each side holds its own picture",
+   "words": "versus comparison before after side by side two"
+  },
+  "word-picture": {
+   "does": "Makes one spoken word hit and stay",
+   "is": "One huge word fills the frame, plain or with the picture inside it",
+   "words": "title card big text typography kinetic word keyword"
+  },
+  "place-it": {
+   "does": "Says where it happened",
+   "is": "A map draws itself and lands on one marked spot",
+   "words": "map location country pin city route"
+  },
+  "cut-out-collage": {
+   "does": "Introduces people or things with humour and a handmade feel",
+   "is": "Cut-out pictures pop in one by one on paper or a drawing",
+   "words": "collage paper sticker polaroid scrapbook people"
+  },
+  "big-impact": {
+   "does": "Ends a build-up with a hit",
+   "is": "Something heavy lands, and the whole frame reacts",
+   "words": "slam smash splash drop shake hit"
+  },
+  "how-much": {
+   "does": "Makes the viewer feel how big or how many",
+   "is": "One becomes many, or a long thing keeps going",
+   "words": "scale grid multiply scroll size number count"
+  },
+  "make-room": {
+   "does": "Moves from the speaker to the evidence without losing them",
+   "is": "The speaker shrinks into a frame and the rest of the space fills",
+   "words": "webcam frame shrink picture in picture speaker presenter"
+  }
+ }
+}

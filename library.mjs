@@ -4,7 +4,7 @@
 // Shared: every style in references/library, library/*.md, docs/*.md and the script guide, split at their headings.
 // Private: <home>/library/*.md, and the styles with their own templates (kits.mjs).
 // ponytail: keyword scoring over a few hundred notes; embeddings if search starts missing things
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { kits, sayKit } from "./kits.mjs";
 
@@ -52,13 +52,13 @@ export function styles(root) {
     const text = [
       missing.length ? `NOT PROVEN YET (${missing.join(", ")}): tell the person before leaning on it.` : `Proven. ${e.why.map(([t, r]) => `${clock(t)} ${r}`).join("; ")}`,
       n.summary, ...(e.craft ? Object.entries(e.craft).map(([k, v]) => `${k}: ${v}`) : [`Opening: ${n.hook}`, `Pace: ${n.pacing}`, `Pictures: ${n.visuals}`, ...(missing.includes("sound not studied") ? [] : [`Sound: ${n.sound}`])]),
-      ...(e.effects ? [`Effects to build:\n${e.effects.map((x) => `- ${clock(x.at)} ${x.looks} Build: ${x.build} Sound: ${x.sound}`).join("\n")}`] : []),
+      ...(e.effects ? [`Effects to build:\n${e.effects.map((x) => `- ${clock(x.at)} ${x.name}: ${x.looks} Build: ${x.build} Sound: ${x.sound}`).join("\n")}`] : []),
       ...(e.story ? [`Script: ${e.story.map(([t, job]) => `${clock(t)} ${job}`).join("; ")}`] : []),
       ...(e.studied?.parts?.length > 1 ? [`Cuts a minute: ${e.studied.parts.filter((p) => p.cuts_a_minute != null).map((p) => `${p.kind} ${p.cuts_a_minute}`).join(", ")}`] : []),
       `Borrow: ${e.borrow.join("; ")}`, `Avoid: ${e.avoid.join("; ")}`,
       ...(e.replayed ? [`Most replayed near ${e.replayed.at.map(clock).join(", ")}: look there first`] : []),
     ].join("\n");
-    return { id: `style/${f.replaceAll("\\", "/")}`, title: `${e.title} (${e.creator})`, tags: [...own, ...also].join(" "), text, words: [...Object.values(n), ...e.borrow].join(" "), source: e.url, from: `style: ${e.tags.length[0]}, ${e.category}${e.style ? `, ${e.style}` : ""}`, category: e.category, look: e.style, length: e.tags.length[0], proven: !missing.length, style: true };
+    return { id: `style/${f.replaceAll("\\", "/")}`, title: `${e.title} (${e.creator})`, tags: [...own, ...also].join(" "), text, words: [...Object.values(n), ...e.borrow].join(" "), source: e.url, from: `style: ${e.tags.length[0]}, ${e.category}${e.style ? `, ${e.style}` : ""}`, category: e.category, look: e.style, length: e.tags.length[0], proven: !missing.length, style: true, effects: e.effects ?? [] };
   });
 }
 
@@ -89,4 +89,27 @@ export function search(query, root, home, { limit = 4, chars = 3600, category, l
     .filter((n) => !n.style || room-- > 0)
     .slice(0, limit)
     .map((n) => ({ ...n, text: n.text.length > chars ? `${n.text.slice(0, chars)} …` : n.text }));
+}
+
+// Single effects, one layer up: what a moment has to do, then the different ways good videos do it. Ones this person has
+// used least come first, so the same one does not turn up in every video.
+const USED = (home) => join(home, "effects.json");
+const counts = (home) => (existsSync(USED(home)) ? JSON.parse(readFileSync(USED(home), "utf8")) : {});
+const every = (root) => styles(root).flatMap((s) => s.effects.map((e) => ({ ...e, url: `${s.source}&t=${e.at}`, video: s.title })));
+export function effects(query, root, home, most = 8) {
+  const groups = JSON.parse(readFileSync(join(root, "references", "effects.json"), "utf8")).groups, all = every(root), past = counts(home), wanted = [...new Set(tokens(query ?? ""))];
+  const score = (text, worth) => { const t = new Set(tokens(text)); return wanted.filter((w) => t.has(w)).length * worth; };
+  const own = (e) => score(`${e.name} ${e.does}`, 2) + score(e.looks, 1);
+  const found = Object.entries(groups).map(([id, g]) => {
+    const list = all.filter((e) => e.groups.includes(id)).sort((a, b) => (past[a.name] ?? 0) - (past[b.name] ?? 0) || own(b) - own(a));
+    return { id, ...g, list, score: score(`${id.replaceAll("-", " ")} ${g.words}`, 3) + score(`${g.does} ${g.is}`, 1) + Math.max(0, ...list.map(own)) };
+  });
+  if (!wanted.length) return found.map((g) => ({ ...g, list: [], size: g.list.length }));
+  return found.filter((g) => g.score > 1).sort((a, b) => b.score - a.score).slice(0, 2).map((g) => ({ ...g, list: g.list.slice(0, most).map((e) => ({ ...e, past: past[e.name] ?? 0 })), size: g.list.length }));
+}
+// the library effects named in a plan: counted once they have said yes to it
+export function spent(moves, root, home) {
+  const names = new Set(every(root).map((e) => e.name)), past = counts(home), now = [...new Set(moves.map((m) => String(m).trim().toLowerCase()))].filter((m) => names.has(m));
+  for (const m of now) past[m] = (past[m] ?? 0) + 1;
+  if (now.length) writeFileSync(USED(home), JSON.stringify(past, null, 1));
 }
