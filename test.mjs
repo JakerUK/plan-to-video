@@ -246,6 +246,8 @@ console.log("all good");
   assert.deepEqual(lacking({ ...good, approved: undefined }), ["nobody has approved it"]);
   assert(search("documentary investigation dark cinematic", ".", "nowhere").some((n) => n.category === "documentary"), "styles are findable");
   assert(search("", ".", "nowhere", { category: "tutorial" }).every((n) => n.category === "tutorial"), "browse by category");
+  const raw = (...a) => search(...a).some((n) => n.look === "raw-canvas");
+  assert(raw("make it raw canvas style", ".", "nowhere") && !raw("dark true story documentary in black and red", ".", "nowhere") && !raw("", ".", "nowhere", { category: "documentary", limit: 99 }), "a look kept for asking shows only when named");
   assert(search("fast documentary", ".", "nowhere").filter((n) => n.style).every((n) => n.proven || n.text.startsWith("NOT PROVEN YET")), "unproven styles say so");
   console.log("mcp: ok");
 }
@@ -404,7 +406,7 @@ console.log("all good");
   mkdirSync(join(home, "library"));
   writeFileSync(join(home, "library", "liked-fast.md"), "# My fast one\n\nBursts, then holds.");
   const list = genres(home), doc = list.find((g) => g.id === "documentary");
-  assert(doc.videos >= 3 && doc.styles.every((s) => s.videos >= 3) && list.at(-1).mine);
+  assert(doc.videos >= 3 && doc.styles.every((s) => s.videos >= 3 || s.id === "documentary/raw-canvas") && list.at(-1).mine);
   assert(!JSON.stringify(genres(join(home, "none"))).includes("My fast one"));
   const text = direction(saveMix(home, { base: "documentary", borrow: [{ part: "sound", from: "animation" }, { part: "pacing", from: "mine/liked-fast" }], likes: [{ note: "numbers count up" }] }, home), home);
   assert(/Never rebuild one video/.test(text) && /Bursts, then holds/.test(text) && /numbers count up/.test(text) && !/^pacing:/m.test(text));

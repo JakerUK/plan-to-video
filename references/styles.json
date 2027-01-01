@@ -1,10 +1,12 @@
 {
-  "about": "Named looks inside each category. A style is added only when three or more videos in the library share it. Until then a video has no style, and its tags do the describing.",
+  "about": "Named looks inside each category. A style is added only when three or more videos in the library share it. Until then a video has no style, and its tags do the describing. One a person names themselves needs no three.",
+  "only_when_asked": "raw-canvas",
   "tutorial": {
     "desk-lesson": "Someone teaches to camera, and one simple model or list is built up beside or between them"
   },
   "commentary": {},
   "documentary": {
+    "raw-canvas": "A dark true story in black, white and one red, cut fast, with small staged scenes",
     "evidence-hunt": "A mystery followed through real papers, places, objects and old footage",
     "staged-in-3d-and-maps": "A narrated true story shown with modelled scenes, satellite pictures and maps"
   },

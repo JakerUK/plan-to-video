@@ -42,6 +42,10 @@ export function lacking(e) {
   return out;
 }
 
+// Looks a person wants only when they name them: never offered by kind, mood or length. Their single effects stay open to all.
+const HELD = JSON.parse(readFileSync(new URL("references/styles.json", import.meta.url), "utf8")).only_when_asked.split(" ");
+export const open = (look, asked = "") => !HELD.includes(look) || asked.toLowerCase().replace(/[^a-z0-9]+/g, "-").includes(look);
+
 const clock = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
 export function styles(root) {
   const dir = join(root, "references", "library"), groups = JSON.parse(readFileSync(join(root, "references", "tags.json"), "utf8"));
@@ -67,7 +71,7 @@ export function search(query, root, home, { limit = 4, chars = 3600, category, l
   const wanted = [...new Set(tokens(query))];
   const kept = join(home, "scores.json");
   const scores = existsSync(kept) ? JSON.parse(readFileSync(kept, "utf8")) : {};
-  const library = styles(root), known = new Set(library.map((s) => s.source).filter(Boolean));
+  const every = styles(root), library = every.filter((s) => open(s.look, `${query} ${look}`)), known = new Set(every.map((s) => s.source).filter(Boolean));
   const browse = category || length || look;
   const all = browse ? library.filter((s) => (!category || s.category === category) && (!length || s.length === length) && (!look || s.look === look)) : [...library, ...notes(root, home).filter((n) => n.from.startsWith("yours") || !known.has(n.source))];
   const found = all
