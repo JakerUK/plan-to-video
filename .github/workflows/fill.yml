@@ -6,9 +6,9 @@ on:
     inputs:
       job:
         type: choice
-        options: [night, agree, find, group, try, listen]
+        options: [night, agree, find, group, try]
       id:
-        description: for try, a video already in the library; for listen, a song on YouTube
+        description: for try, a video already in the library
       cheap:
         type: boolean
         description: use the lite model for everything
