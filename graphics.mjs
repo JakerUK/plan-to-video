@@ -198,7 +198,7 @@ export function theme(style, home) {
   return { c, move, time, ease, font: own?.[0] ?? clean(style.font ?? "Inter"), fontFile: own && join(folder, own[1]), weight: Number(style.weight) || 600, radius: Math.min(Number(style.radius ?? 24), 48), background: style.background ?? "plain", overlay: style.overlay && style.overlay !== "none" ? basename(String(style.overlay)) : undefined };
 }
 
-// grain or dirt printed on the animations themselves, never on footage, recordings, subtitles or words laid over a video.
+// grain or dirt printed on the animations themselves, never on footage, recordings (only the paper behind their window), subtitles or words laid over a video.
 // style.overlay names a folder of see-through pictures in <home>/overlays/, or is "grain": plain film grain, made here.
 // It stays still while an animation is on screen, and the next animation gets another sheet, or one turned over.
 export function dust(list, name, home) {
@@ -207,7 +207,6 @@ export function dust(list, name, home) {
   assert(files.length || name === "grain", `no overlay called ${name}: put see-through pictures in ${dir}`);
   const count = files.length || 24, last = [];
   return list.map((g) => {
-    if (g.kind === "window") return g; // the frame round a screen recording
     // picked by what it says, so a changed card leaves the far ones as they were drawn
     const mark = createHash("sha1").update(JSON.stringify(g)).digest();
     let pick = mark.readUInt16BE() % count;
@@ -228,7 +227,8 @@ export function page(list, S, shape = "wide") {
     const frames = Math.min(Math.round(g.length * FPS), Math.ceil(p.settled * FPS) + 1 + loop);
     const from = at;
     at += frames / FPS;
-    return { ...p, frames, html: p.html.replace("SPAN", r3(frames / FPS)) + (g.dust ? `<img id="dust${n}" class="clip dust" alt="" src="${g.dust.src ?? film(g.dust.pick)}" style="transform:translate(-50%,-50%) rotate(${tall ? 90 : 0}deg) scale(${g.dust.turn & 1 ? -1 : 1},${g.dust.turn & 2 ? -1 : 1})${g.dust.src ? "" : ";mix-blend-mode:hard-light"}" data-start="${r3(from)}" data-duration="${r3(frames / FPS)}" data-track-index="2">` : "") };
+    const grain = g.dust ? `<img id="dust${n}" class="clip dust" alt="" src="${g.dust.src ?? film(g.dust.pick)}" style="transform:translate(-50%,-50%) rotate(${tall ? 90 : 0}deg) scale(${g.dust.turn & 1 ? -1 : 1},${g.dust.turn & 2 ? -1 : 1})${g.dust.src ? "" : ";mix-blend-mode:hard-light"}" data-start="${r3(from)}" data-duration="${r3(frames / FPS)}" data-track-index="2">` : "", drawn = p.html.replace("SPAN", r3(frames / FPS));
+    return { ...p, frames, html: g.kind === "window" ? grain + drawn : drawn + grain }; // behind a recording's window, over anything else
   });
   const font = S.fontFile ? `@font-face{font-family:"${S.font}";font-weight:100 900;src:url(data:font/${extname(S.fontFile).slice(1)};base64,${readFileSync(S.fontFile).toString("base64")})}` : "";
   const html = `<!doctype html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=${F.w}, height=${F.h}"/>

@@ -464,9 +464,11 @@ console.log("all good");
   const [, px, py, pz] = photo.match(/translate\((-?[\d.]+)px,(-?[\d.]+)px\) scale\(([\d.]+)\)/).map(Number);
   assert(pz === 5 && px >= 1920 - 1920 * pz && px <= 0 && py <= 0 && py >= 1080 - 1536 * pz);
   assert.throws(() => valid({ kind: "callout", file: "a.png", items: [{ text: "Export", spot: [2, 0] }] }), /spot/);
-  // grain goes on animations, not on the frame round a recording; two in a row differ, and a new one leaves the far ones as they were
+  // grain goes over animations, but behind the window round a recording; two in a row differ, and a new one leaves the far ones as they were
   const cards = ["a", "b", "c", "d", "e", "f"].map((text) => ({ kind: "title", text, length: 2 })), grainy = dust([...cards, { kind: "window", length: 2 }], "grain", "nowhere");
-  assert(grainy.slice(0, 6).every((g, i, all) => g.dust && (!i || g.dust.pick !== all[i - 1].dust.pick)) && !grainy[6].dust);
+  assert(grainy.slice(0, 6).every((g, i, all) => g.dust && (!i || g.dust.pick !== all[i - 1].dust.pick)));
+  const framed = page([{ ...grainy[6], title: "", box: { x: 300, y: 200, w: 900, h: 500 } }], theme({}, "nowhere")).html;
+  assert(framed.indexOf('class="clip dust"') < framed.indexOf('class="win"'));
   assert.deepEqual(dust([{ kind: "title", text: "new", length: 2 }, ...cards], "grain", "nowhere").at(-1), grainy[5]);
   assert.match(page(grainy.slice(0, 1), theme({}, "nowhere")).html, /class="clip dust"/);
   assert.throws(() => dust(cards, "lost", "nowhere"), /no overlay called lost/);
