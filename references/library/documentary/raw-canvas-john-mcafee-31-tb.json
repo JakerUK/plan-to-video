@@ -1,0 +1,342 @@
+{
+ "title": "John McAfee claimed he had 31 TB of alleged confidential files",
+ "creator": "Raw Canvas",
+ "url": "https://x.com/rawcanvasco/status/2138454520384610670",
+ "category": "documentary",
+ "style": "staged-in-3d-and-maps",
+ "tags": {
+  "length": [
+   "short-form"
+  ],
+  "orientation": [
+   "horizontal"
+  ],
+  "voice": [
+   "voice-only"
+  ],
+  "pace": [
+   "fast"
+  ],
+  "purpose": [
+   "informing",
+   "entertaining"
+  ],
+  "topic": [
+   "history",
+   "tech"
+  ],
+  "feel": [
+   "cinematic",
+   "bold",
+   "raw"
+  ],
+  "colour": [
+   "dark",
+   "one-accent"
+  ],
+  "camera": [
+   "3d-move",
+   "push-in"
+  ],
+  "graphics": [
+   "3d-objects",
+   "maps",
+   "documents",
+   "captions",
+   "kinetic-type"
+  ],
+  "transitions": [
+   "morph",
+   "whip"
+  ],
+  "sound": [
+   "not-studied"
+  ],
+  "hook": [
+   "claim"
+  ],
+  "structure": [
+   "story",
+   "investigation"
+  ]
+ },
+ "measured": {
+  "width": 1280,
+  "height": 720,
+  "words_per_min": null,
+  "loudness_lufs": null,
+  "palette": [
+   "#0a0a0c",
+   "#d8281e",
+   "#f2f2f0"
+  ],
+  "seconds": 70.5,
+  "changes_per_min": 48
+ },
+ "notes": {
+  "summary": "A true-crime style short documentary about John McAfee, his secret files, his death and a collapsed building, told in black, one red and white.",
+  "hook": "Name, face and the number 31 terabytes in two seconds, then SECRET, CONFIDENTIAL and his own post as proof, before any background.",
+  "pacing": "About 57 pictures in 70 seconds. Most last near one second; the heavy moments, such as the cell and the collapse, get two or more.",
+  "visuals": "Small lit scenes, maps, cut-out portraits, objects and documents, all graded to black and one red, so unlike pictures feel like one film.",
+  "text": "The spoken words appear one or two at a time in small white type on a black label. They move to the middle, or grow, only when the line matters.",
+  "sound": "Not studied by ear. Measured: a low bed runs nearly all the way, falls to total silence at 0:07 before the death, and many picture changes land on a sharp rise in level.",
+  "script": "Claim, death, twist, then who the person was, in order with dates. Each answer opens a question. It marks a viral post as fake and ends on the thing never found."
+ },
+ "craft": {
+  "hook": "0:00 the claim in numbers, 0:07 the death, 0:13 the twist. Only then does it go back to who this was.",
+  "pacing": "One picture for each idea, near one second each. Longer holds only where something terrible happens.",
+  "cuts": "Few plain cuts. Scenes burn, tile, break into blocks or whip into each other in about a third of a second.",
+  "sfx": "Not heard. Sharp rises in level land close to picture changes, such as the disc, the redaction and the screen.",
+  "music": "Not heard. A steady low bed, cut to nothing once, at 0:07.",
+  "animation": "Scenes drift or push slowly the whole time, so even a one second picture is alive.",
+  "text": "Small captions on black labels. Big type, italics or a red marker only on the word that matters.",
+  "broll": "Where no footage exists, a small staged scene shows it: a cell, an interrogation, a falling building.",
+  "colour": "Black, white and one red. Colour is left natural only for money and flags, so they stand out.",
+  "camera": "Looks down into small sets, glides sideways from one set to the next, and travels across maps."
+ },
+ "borrow": [
+  "Grade every picture to black and one colour, so stock, 3D, photos and documents look like one film",
+  "Drop to black and silence for one beat just before the worst fact",
+  "Show an event nobody filmed as a small lit set seen from above",
+  "Show the real post, headline or paper for each claim, with only the key words marked",
+  "Say plainly on screen when a document is fake",
+  "End on the question that is still open"
+ ],
+ "avoid": [
+  "Using a different fancy change at every cut: this runs about 48 pictures a minute, which is too much for a long video",
+  "Staged pictures that could pass for real footage of a real event, without saying so",
+  "Captions set over busy type, as at 0:55 and 1:05, where neither can be read"
+ ],
+ "story": [
+  [
+   0,
+   "claims he held 31 terabytes of secret files"
+  ],
+  [
+   7,
+   "he was found dead in his cell"
+  ],
+  [
+   10,
+   "hours later the building said to hold the files collapsed"
+  ],
+  [
+   13,
+   "who he was: the antivirus on your computer"
+  ],
+  [
+   20,
+   "his life got strange: Belize, a neighbour's death, flight"
+  ],
+  [
+   29,
+   "years later he claimed proof against corrupt officials"
+  ],
+  [
+   36,
+   "arrested in Spain, then a court approved extradition"
+  ],
+  [
+   42,
+   "the same day, found dead; the letter Q is posted"
+  ],
+  [
+   50,
+   "the building falls, and a fake post spreads"
+  ],
+  [
+   58,
+   "the records do not back it, and the collapse had other causes"
+  ],
+  [
+   64,
+   "the court ruled suicide, and the files never surfaced"
+  ]
+ ],
+ "effects": [
+  {
+   "at": 0,
+   "name": "faces change, outline stays",
+   "does": "Shows many sides of one person in a second",
+   "groups": [
+    "cut-out-collage"
+   ],
+   "looks": "A cut-out portrait with a white edge swaps to another photo every few frames, leaving the last ones behind it like a fan, while a thin red box follows the face and the name types in beside it.",
+   "build": "Cut out 4 or 5 photos, white stroke, grey grade. Swap every 2 to 4 frames, each old one sliding left behind the new. One red square tracks the eyes.",
+   "sound": "a quick tick on each swap"
+  },
+  {
+   "at": 3,
+   "name": "word flies through into the proof",
+   "does": "Goes from the claim to the evidence without stopping",
+   "groups": [
+    "page-focus",
+    "travel-through"
+   ],
+   "looks": "The camera rushes into the letters of CONFIDENTIAL, and comes out inside the real post, already close on the red-marked words, then pulls back to show the whole post.",
+   "build": "Push scale 1 to 6 into a letter with blur, cut at full red, start the next page at scale 5 on the marked words and ease back to 1 over half a second.",
+   "sound": "whoosh in, soft hit as the post settles"
+  },
+  {
+   "at": 7,
+   "name": "black, silence, then the room",
+   "does": "Makes the worst fact land by taking everything away first",
+   "groups": [
+    "big-impact"
+   ],
+   "looks": "The picture goes black with one small word, all sound stops for a beat, then a single lit scene appears and is held.",
+   "build": "End the music dead. One word on black for 6 to 10 frames in total silence, then a hard cut to the scene with one low hit. Hold it at least two seconds.",
+   "sound": "total silence, then one low hit on the cut"
+  },
+  {
+   "at": 7,
+   "name": "tiny lit set from above",
+   "does": "Shows a moment nobody filmed, without faking footage",
+   "groups": [
+    "staged-moment"
+   ],
+   "looks": "A small open-topped room seen from above, lit by one window, floating in black, all in one colour, turning very slowly.",
+   "build": "Simple 3D room or a still cut out on black, one-colour grade, grain, a soft window shadow. Rotate 2 or 3 degrees over the whole shot.",
+   "sound": "low room tone"
+  },
+  {
+   "at": 9,
+   "name": "burns through to the next place",
+   "does": "Changes the scene while keeping the dread",
+   "groups": [
+    "scene-swap"
+   ],
+   "looks": "Ragged holes open in the picture like burning paper and the next scene is already there underneath, all within a third of a second.",
+   "build": "Put the new scene on top with a mask made from a noise picture. Move the threshold from 0 to 100 percent over 8 to 10 frames, starting near the subject.",
+   "sound": "short paper burn or soft rip"
+  },
+  {
+   "at": 10,
+   "name": "light travels across the map",
+   "does": "Links two places and the time between them",
+   "groups": [
+    "place-it",
+    "connections"
+   ],
+   "looks": "A glowing point leaves one country, draws a dashed line over a black sea and lands on a town that lights up with its name.",
+   "build": "White land on black, red glow on the end of a dashed path. The camera follows the point with blur and slows before the name.",
+   "sound": "rising tone, small hit on arrival"
+  },
+  {
+   "at": 13,
+   "name": "one capital word and it falls",
+   "does": "Lets the key word and the event happen together",
+   "groups": [
+    "word-picture",
+    "staged-moment"
+   ],
+   "looks": "The words come one at a time across the middle in small type, then the last one, COLLAPSED, in capitals, as the building breaks behind it.",
+   "build": "Lay the line out with wide gaps, one word per spoken word. Start the movement behind on the last word, not before.",
+   "sound": "rumble starting on the word"
+  },
+  {
+   "at": 17,
+   "name": "picture breaks into falling blocks",
+   "does": "Turns one subject into the next with a digital feel",
+   "groups": [
+    "scene-swap",
+    "broken-signal"
+   ],
+   "looks": "The photo breaks into rough squares that stretch down and go dark, and the next object turns out of the black.",
+   "build": "Mosaic the photo, drop random columns to black over 10 frames, then spin the next object in from its edge.",
+   "sound": "digital crackle falling in pitch"
+  },
+  {
+   "at": 24,
+   "name": "slide along the stage",
+   "does": "Tells two steps of a story in one shot",
+   "groups": [
+    "travel-through",
+    "staged-moment"
+   ],
+   "looks": "One long dark stage: the camera slides from a lit interrogation table to a figure at a cabin door without a cut.",
+   "build": "Place both scenes side by side on one wide floor with black between. Slide the camera with a slow start and stop, timed to the sentence.",
+   "sound": "soft whoosh under the slide"
+  },
+  {
+   "at": 31,
+   "name": "the line gets blacked out",
+   "does": "Shows that something is hidden",
+   "groups": [
+    "page-focus"
+   ],
+   "looks": "In the middle of a typed sentence, a black marker bar draws over the key word while the sentence goes on.",
+   "build": "Draw a rough black bar left to right over the word in 5 frames, a little uneven at the ends.",
+   "sound": "marker stroke on the bar"
+  },
+  {
+   "at": 37,
+   "name": "tiles turn the page",
+   "does": "Moves from a scene to its proof",
+   "groups": [
+    "scene-swap"
+   ],
+   "looks": "The frame splits into big squares that switch one by one to the next page, which then closes up as a whole.",
+   "build": "A 4 by 3 grid. Switch each square at a random moment inside 12 frames, some through plain red or dark first.",
+   "sound": "3 or 4 light clicks"
+  },
+  {
+   "at": 47,
+   "name": "target closes on the clue",
+   "does": "Names the one thing to look at",
+   "groups": [
+    "point-out"
+   ],
+   "looks": "The camera pushes through a page into one picture while a thin red aiming ring closes around it.",
+   "build": "Push in over half a second, draw the ring 4 frames before it stops, then hold still.",
+   "sound": "lens tick as the ring closes"
+  },
+  {
+   "at": 56,
+   "name": "the words make room for the proof",
+   "does": "Puts the evidence in the middle of the sentence",
+   "groups": [
+    "page-focus",
+    "make-room"
+   ],
+   "looks": "Two labelled words sit side by side, then slide apart, and the document opens between them, its corner folded.",
+   "build": "Two white labels at the centre. Move them out 35 percent each way while the page scales up between them from 90 percent.",
+   "sound": "paper slap as it opens"
+  }
+ ],
+ "why": [
+  [
+   2,
+   "The number 31 fills the frame before any explanation, so the scale of the claim lands first."
+  ],
+  [
+   7,
+   "Black and total silence just before the cell makes the death the loudest moment without any extra sound."
+  ],
+  [
+   9,
+   "The cell burns straight into the map, so the death and the building feel linked before the voice says so."
+  ],
+  [
+   13,
+   "The last word appears as the building breaks, so word and picture are one event."
+  ],
+  [
+   56,
+   "The fake post is stamped FAKE, which keeps trust in a story full of rumour."
+  ]
+ ],
+ "studied": {
+  "by": "claude-opus-5-6",
+  "on": "2027-01-01",
+  "parts": [
+   {
+    "kind": "the whole video, a frame every half second",
+    "from": 0,
+    "to": 70,
+    "cuts_a_minute": 48
+   }
+  ]
+ },
+ "approved": "2027-01-01"
+}
