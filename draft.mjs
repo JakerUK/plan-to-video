@@ -113,7 +113,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 ` + list.map((l) => {
   // no outline: the same words underneath as a soft shadow, then the clean words on top
   const line = (layer, look) => `Dialogue: ${layer},${stamp(l.start)},${stamp(l.end)},Cap,,0,0,0,,${look}${l.text.replace(/[{}\\]/g, "")}\n`;
-  return line(0, "{\\1c&H000000&\\4a&H30&\\bord2\\blur6\\yshad4}") + line(1, "");
+  return line(0, "{\\1c&H000000&\\1a&H58&\\3a&HA0&\\4a&H90&\\bord1\\blur9\\yshad3}") + line(1, "");
 }).join("") + text.map((t) => title(t, accent, shape)).join("");
 
 // picture correction for the camera only; screen recordings keep their true colours. Numbers only reach the filter.
