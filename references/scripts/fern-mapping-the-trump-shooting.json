@@ -1,0 +1,216 @@
+{
+ "title": "Mapping the Trump Shooting",
+ "creator": "fern",
+ "url": "https://www.youtube.com/watch?v=aVA7aXOH1pk",
+ "by": "gemini-3.6-flash",
+ "on": "2027-01-02",
+ "seconds": "06:11",
+ "documentary": true,
+ "topic": "war and geopolitics",
+ "subject": "3D spatial breakdown of the attempted assassination of Donald Trump",
+ "promise": "Examines second-by-second how the Butler rally shooting unfolded and where security failed.",
+ "intro": {
+  "ends": "00:49",
+  "kind": "Cold open with 3D spatial reconstruction and real footage",
+  "moves": [
+   {
+    "at": "00:00",
+    "move": "Establishes location and date with warning graphic.",
+    "shows": "3D computer model of the rally grounds with text disclaimer."
+   },
+   {
+    "at": "00:13",
+    "move": "Shows the moment shots ring out during the speech.",
+    "shows": "3D rally stage model transitioning into real rally footage."
+   },
+   {
+    "at": "00:25",
+    "move": "Illustrates bullet trajectory and Secret Service tackle.",
+    "shows": "Red laser line in 3D model cutting to rally video of agents."
+   },
+   {
+    "at": "00:31",
+    "move": "Reveals the assassin on the nearby roof.",
+    "shows": "Red 3D figure with rifle lying on roof slope."
+   },
+   {
+    "at": "00:42",
+    "move": "Displays channel branding and investigation update notice.",
+    "shows": "Fern logo screen followed by FBI press release."
+   }
+  ],
+  "holds": "How could a gunman take aim at a former president from an elevated roof in plain sight?"
+ },
+ "chapters": [
+  {
+   "from": "00:50",
+   "title": "The Attack",
+   "job": "Reconstructs the rally venue layout, security perimeters, and sequence of gunfire.",
+   "opens": "How was the venue configured and how did the shooter access his position?",
+   "closes": "How close did the bullet come and how fast did counter-snipers react?",
+   "handover": "Moves from the initial gunshots to analyzing counter-sniper actions and casualties.",
+   "beats": [
+    {
+     "at": "00:50",
+     "role": "context",
+     "does": "Sets the geographical scene in Butler, Pennsylvania and its political significance.",
+     "shows": "3D view of stage, US swing states map, and street photos of Butler.",
+     "heard": "Gentle ambient synthesizer pad.",
+     "energy": 2
+    },
+    {
+     "at": "01:16",
+     "role": "step",
+     "does": "Details spectator seating and Secret Service counter-sniper positions.",
+     "shows": "3D layout of bleachers, stage perimeters, and snipers on surrounding roofs.",
+     "heard": "Low tense drone.",
+     "energy": 2
+    },
+    {
+     "at": "01:46",
+     "role": "turn",
+     "does": "Describes Trump turning toward a chart while crowd spots gunman.",
+     "shows": "Rally clip of Trump turning and crowd video pointing at roof.",
+     "heard": "Rally audio with spectator shouting.",
+     "energy": 3
+    },
+    {
+     "at": "02:11",
+     "role": "payoff",
+     "does": "Shows exact shot trajectory grazing Trump's right ear.",
+     "shows": "Slow-motion video and 3D red laser graphic piercing ear level.",
+     "heard": "Gunshot sound effects and crowd screaming.",
+     "energy": 5
+    },
+    {
+     "at": "02:26",
+     "role": "proof",
+     "does": "Identifies shooter Thomas Matthew Crooks and his weapon details.",
+     "shows": "Mugshot of Crooks and red 3D model firing rifle.",
+     "heard": "Tense electronic pulse.",
+     "energy": 4
+    },
+    {
+     "at": "03:08",
+     "role": "step",
+     "does": "Captures counter-sniper spotting the shooter and returning fire.",
+     "shows": "Zoomed crowd footage of rooftop sniper team training rifles.",
+     "heard": "Rally noise and gunshot crack.",
+     "energy": 4
+    }
+   ]
+  },
+  {
+   "from": "03:19",
+   "title": "Evacuation and Chaos",
+   "job": "Examines casualties on bleachers, agent microphone audio, and Trump's defiant exit.",
+   "opens": "What happened to bystanders and how was Trump evacuated?",
+   "closes": "Confirms gunman neutralization and safe transport to hospital.",
+   "handover": "Transitions from physical rescue to unanswered security questions.",
+   "beats": [
+    {
+     "at": "03:19",
+     "role": "proof",
+     "does": "Quotes Secret Service statement on neutralising shooter and spectator injuries.",
+     "shows": "Text graphics of Secret Service official press release.",
+     "heard": "Solemn bass drone.",
+     "energy": 3
+    },
+    {
+     "at": "03:28",
+     "role": "context",
+     "does": "Honors victim Corey Comperatore and mentions two critically injured.",
+     "shows": "Photo of Corey Comperatore and 3D bleacher model.",
+     "heard": "Sad single piano notes.",
+     "energy": 2
+    },
+    {
+     "at": "03:36",
+     "role": "step",
+     "does": "Plays audio captured on podium mic as agents swarm Trump.",
+     "shows": "Live footage of Secret Service agents shielding Trump on podium.",
+     "heard": "Podium mic recording of agents shouting commands.",
+     "energy": 4
+    },
+    {
+     "at": "04:02",
+     "role": "payoff",
+     "does": "Highlights Trump raising fist to crowd before entering vehicle.",
+     "shows": "Full stage video and iconic close-up photo of bloodied Trump.",
+     "heard": "Crowd cheering USA chants.",
+     "energy": 5
+    },
+    {
+     "at": "04:43",
+     "role": "close",
+     "does": "Tracks Trump's transfer to hospital and late-night arrival in New Jersey.",
+     "shows": "Footage of motorcade SUV leaving and Trump exiting plane.",
+     "heard": "Subdued synth rhythm.",
+     "energy": 3
+    }
+   ]
+  },
+  {
+   "from": "04:53",
+   "title": "Unanswered Questions",
+   "job": "Investigates security oversights, shooter background, and global reaction.",
+   "opens": "Why was the rooftop unmonitored and what motivated the shooter?",
+   "closes": "Summarizes international responses and historical impact of the image.",
+   "handover": "Ends video with rolling production credits.",
+   "beats": [
+    {
+     "at": "04:53",
+     "role": "hook",
+     "does": "Raises fundamental security questions on perimeter defense.",
+     "shows": "3D aerial model zooming over rooftops and distance sightlines.",
+     "heard": "Low pulsing mystery synth.",
+     "energy": 3
+    },
+    {
+     "at": "05:00",
+     "role": "proof",
+     "does": "Cites expert analysis regarding local vs federal law enforcement duties.",
+     "shows": "Social media posts analyzing security breakdown.",
+     "heard": "Pulsing synth continuation.",
+     "energy": 3
+    },
+    {
+     "at": "05:19",
+     "role": "step",
+     "does": "Reviews shooter's background, political registration, and home search.",
+     "shows": "Newspaper excerpts, Crooks photo, and FBI statement graphics.",
+     "heard": "Rhythmic synth beat.",
+     "energy": 2
+    },
+    {
+     "at": "05:49",
+     "role": "payoff",
+     "does": "Presents world leaders' statements and final reflection on photo.",
+     "shows": "Tweets by Macron, Scholz, Zelenskyy, and iconic flag photo.",
+     "heard": "Music swells to dramatic peak.",
+     "energy": 4
+    },
+    {
+     "at": "06:05",
+     "role": "close",
+     "does": "Concludes documentary with production team credits.",
+     "shows": "Black screen with scrolling credits text.",
+     "heard": "Music fades out.",
+     "energy": 1
+    }
+   ]
+  }
+ ],
+ "progression": [
+  "3D spatial breakdown of the initial shooting moment.",
+  "Detailed reconstruction of rally setup and shooter location.",
+  "Second-by-second timeline of shots, injuries, and counter-fire.",
+  "Audio analysis of podium mic during security evacuation.",
+  "Critical breakdown of security failures, shooter profile, and global impact."
+ ],
+ "perspective": "Objective third-person investigative narrator delivering precise timelines supported by 3D architectural models, news articles, official reports, and primary footage.",
+ "language": "Formal, factual news documentary phrasing using clear present-tense narration, exact timestamps, and linear spatial measurements.",
+ "pictures": "Combines custom 3D low-poly venue reconstructions with primary rally footage, laser sightlines, document callouts, and news photographs.",
+ "ending": "Concludes by analyzing the historical symbolism of the photo showing Trump's raised fist against the American flag before fading to credits.",
+ "sponsor": "none"
+}

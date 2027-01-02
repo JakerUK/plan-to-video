@@ -1,0 +1,243 @@
+{
+ "title": "Why Amsterdam is Building a New Red Light District",
+ "creator": "Hoog",
+ "url": "https://www.youtube.com/watch?v=sA0Fh91Wlm8",
+ "by": "gemini-3.6-flash",
+ "on": "2027-01-02",
+ "seconds": "13:25",
+ "documentary": true,
+ "topic": "engineering and places",
+ "subject": "Amsterdam's controversial plan to build a centralized high-rise Erotic Center.",
+ "promise": "Learn why Amsterdam plans to relocate its iconic Red Light District into a suburban high-rise Erotic Center and the political battles behind it.",
+ "intro": {
+  "ends": "00:45",
+  "kind": "Architectural showcase and teaser of central political conflict",
+  "moves": [
+   {
+    "at": "00:00",
+    "move": "Introduce the futuristic design of Amsterdam's proposed new Erotic Center.",
+    "shows": "3D rendering of glowing red high-rise building situated inside a stylized city miniature map."
+   },
+   {
+    "at": "00:18",
+    "move": "Detail the scope of the project as one of Europe's largest planned brothels.",
+    "shows": "Top-down 3D animation detailing the twin-cylinder high-rise layout and amenities."
+   },
+   {
+    "at": "00:28",
+    "move": "Raise the central questions regarding location, political motivation, and public anger.",
+    "shows": "3D map showing candidate suburban sites, followed by news clips of protests and city hall debates."
+   }
+  ],
+  "holds": "Will Amsterdam succeed in moving sex work out of its historic center, or will political resistance and practical flaws derail the plan? Paid off at the conclusion."
+ },
+ "chapters": [
+  {
+   "from": "00:45",
+   "title": "The Failure of Project 1012",
+   "job": "Explains past failed attempts to clean up the Red Light District and how they created lasting distrust between city government and sex workers.",
+   "opens": "Why did earlier municipal efforts to reform the Red Light District fail?",
+   "closes": "Why public opposition and anger are so intense today.",
+   "handover": "Pulls the viewer into Mayor Femke Halsema's renewed push for reform starting in 2018.",
+   "beats": [
+    {
+     "at": "00:45",
+     "role": "context",
+     "does": "Recounts the 2009 Project 1012 initiative aimed at buying out brothel windows and reducing crime.",
+     "shows": "Archival video of city council meetings and 3D renders of brothel windows closing down.",
+     "heard": "Subtle dark synth pulse.",
+     "energy": 2
+    },
+    {
+     "at": "01:27",
+     "role": "turn",
+     "does": "Reveals that closing windows had minimal impact on crime while alienating sex workers.",
+     "shows": "Graphic timeline of closing windows, news article headline, and blurred footage of busy street crowds.",
+     "heard": "Rhythmic pulsing synth music.",
+     "energy": 3
+    },
+    {
+     "at": "01:53",
+     "role": "step",
+     "does": "Shows how Mayor Halsema reignited the push with new bans and regulations in 2018.",
+     "shows": "Archival photos of sex worker demonstrations and animated timeline of new city bans.",
+     "heard": "Tense electronic background drone.",
+     "energy": 3
+    }
+   ]
+  },
+  {
+   "from": "02:53",
+   "title": "Halsema's Four Scenarios",
+   "job": "Details the policy scenarios proposed by Mayor Halsema to reform window prostitution in Amsterdam.",
+   "opens": "What specific policy scenarios did the mayor present to solve overtourism in the Red Light District?",
+   "closes": "Why the city chose to build a brand-new centralized Erotic Center.",
+   "handover": "Transitions from policy decisions to the architectural challenge of designing the center.",
+   "beats": [
+    {
+     "at": "02:53",
+     "role": "context",
+     "does": "Maps out Amsterdam's three distinct red light areas and room counts.",
+     "shows": "3D city map highlighting De Wallen, Singel, and Ruysdaelkade in glowing red.",
+     "heard": "Gentle rhythmic electronic music.",
+     "energy": 2
+    },
+    {
+     "at": "03:18",
+     "role": "step",
+     "does": "Explains Scenario 1: closing window curtains permanently to stop sightline tourism.",
+     "shows": "News interview of Mayor Halsema alongside 3D render of closed curtain window fronts.",
+     "heard": "Calm ambient synth track.",
+     "energy": 2
+    },
+    {
+     "at": "04:10",
+     "role": "step",
+     "does": "Explains Scenarios 2 and 3: relocating part or all window rooms out of the historic center.",
+     "shows": "3D map showing glowing dots migrating from historic center to outer city areas.",
+     "heard": "Steady synth beat with rising tempo.",
+     "energy": 3
+    },
+    {
+     "at": "04:48",
+     "role": "payoff",
+     "does": "Concludes that Scenario 3 (moving a portion of rooms to a new building) became official policy.",
+     "shows": "3D model of the proposed high-rise Erotic Center materializing on dark background.",
+     "heard": "Upbeat, resolved electronic melody.",
+     "energy": 3
+    }
+   ]
+  },
+  {
+   "from": "04:58",
+   "title": "Architectural Inspiration & Concept",
+   "job": "Examines global brothel models and the unique design created by Moke Architecten.",
+   "opens": "How do you design a high-rise brothel that feels like a city street rather than an isolated compound?",
+   "closes": "How the architects adapted iconic architectural ideas into a functional building.",
+   "handover": "Leads into where this complex design could actually be built within Amsterdam.",
+   "beats": [
+    {
+     "at": "04:58",
+     "role": "proof",
+     "does": "Compares global brothel concepts like Cologne's Pascha and Antwerp's Villa Tinto.",
+     "shows": "3D models of Pascha and Villa Tinto highlighted within dark city landscapes.",
+     "heard": "Intriguing electronic bassline.",
+     "energy": 2
+    },
+    {
+     "at": "05:45",
+     "role": "step",
+     "does": "Explains the mayor's vision for a multi-use facility including art galleries, hotels, and debate spaces.",
+     "shows": "Archival footage of mayor entering event, followed by colorful architectural interior plans.",
+     "heard": "Hopeful ambient synth melody.",
+     "energy": 2
+    },
+    {
+     "at": "06:03",
+     "role": "proof",
+     "does": "Introduces architects Gianni Cito and Jurrian van Houweningen and their structural inspirations.",
+     "shows": "Photos of architects floating over neon red lines, with reference images of Guggenheim and monastery designs.",
+     "heard": "Inspiring building electronic synth track.",
+     "energy": 3
+    },
+    {
+     "at": "06:47",
+     "role": "payoff",
+     "does": "Demonstrates how the twin-cylinder design creates a continuous circular street and varied floor layouts.",
+     "shows": "3D structural breakdown of twin cylinders, floor plans, and internal circular walkways.",
+     "heard": "Rhythmic pulsing electronic beat.",
+     "energy": 4
+    }
+   ]
+  },
+  {
+   "from": "07:13",
+   "title": "Location Battles: NDSM vs Zuid",
+   "job": "Compares the two final proposed suburban sites and highlights widespread NIMBY opposition.",
+   "opens": "Which neighborhood will host the Erotic Center, and what are the trade-offs of each site?",
+   "closes": "Why both candidate locations face fierce local resistance.",
+   "handover": "Moves to the deeper flaws in the core logic of isolating sex work in a single building.",
+   "beats": [
+    {
+     "at": "07:13",
+     "role": "step",
+     "does": "Introduces the final two candidate regions: NDSM in North and Zuid near the RAI.",
+     "shows": "3D city map highlighting NDSM in the north and Zuid in the south.",
+     "heard": "Driving electronic groove.",
+     "energy": 3
+    },
+    {
+     "at": "07:26",
+     "role": "proof",
+     "does": "Analyzes NDSM: hip cultural area with floating barge ideas, but poor transit connectivity.",
+     "shows": "3D map flyover of NDSM docklands, floating pontoon renders, and cruise ship model.",
+     "heard": "Rhythmic upbeat electronic music.",
+     "energy": 3
+    },
+    {
+     "at": "08:53",
+     "role": "proof",
+     "does": "Analyzes Zuid: affluent financial area with excellent metro access, but lacks cultural vibe.",
+     "shows": "3D aerial render of Zuid high-rises, train tracks, and metro line connections.",
+     "heard": "Steady electronic synth.",
+     "energy": 3
+    },
+    {
+     "at": "09:37",
+     "role": "turn",
+     "does": "Exposes intense local protest from residents and safety concerns raised by sex workers.",
+     "shows": "Footage of crowded town hall meetings with angry residents and masked sex worker protesters.",
+     "heard": "Tense, dramatic electronic music.",
+     "energy": 4
+    }
+   ]
+  },
+  {
+   "from": "09:51",
+   "title": "The Flawed Logic of Centralization",
+   "job": "Deconstructs the city's arguments for the Erotic Center regarding safety, privacy, and police presence.",
+   "opens": "Is a centralized building truly safer and more effective than traditional street windows?",
+   "closes": "Why political consensus will likely push the project forward despite its flaws.",
+   "handover": "Ties back to broader urban infrastructure controversies before moving to sponsor pitch.",
+   "beats": [
+    {
+     "at": "09:51",
+     "role": "context",
+     "does": "Contrasts city promises of centralized security with sex worker privacy requirements.",
+     "shows": "Abstract 3D motion graphics representing client traffic, tourist flows, and security points.",
+     "heard": "Low pulsing synth background.",
+     "energy": 3
+    },
+    {
+     "at": "10:53",
+     "role": "turn",
+     "does": "Explains how removing 'eyes on the street' increases safety risks and dilutes police resources.",
+     "shows": "3D schematic graphics comparing street-level visibility versus isolated building layout.",
+     "heard": "Solemn ambient tone.",
+     "energy": 3
+    },
+    {
+     "at": "11:42",
+     "role": "close",
+     "does": "Summarizes political reality: ruling coalition majority means the Erotic Center will likely be built.",
+     "shows": "Photo of Mayor Halsema alongside logos of governing political parties (GroenLinks, PvdA, D66).",
+     "heard": "Resolute, steady synth tone.",
+     "energy": 3
+    }
+   ]
+  }
+ ],
+ "progression": [
+  "Introduction to the futuristic high-rise design and central controversy.",
+  "Historical background showing why past clean-up efforts (Project 1012) failed.",
+  "Policy analysis of Mayor Halsema's four scenarios leading to the Erotic Center choice.",
+  "Architectural deep dive into the design inspiration and spatial layout.",
+  "Geographic comparison of the two finalist locations (NDSM vs. Zuid).",
+  "Critical evaluation of safety, policing, and political realities of centralization."
+ ],
+ "perspective": "Third-person journalistic narrator. The story follows city planners, architects, sex workers, and local residents. It balances official municipal goals against critical architectural analysis and ground-level opposition, supplemented by news archival clips.",
+ "language": "Informative, analytical, and structured prose. Uses clear technical urban planning and architectural terms alongside plain explanations of political processes. Sentence structure is measured with clear transitions.",
+ "pictures": "Dominated by dark-mode 3D digital city maps, architectural renders, schematic diagrams, and motion graphics. Complemented by news footage of Dutch political proceedings and public protests.",
+ "ending": "Concludes that while the Erotic Center faces delays, the ruling political coalition will press ahead. Teases another controversial Dutch city design project (popup AI urinals) as a bridge to the sponsor.",
+ "sponsor": "Promotes Nebula from 12:26 onwards by showcasing an exclusive video on Dutch public urinal design, highlighting creator ownership and offering a discounted annual subscription."
+}

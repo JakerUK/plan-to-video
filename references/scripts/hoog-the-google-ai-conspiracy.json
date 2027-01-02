@@ -1,0 +1,404 @@
+{
+ "title": "The Google AI Conspiracy",
+ "creator": "Hoog",
+ "url": "https://www.youtube.com/watch?v=VX3HBNP0sac",
+ "by": "gemini-3.8-flash",
+ "on": "2027-01-02",
+ "seconds": "88:09",
+ "documentary": true,
+ "topic": "ai and tech",
+ "subject": "The ideological rivalry and personal split between DeepMind's founders.",
+ "promise": "How contrasting personal philosophies on artificial intelligence fractured DeepMind's founders and created rival tech empires.",
+ "intro": {
+  "ends": "02:45",
+  "kind": "Cold open crisis establishing the co-founders' conflict",
+  "moves": [
+   {
+    "at": "00:00",
+    "move": "Introduce Mustafa Suleyman pacing anxiously outside DeepMind facing a misconduct dossier.",
+    "shows": "3D animation of Mustafa pacing outside King's Cross office in London 2019."
+   },
+   {
+    "at": "00:33",
+    "move": "Identify Mustafa and his lifelong connection to co-founder Demis Hassabis.",
+    "shows": "Organizational tree mapping DeepMind and interview footage of Mustafa."
+   },
+   {
+    "at": "01:09",
+    "move": "Reveal the core conflict: opposing visions of commercial deployment versus scientific caution.",
+    "shows": "Interview clips of Demis Hassabis, Mustafa Suleyman, and biographer Sebastian Mallaby."
+   },
+   {
+    "at": "02:04",
+    "move": "Frame the interpersonal fallout as the defining rupture of the modern AI race.",
+    "shows": "Talking head interview with biographer Sebastian Mallaby discussing the breakup."
+   }
+  ],
+  "holds": "The central tension is whether DeepMind's downfall as an independent ethical haven was caused by toxic internal leadership or an inevitable clash between scientific idealism and practical governance."
+ },
+ "chapters": [
+  {
+   "from": "02:46",
+   "title": "Origins and Upbringing",
+   "job": "Establishes the contrasting class backgrounds, formative struggles, and temperaments of Mustafa Suleyman and Demis Hassabis.",
+   "opens": "How did two kids from North London develop fundamentally opposite views of intelligence and ambition?",
+   "closes": "Explains how their early childhoods shaped their divergent views on technology's role in society.",
+   "handover": "After establishing their contrasting worldviews, the story turns to their chance reunion over high-stakes ambition.",
+   "beats": [
+    {
+     "at": "02:46",
+     "role": "context",
+     "does": "Details Mustafa's working-class background and immigrant roots in North London.",
+     "shows": "Archival London footage and animated reconstruction of young Mustafa and his family.",
+     "heard": "Gentle, nostalgic ambient synth pad with low bass hum.",
+     "energy": 2
+    },
+    {
+     "at": "05:09",
+     "role": "step",
+     "does": "Illustrates Mustafa's precocious entrepreneurial skills selling candy at school.",
+     "shows": "Animation of schoolboy Mustafa organizing playground candy sales from lockers.",
+     "heard": "Light percussive rhythm with subtle electronic pulse.",
+     "energy": 3
+    },
+    {
+     "at": "07:38",
+     "role": "step",
+     "does": "Shows how Mustafa met Demis's younger brother and stayed in Demis's old room.",
+     "shows": "Animation of Mustafa moving luggage into the Hassabis family home.",
+     "heard": "Quiet, reflective acoustic melody with warm synth undertones.",
+     "energy": 2
+    },
+    {
+     "at": "10:54",
+     "role": "step",
+     "does": "Chronicles Demis Hassabis's prodigal youth as a chess master and video game designer.",
+     "shows": "Archival photos of young Demis playing chess and working at Bullfrog Productions.",
+     "heard": "Introspective piano chords layered over clock ticking.",
+     "energy": 3
+    },
+    {
+     "at": "15:08",
+     "role": "turn",
+     "does": "Contrasts Demis's academic path with Mustafa's decision to drop out of Oxford for activism.",
+     "shows": "Animation of Mustafa leaving Oxford gates and working on grassroots mediation.",
+     "heard": "Tense drone building with subtle string swells.",
+     "energy": 2
+    },
+    {
+     "at": "17:19",
+     "role": "payoff",
+     "does": "Demonstrates Mustafa's disillusionment with global climate diplomacy.",
+     "shows": "Animated recreation of Copenhagen UN climate conference with empty roundtables.",
+     "heard": "Cold, hollow synthesizer drone emphasizing disillusionment.",
+     "energy": 2
+    }
+   ]
+  },
+  {
+   "from": "19:39",
+   "title": "Founding DeepMind",
+   "job": "Documents the inception of DeepMind in 2010, the recruitment of Shane Legg, and securing Peter Thiel's investment.",
+   "opens": "Can an ambitious idea built on fringe science attract serious Silicon Valley capital?",
+   "closes": "Answers how the trio secured seed funding while baking internal status imbalances into the startup.",
+   "handover": "With funding secured, DeepMind faced the harsh reality of building working prototypes before money evaporated.",
+   "beats": [
+    {
+     "at": "19:39",
+     "role": "hook",
+     "does": "Reveals the late-night dinner where Demis pitched Mustafa on building general intelligence.",
+     "shows": "Animation of Demis and Mustafa dining at a restaurant after a casino poker tournament.",
+     "heard": "Lively electronic beat with atmospheric nighttime tones.",
+     "energy": 3
+    },
+    {
+     "at": "20:26",
+     "role": "step",
+     "does": "Recounts Demis recruiting Shane Legg at UCL to define and measure machine intelligence.",
+     "shows": "Archival footage of Shane Legg speaking and animated blackboard diagrams.",
+     "heard": "Mid-tempo techno-ambient synth pulse.",
+     "energy": 3
+    },
+    {
+     "at": "24:40",
+     "role": "step",
+     "does": "Tracks Mustafa drafting the initial business plan and targeting Silicon Valley investors.",
+     "shows": "Kinetic typography graphics of investors connected to the founding trio.",
+     "heard": "Rhythmic arpeggios building tension.",
+     "energy": 3
+    },
+    {
+     "at": "29:50",
+     "role": "payoff",
+     "does": "Depicts Demis and Mustafa cornering Peter Thiel at a San Francisco conference afterparty.",
+     "shows": "Animation of founders approaching Thiel in a penthouse party setting.",
+     "heard": "Upbeat electronic bass groove matching conference atmosphere.",
+     "energy": 4
+    },
+    {
+     "at": "32:02",
+     "role": "turn",
+     "does": "Exposes the initial equity and title imbalance between Demis and Mustafa.",
+     "shows": "Motion graphics showing coin stacks representing founder shares.",
+     "heard": "Sudden drop in music to a subdued, ominous low hum.",
+     "energy": 2
+    }
+   ]
+  },
+  {
+   "from": "32:51",
+   "title": "The Google Acquisition",
+   "job": "Covers DeepMind's breakthrough Atari algorithms, near-bankruptcy, and acquisition by Google.",
+   "opens": "Can DeepMind maintain its scientific integrity inside an advertising giant?",
+   "closes": "Explains how Google bought DeepMind under the condition of an ethics board.",
+   "handover": "The massive acquisition secured computing power, but pitted the founders against Big Tech interests.",
+   "beats": [
+    {
+     "at": "32:51",
+     "role": "context",
+     "does": "Illustrates DeepMind running dangerously low on funds in 2013.",
+     "shows": "Office animation of researchers working late while cash runway dwindles.",
+     "heard": "Tense string drone with ticking clock motifs.",
+     "energy": 2
+    },
+    {
+     "at": "35:08",
+     "role": "proof",
+     "does": "Highlights DeepMind's breakout breakthrough with the Atari gaming algorithm.",
+     "shows": "Animation of staff cheering around an Atari demonstration monitor.",
+     "heard": "Energetic synth-pop progression symbolizing triumph.",
+     "energy": 4
+    },
+    {
+     "at": "36:33",
+     "role": "step",
+     "does": "Details Larry Page's cold acquisition offer and Mustafa's insistence on an ethics charter.",
+     "shows": "Animation of negotiations across corporate boardroom tables.",
+     "heard": "Pulsing bass line with crisp digital percussion.",
+     "energy": 3
+    },
+    {
+     "at": "39:53",
+     "role": "payoff",
+     "does": "Recounts the finalizing of Google's $650 million acquisition in 2014.",
+     "shows": "Document signing animation and interview reflections on the buyout.",
+     "heard": "Triumphant electronic fanfare fading into ambient pads.",
+     "energy": 3
+    }
+   ]
+  },
+  {
+   "from": "40:28",
+   "title": "The Rebellion and Project Mario",
+   "job": "Examines the failed SpaceX safety board meeting, the emergence of OpenAI, and DeepMind's secret spin-out plot.",
+   "opens": "Could the founders break DeepMind free from Google before losing control of their vision?",
+   "closes": "Details the collapse of the independence bid as Google reasserted its ownership.",
+   "handover": "Defeated in their corporate rebellion, the co-founders split responsibilities, breeding internal catastrophe.",
+   "beats": [
+    {
+     "at": "40:28",
+     "role": "turn",
+     "does": "Recreates the dramatic first ethics board meeting hosted at SpaceX.",
+     "shows": "Animation of Elon Musk, Larry Page, Demis, and Mustafa seated around a table.",
+     "heard": "Deep, rumbling drone conveying claustrophobic corporate tension.",
+     "energy": 3
+    },
+    {
+     "at": "41:40",
+     "role": "step",
+     "does": "Shows Mustafa warning tech titans of public backlash using a Simpsons mob slide.",
+     "shows": "The famous Simpsons torch-bearing pitchfork mob image referenced in the meeting.",
+     "heard": "Dry percussive snaps punctuating spoken dialogue.",
+     "energy": 4
+    },
+    {
+     "at": "43:38",
+     "role": "turn",
+     "does": "Reveals Elon Musk and Reid Hoffman secretly financing OpenAI as a direct rival.",
+     "shows": "Network graphics linking Musk, Hoffman, and Sam Altman to OpenAI.",
+     "heard": "Sharp, dissonant synth tones indicating betrayal.",
+     "energy": 4
+    },
+    {
+     "at": "46:40",
+     "role": "step",
+     "does": "Unpacks DeepMind's secret Project Mario plan to spin out with outside capital.",
+     "shows": "Diagrammatic animation detailing proposed governance structure of Project Mario.",
+     "heard": "Driving spy-thriller style electronic bassline.",
+     "energy": 3
+    },
+    {
+     "at": "49:31",
+     "role": "payoff",
+     "does": "Shows the collapse of Project Mario as Google shuts down spin-out negotiations.",
+     "shows": "Animation of discarded legal term sheets and empty boardrooms.",
+     "heard": "Melancholic fading piano chord over quiet electronic static.",
+     "energy": 2
+    }
+   ]
+  },
+  {
+   "from": "51:17",
+   "title": "Streams and the NHS Crisis",
+   "job": "Explores Mustafa's Applied division, the Streams medical app, and the ensuing patient privacy scandal.",
+   "opens": "Can practical AI deployment survive the regulatory and political reality of healthcare?",
+   "closes": "Reveals how the NHS data breach ruined Mustafa's division and exposed DeepMind to scrutiny.",
+   "handover": "Public scandal amplified internal stress until staff grievances boiled over into formal complaints.",
+   "beats": [
+    {
+     "at": "51:17",
+     "role": "context",
+     "does": "Explains the split between Demis's pure research and Mustafa's applied division.",
+     "shows": "Animation of dividing office spaces separating scientific and product teams.",
+     "heard": "Subtle rhythmic synth pattern setting an active work pace.",
+     "energy": 3
+    },
+    {
+     "at": "53:07",
+     "role": "proof",
+     "does": "Highlights AlphaGo's victory over Lee Sedol while Mustafa worked on hospital logistics.",
+     "shows": "Go board animation highlighting Move 37 alongside archival interview clips.",
+     "heard": "Grand, sweeping orchestral synthesizer crescendos.",
+     "energy": 4
+    },
+    {
+     "at": "55:05",
+     "role": "step",
+     "does": "Details the development of Streams to detect acute kidney injury at the Royal Free.",
+     "shows": "Animated hospital ward and smartphone mockups of the Streams application.",
+     "heard": "Urgent, pulsing electronic rhythm evoking clinical alerts.",
+     "energy": 3
+    },
+    {
+     "at": "57:48",
+     "role": "turn",
+     "does": "Chronicles the press leak and regulatory ruling against DeepMind's NHS data transfer.",
+     "shows": "Animation of investigative newspaper stacks and Mustafa receiving crisis calls.",
+     "heard": "Harsh, alarming industrial synth notes with abrupt silence.",
+     "energy": 5
+    },
+    {
+     "at": "61:20",
+     "role": "payoff",
+     "does": "Shows Google absorbing the health team into corporate control.",
+     "shows": "Animation of office workers boxing belongings and vacating the floor.",
+     "heard": "Somber cello-like drone accompanying the visual retreat.",
+     "energy": 2
+    }
+   ]
+  },
+  {
+   "from": "61:27",
+   "title": "The Bullying Report and Departure",
+   "job": "Covers the internal investigation into Mustafa's aggressive management and his forced leave of absence.",
+   "opens": "Was Mustafa ousted for genuine workplace misconduct or corporate scapegoating?",
+   "closes": "Concludes that both factors aligned to remove Mustafa from DeepMind's leadership.",
+   "handover": "Exiled from London, Mustafa's Silicon Valley journey set him on a collision course with his old partner.",
+   "beats": [
+    {
+     "at": "61:27",
+     "role": "context",
+     "does": "Presents employee complaints detailing late-night berating and harsh management.",
+     "shows": "Animation of Mustafa working aggressively at night while employees look distressed.",
+     "heard": "Muffled, dark bass vibration building steadily.",
+     "energy": 3
+    },
+    {
+     "at": "63:08",
+     "role": "turn",
+     "does": "Explains Demis's exhaustion with Mustafa's controversial projects and abrasive style.",
+     "shows": "Animation of Demis playing Go in solitude, turning away from partnership.",
+     "heard": "Sparse, melancholic electronic chords.",
+     "energy": 2
+    },
+    {
+     "at": "66:04",
+     "role": "proof",
+     "does": "Returns to the 2019 King's Cross scene where Mustafa receives the investigative report.",
+     "shows": "Mustafa walking up stairs and leaving DeepMind headquarters with luggage.",
+     "heard": "Somber synth score matching the opening sequence music.",
+     "energy": 3
+    },
+    {
+     "at": "68:19",
+     "role": "step",
+     "does": "Traces Mustafa's work on Google's LaMDA and frustration with Google's refusal to ship.",
+     "shows": "Archival clip of Google I/O LaMDA demo and Mustafa's interview reflections.",
+     "heard": "Brisk electronic rhythm signaling renewed ambition.",
+     "energy": 3
+    },
+    {
+     "at": "70:06",
+     "role": "payoff",
+     "does": "Shows Mustafa quitting Google to launch Inflection AI before leading Microsoft AI.",
+     "shows": "Inflection AI and Microsoft AI branding over corporate timeline graphics.",
+     "heard": "Dynamic electronic anthem building into competitive tension.",
+     "energy": 4
+    }
+   ]
+  },
+  {
+   "from": "70:07",
+   "title": "Two Opposing Frontiers",
+   "job": "Compares Demis's unified Google DeepMind pushing towards Gemini with Mustafa's vision at Microsoft AI.",
+   "opens": "Whose philosophy will ultimately govern the future of artificial superintelligence?",
+   "closes": "Contrasts the two lifelong friends now commanding rival factions in the global AI race.",
+   "handover": "Brings the story full circle to the foundational questions raised on the streets of London.",
+   "beats": [
+    {
+     "at": "70:07",
+     "role": "context",
+     "does": "Examines Google merging Brain and DeepMind under Demis following ChatGPT's release.",
+     "shows": "Diagram of DeepMind and Google Brain merging into a single mega-division.",
+     "heard": "Propulsive, futuristic digital arpeggios.",
+     "energy": 4
+    },
+    {
+     "at": "73:18",
+     "role": "proof",
+     "does": "Juxtaposes Demis's scientific pursuit against Mustafa's focus on near-term social risks.",
+     "shows": "Intercut interviews of Demis on cancer biology and Mustafa on job displacement.",
+     "heard": "Interweaving dual synth textures representing the two distinct arguments.",
+     "energy": 3
+    },
+    {
+     "at": "77:18",
+     "role": "step",
+     "does": "Details the difficulty of implementing external AI oversight boards across the industry.",
+     "shows": "Animation of empty institutional board tables and global conference halls.",
+     "heard": "Slow, solemn synthesized choir chords.",
+     "energy": 2
+    },
+    {
+     "at": "81:38",
+     "role": "turn",
+     "does": "Reflects on the personal bond between the two men surviving as an alienated distance.",
+     "shows": "Animation of the two boys in their childhood bedroom transitioning to modern tech giants.",
+     "heard": "Emotional, nostalgic acoustic guitar layered with ambient synth.",
+     "energy": 2
+    },
+    {
+     "at": "85:50",
+     "role": "close",
+     "does": "Synthesizes their twin fears: catastrophic rogue systems versus societal inequality.",
+     "shows": "Server room animation fading into dark city streets with lone taxi driving away.",
+     "heard": "Resonant, fading drone concluding on a sustained unresolved note.",
+     "energy": 3
+    }
+   ]
+  }
+ ],
+ "progression": [
+  "Two London boys from modest backgrounds form a deep bond based on complementary talents.",
+  "They found DeepMind to solve artificial general intelligence through science, but struggle for early capital.",
+  "Google acquires the startup, giving them immense computing power but trapping them in commercial tension.",
+  "Ideological division splits the company into pure scientific exploration versus practical social application.",
+  "A healthcare data scandal and toxic workplace accusations fracture the friendship and force an exit.",
+  "Both men now helm opposing tech titan divisions, testing whether scientific or humanist safety will triumph."
+ ],
+ "perspective": "Narrated in an objective third-person documentary voice by an unseen male narrator, interwoven with interview audio from subject biographer Sebastian Mallaby and extensive archival podcast and conference clips from both Demis Hassabis and Mustafa Suleyman.",
+ "language": "Precise, deliberate, and journalistic language blending tech industry terminology with evocative character-driven storytelling, utilizing short declarative sentences to heighten narrative tension.",
+ "pictures": "Stylized 3D animated reconstructions depicting key private historical events and conversations, intercut with talking-head author interviews, conference archival video, motion-graphic timeline trees, and Go board simulations.",
+ "ending": "The documentary concludes by contrasting Demis's fear of rogue superintelligent machines with Mustafa's dread of immediate economic displacement, noting that both co-founders are fundamentally right.",
+ "sponsor": "A mid-roll sponsorship segment for Odoo appears at 06:35 to 07:37, framed through the narrator's personal reflection on streamlining business workflows before smoothly transitioning back to Mustafa's adolescent entrepreneurship."
+}
