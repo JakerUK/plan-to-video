@@ -6,9 +6,9 @@ on:
     inputs:
       job:
         type: choice
-        options: [night, agree, find, group, try]
+        options: [night, agree, find, group, try, script]
       id:
-        description: for try, a video already in the library
+        description: for try, a video in the library; for script, YouTube ids with spaces between
       cheap:
         type: boolean
         description: use the lite model for everything
