@@ -1,0 +1,179 @@
+{
+ "title": "The Most Disgusting Influencer Campaign of 2026",
+ "creator": "fern",
+ "url": "https://www.youtube.com/watch?v=WOOwVvYoq5I",
+ "by": "gemini-3.6-flash",
+ "on": "2027-01-02",
+ "seconds": "20:48",
+ "promise": "An investigation into how prediction market Polymarket used secret influencer payments and faked winning bets to attract young US users.",
+ "hook": [
+  {
+   "at": "00:00",
+   "move": "Introduce Shopify sponsorship notice.",
+   "shows": "Shopify logo on a plain white background."
+  },
+  {
+   "at": "00:03",
+   "move": "Highlight suspicious social media videos of small creators winning bizarre prediction bets.",
+   "shows": "Montage of TikTok and Snapchat videos showing users placing weird bets on Polymarket."
+  },
+  {
+   "at": "00:42",
+   "move": "Reveal that journalists investigated these viral videos after finding them suspicious.",
+   "shows": "Wall Street Journal logo animation followed by video interview with reporter Katherine Long."
+  },
+  {
+   "at": "00:57",
+   "move": "Tease the scandal involving fake winning screenshots and undisclosed influencer campaigns.",
+   "shows": "3D animated graphics showing a puppet master, fishing hook, and two-faced card illustrations."
+  },
+  {
+   "at": "01:53",
+   "move": "Transition into the main story and credit investigative reporting sources.",
+   "shows": "Screen showing headshots of WSJ and Politico reporters alongside article headlines."
+  }
+ ],
+ "beats": [
+  {
+   "at": "00:00",
+   "role": "hook",
+   "does": "Captures attention by showing viral social media clips of creators winning massive bets on absurd predictions.",
+   "asks": "Are these bizarre winning bets on Polymarket actually real?",
+   "answers": "none",
+   "shows": "Montage of phone recordings displaying wild Polymarket bets and ecstatic reactions.",
+   "heard": "Upbeat electronic synth track with dramatic bass drops and sound effects.",
+   "energy": 4
+  },
+  {
+   "at": "01:53",
+   "role": "context",
+   "does": "Establishes the origin of Polymarket, its rapid valuation growth, and its legal issues in the US.",
+   "asks": "How did Polymarket become so popular despite being banned in the US?",
+   "answers": "none",
+   "shows": "Graphics of founder tweets, news headlines, valuation numbers, and US map with banned badge.",
+   "heard": "Steady, intriguing instrumental pulse with subtle percussion clicks.",
+   "energy": 3
+  },
+  {
+   "at": "03:09",
+   "role": "context",
+   "does": "Presents a sponsored segment explaining how Shopify helps businesses reach customers and streamline checkout.",
+   "asks": "none",
+   "answers": "none",
+   "shows": "Animated Shopify store mockups, analytics dashboard, and checkout interface graphics.",
+   "heard": "Gentle, cheerful background ambient music.",
+   "energy": 2
+  },
+  {
+   "at": "04:07",
+   "role": "step",
+   "does": "Uncovers how journalists tried to verify viral winning trades on Polymarket but couldn't find them in public records.",
+   "asks": "Why are none of these viral winning trades visible on the real Polymarket site?",
+   "answers": "Are these bizarre winning bets on Polymarket actually real?",
+   "shows": "Reporter interview clip alongside phone screen recordings of TikTok betting videos.",
+   "heard": "Mysterious, low-key synth music creating investigative tension.",
+   "energy": 3
+  },
+  {
+   "at": "05:06",
+   "role": "proof",
+   "does": "Exposes the fake website clone used by creators to simulate massive wins without placing actual money.",
+   "asks": "How were influencers creating fake proof of winning trades?",
+   "answers": "Why are none of these viral winning trades visible on the real Polymarket site?",
+   "shows": "Animated text message revelation, domain name comparison of Poimarket vs Polymarket.",
+   "heard": "Tense synth swells paired with mechanical typing and UI click audio.",
+   "energy": 4
+  },
+  {
+   "at": "07:00",
+   "role": "turn",
+   "does": "Calculates the total fake winnings hyped online compared to actual massive financial losses users would suffer.",
+   "asks": "Why would creators post fake winning videos if they aren't actually winning?",
+   "answers": "How were influencers creating fake proof of winning trades?",
+   "shows": "Graphics showing $900,000 fake win tally transitioning to -$160,000 real loss figure.",
+   "heard": "Subdued bass tone with subtle rhythmic ticking.",
+   "energy": 3
+  },
+  {
+   "at": "08:22",
+   "role": "proof",
+   "does": "Details how an organized network of paid clippers was instructed to spread fake clips without disclosing sponsorships.",
+   "asks": "Who orchestrated and paid for this hidden clipping network?",
+   "answers": "Why would creators post fake winning videos if they aren't actually winning?",
+   "shows": "Network diagram showing Polymarket connecting to clippers and social platforms with instruction text.",
+   "heard": "Darker, rhythmic electronic beat emphasizing covert operations.",
+   "energy": 4
+  },
+  {
+   "at": "10:06",
+   "role": "turn",
+   "does": "Reveals Politico's findings that a top Polymarket executive secretly paid influencers via personal PayPal accounts.",
+   "asks": "How much money was secretly distributed to promote Polymarket?",
+   "answers": "Who orchestrated and paid for this hidden clipping network?",
+   "shows": "Graphics of cash stacks, PayPal logo, executive profile card, and influencer social posts.",
+   "heard": "Pulsing synth line building a sense of exposure and scandal.",
+   "energy": 4
+  },
+  {
+   "at": "12:09",
+   "role": "proof",
+   "does": "Highlights prominent political commentators and viral creators who promoted Polymarket while hiding payment.",
+   "asks": "Did mainstream influencers and news figures participate in the secret promo?",
+   "answers": "How much money was secretly distributed to promote Polymarket?",
+   "shows": "Video footage and social media posts of creators like Nick Shirley wearing Polymarket gear.",
+   "heard": "Driving electronic rhythm with sharp accent sounds.",
+   "energy": 4
+  },
+  {
+   "at": "14:26",
+   "role": "payoff",
+   "does": "Explains the economic incentive behind targeting dumb money: prediction markets profit from trading fees and user losses.",
+   "asks": "Why does Polymarket need a constant influx of naive traders?",
+   "answers": "Did mainstream influencers and news figures participate in the secret promo?",
+   "shows": "Animated diagrams explaining peer-to-peer betting economics, fee structures, and trader loss stats.",
+   "heard": "Analytical, measured electronic melody.",
+   "energy": 3
+  },
+  {
+   "at": "17:31",
+   "role": "turn",
+   "does": "Shows how Polymarket specifically targeted US audiences to prepare for its regulated US app launch.",
+   "asks": "What legal consequences and political ties surround Polymarket now?",
+   "answers": "Why does Polymarket need a constant influx of naive traders?",
+   "shows": "Globe graphic focusing on US map, news headlines of exchange acquisition, and app interface.",
+   "heard": "Serious, dramatic musical score.",
+   "energy": 4
+  },
+  {
+   "at": "18:26",
+   "role": "payoff",
+   "does": "Outlines lawsuits, regulatory probes, and political protections from the Trump administration surrounding Polymarket.",
+   "asks": "Will Polymarket face accountability for its deceptive marketing?",
+   "answers": "What legal consequences and political ties surround Polymarket now?",
+   "shows": "Legal document excerpts, news reports of CFTC investigation, Donald Trump video clip, and volume charts.",
+   "heard": "Heavy bass rumble and urgent synth arpeggios.",
+   "energy": 4
+  },
+  {
+   "at": "19:59",
+   "role": "close",
+   "does": "Summarizes the manufactured reality of social media hype and warns viewers to remain skeptical of online claims.",
+   "asks": "none",
+   "answers": "Will Polymarket face accountability for its deceptive marketing?",
+   "shows": "Final montage of 3D figures, fake betting videos, reporter interview quotes, and closing credit roll.",
+   "heard": "Fading ambient synth pads settling into quiet resolution.",
+   "energy": 2
+  }
+ ],
+ "theme": [
+  "Viral videos display unbelievable betting wins on Polymarket that seem too easy.",
+  "Journalistic investigation reveals the wins are faked using a custom cloned website domain.",
+  "Polymarket management secretly paid millions to creators and clippers to spread covert promo.",
+  "Prediction market business models rely on attracting inexperienced traders to supply liquidity and fees.",
+  "The scandal reflects a broader manufactured reality where social media content obscures hidden financial motives."
+ ],
+ "lines": "Narrated in clear third-person present tense with investigative rigor. Uses short, impactful sentences intercut with direct quotes from journalists. Specific dollar figures, dates, and names are introduced precisely to ground the narrative.",
+ "pictures": "Clean 3D graphic animations in white and blue represent digital infrastructure and marketing networks. Real social media screen recordings and domain spellings are highlighted with glowing callouts to show evidence directly.",
+ "ending": "Concludes with reflections from journalists on living in a manufactured reality, tying back to the initial viral videos while credits scroll alongside 3D graphics.",
+ "sponsor": "Shopify is featured in a dedicated mid-roll segment from 03:09 to 04:06, introduced with a logo screen transition and exiting seamlessly back into the investigation."
+}
