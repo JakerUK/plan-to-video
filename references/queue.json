@@ -146,7 +146,19 @@
   "creator": "fern",
   "place": "Sent in by hand",
   "answer": "yes",
-  "answered": "2027-01-02"
+  "answered": "2027-01-02",
+  "look": {
+   "seconds": 2049,
+   "category": "documentary",
+   "about": "An investigation into how Polymarket used paid influencers to hype bets.",
+   "effects": "Smooth 3D animations, clean split-screen talking heads, and stylish graphic overlays.",
+   "sounds": "Subtle whooshes and interface clicks that punctuate graphic transitions.",
+   "made": 70,
+   "effect_level": 3,
+   "sound_level": 2,
+   "cost": "computer",
+   "why_not": "It mostly relies on conventional talking head interviews and screen recordings."
+  }
  },
  {
   "id": "oc8G53Tbsvs",
@@ -154,7 +166,19 @@
   "creator": "fern",
   "place": "Sent in by hand",
   "answer": "yes",
-  "answered": "2027-01-02"
+  "answered": "2027-01-02",
+  "look": {
+   "seconds": 4810,
+   "category": "other",
+   "about": "Investigating fake Pokemon prototype cards using printer tracking dots",
+   "effects": "comic-book style animation throughout, 0:21 graphic overlays with numbers, 0:54 multi-card arrangements",
+   "sounds": "keyboard clicks at 0:02, whooshes on card transitions",
+   "made": 90,
+   "effect_level": 4,
+   "sound_level": 2,
+   "cost": "computer",
+   "why_not": "contains lengthy talking head interview segments with standard cuts and lower thirds"
+  }
  },
  {
   "id": "wA2DRkzGfr4",
@@ -162,7 +186,19 @@
   "creator": "fern",
   "place": "Sent in by hand",
   "answer": "yes",
-  "answered": "2027-01-02"
+  "answered": "2027-01-02",
+  "look": {
+   "seconds": 1931,
+   "category": "commentary",
+   "about": "Are live shopping apps like Whatnot just unregulated gambling?",
+   "effects": "A 3D character and items are rendered throughout, charts and screenshots are used with graphics pointing to key terms. 00:01",
+   "sounds": "whooshes, clicks, typing sounds, casino sounds, and chimes. 00:01",
+   "made": 40,
+   "effect_level": 3,
+   "sound_level": 3,
+   "cost": "computer",
+   "why_not": "It mostly relies on screen recordings of apps and websites, and talking head clips."
+  }
  },
  {
   "id": "TtKowq3ABNQ",
