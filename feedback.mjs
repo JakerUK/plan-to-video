@@ -2,7 +2,7 @@
 // noted. All of it stays in their own folder.
 //   feedback.jsonl  what was undone, accepted, missed or fixed (kinds and counts, never their words)
 //   names.json      misheard words they fixed, applied to every later transcript
-//   scores.json     library notes used in videos that passed or failed: nudges the search order
+//   weights.json    what they like, and how much: taste.mjs
 // ponytail: counting, not training a model; YouTube retention is the next signal, once there are views to read
 import { spawnSync } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -30,14 +30,6 @@ export function rename(home, words, fixes = []) {
     if (to && to !== bare) (w.word = to + w.word.slice(bare.length)), changed++;
   }
   return changed;
-}
-
-export function score(home, notes, good) {
-  const file = join(home, "scores.json");
-  const scores = json(file, {});
-  for (const n of notes) scores[n] = (scores[n] ?? 0) + (good ? 1 : -1);
-  mkdirSync(home, { recursive: true });
-  writeFileSync(file, JSON.stringify(scores, null, 1));
 }
 
 // pure checks on the edit itself

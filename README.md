@@ -36,7 +36,7 @@ flowchart TD
 3. **It checks itself.** `review.mjs` flags the usual signs of a lazy video: blank screens, text gone too soon, restless cameras, graphs with no source.
 4. **You decide.** Nothing renders until you approve the plan, and you ask for changes in plain words.
 
-**Does it train an AI?** No. Your AI model stays the same. It gets better notes to work from, a bit like giving an editor a better reference shelf. That means an improvement helps everyone as soon as it is merged, with any capable AI, and nobody's footage is collected.
+**Does it train an AI?** No. Your AI model stays the same. It gets better notes to work from, a bit like giving an editor a better reference shelf. It also keeps a weight for every effect, sound, song and style you praise or reject, on your computer only, so your next video starts closer to your taste. An improvement to the shared notes helps everyone as soon as it is merged, with any capable AI, and nobody's footage is collected.
 
 ## Goals
 

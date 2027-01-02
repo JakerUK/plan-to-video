@@ -287,6 +287,31 @@ console.log("all good");
   console.log("effects: ok");
 }
 
+// taste: small steps, kept by kind of video, shared a little; favourites first, disliked ones go, and something new still gets in
+{
+  const { learn, rank, sayTaste, soundKey, weight, weights } = await import("./taste.mjs"), home = mkdtempSync(join(tmpdir(), "taste-"));
+  const say = (x) => learn(home, { kind: "documentary", ...x });
+  say({ liked: ["effect:a"] });
+  const once = weight(weights(home), "effect:a", "documentary");
+  assert(once > 0.3 && once < 0.6 && weight(weights(home), "effect:a", "tutorial") > 0 && weight(weights(home), "effect:a", "tutorial") < once);
+  say({ disliked: ["effect:a"] });
+  assert(Math.abs(weight(weights(home), "effect:a", "documentary")) < 0.2, "one bad word does not undo a good one by much");
+  for (let i = 0; i < 3; i++) say({ liked: ["effect:b"], disliked: ["effect:c"] });
+  say({ good: true, rest: ["effect:b", "effect:c", "effect:d"], disliked: ["effect:c"] });
+  const all = weights(home), d = weight(all, "effect:d", "documentary"), list = ["c", "b", "e", "f", "g", "h"].map((name) => ({ name }));
+  assert(d > 0.1 && d < 0.2, "the whole video shares a little credit");
+  const order = (past) => rank(list, { key: (x) => `effect:${x.name}`, past }, all, "documentary").map((x) => x.name);
+  assert.equal(order(() => 0)[0], "b");
+  assert(!order(() => 0).includes("c"), "disliked again and again: no longer offered");
+  assert.notEqual(order((x) => (x.name === "b" ? 200 : 0))[0], "b");
+  const loved = { any: Object.fromEntries(["a", "b", "c", "d", "e"].map((x) => [`effect:${x}`, 0.5])) };
+  assert.equal(rank(["a", "b", "c", "d", "e", "new"].map((name) => ({ name })), { key: (x) => `effect:${x.name}` }, loved)[3].name, "new");
+  assert.equal(soundKey("photo-on-desk-3"), "sound:photo-on-desk");
+  assert.match(sayTaste(home, "documentary"), /They like in documentary videos: effect b .*Less of: effect c/);
+  rmSync(home, { recursive: true, force: true });
+  console.log("taste: ok");
+}
+
 // stock: only what anyone may use, and sharp enough
 {
   const { commons, free } = await import("./stock.mjs");
