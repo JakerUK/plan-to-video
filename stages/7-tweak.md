@@ -7,5 +7,7 @@ Make the smallest change with `edit`, then `render`; only changed parts are redo
 "no, go back" = `undo`.
 They can also make small changes in the window themselves (cut, delete, retime, text, sounds, style). Before replacing a
 list such as `text` or `sfx`, read transcript.cuts.json again so their changes survive.
+When they say something is good or bad, call `taste` with exactly what they meant, and nothing they did not mention. "Perfect"
+about the whole video is `whole: "good"`. Change only what they disliked.
 What they change after watching is noted on their computer by itself, and fixed names carry over to the next video.
 Render `full` once they are happy. If the same note comes up twice, keep it with `learn`, or add it to their style rules.

@@ -11,7 +11,7 @@ Read `script.md` and `style` (its `rules` are binding).
    **Aim for just right.** Every style has a too little and a too much, and the guardrails say what each looks like. The
    middle is the default. If they ask for more or less, of everything or one thing, pass `amount`.
    Choose the few moments the story needs to stand out, say why in `big`, and let the rest breathe.
-   For a designed moment, ask `effects` what it should do and pick a version; for the next one, pick another.
+   For a designed moment, ask `effects` (with the `category`) what it should do and pick a version: the list starts with what they like and mixes in new ones; for the next one, pick another.
    For music, `search` "music" with the feeling and the moment: their own songs first. A song that builds must peak on the reveal.
    Name designed animations in `move`. It lists repeats as a prompt to think, not a rule: a meant repeat is fine.
 4. If it says NOT SAVED, fix the plan. Do not argue with a guardrail: if they want to break one, put it in `limits` in their style.

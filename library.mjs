@@ -7,6 +7,7 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { kits, sayKit } from "./kits.mjs";
+import { rank, weight, weights } from "./taste.mjs";
 
 const STOP = new Set("a an and the to of in on for is it my me i how do does with what make video".split(" "));
 const tokens = (s) => (s.toLowerCase().match(/[a-z0-9]+/g) ?? []).filter((w) => !STOP.has(w)).map((w) => w.replace(/(ing|es|s)$/, ""));
@@ -69,8 +70,7 @@ export function styles(root) {
 // Their own notes come first when they fit, then a craft note that answers the whole question, then styles, proven ones first. Give a category or length to browse.
 export function search(query, root, home, { limit = 4, chars = 3600, category, length, look } = {}) {
   const wanted = [...new Set(tokens(query))];
-  const kept = join(home, "scores.json");
-  const scores = existsSync(kept) ? JSON.parse(readFileSync(kept, "utf8")) : {};
+  const taste = weights(home);
   const every = styles(root), library = every.filter((s) => open(s.look, `${query} ${look}`)), known = new Set(every.map((s) => s.source).filter(Boolean));
   const browse = category || length || look;
   const all = browse ? library.filter((s) => (!category || s.category === category) && (!length || s.length === length) && (!look || s.look === look)) : [...library, ...notes(root, home).filter((n) => n.from.startsWith("yours") || !known.has(n.source))];
@@ -78,11 +78,11 @@ export function search(query, root, home, { limit = 4, chars = 3600, category, l
     .map((n) => {
       const title = tokens(n.title), tags = tokens(n.tags), body = new Set(tokens(n.words ?? n.text));
       const score = wanted.reduce((s, w) => s + (title.includes(w) ? 4 : 0) + (tags.includes(w) ? 4 : 0) + (body.has(w) ? 1 : 0), 0);
-      // a record of helping or not moves a note a little, never enough to beat relevance
-      const record = scores[n.id] ?? 0;
-      const trial = n.trial && record < 3; // three good videos earn trust, for this person
+      // what they like moves a note a little, never enough to beat relevance
+      const liked = weight(taste, n.id.startsWith("yours/") ? `style:${n.id.slice(6)}` : `note:${n.id}`, category) + (n.look ? weight(taste, `style:${n.look}`, category) : 0);
+      const trial = n.trial && liked < 0.25; // three good videos earn trust, for this person
       const exact = !n.style && wanted.length > 0 && wanted.every((w) => title.includes(w) || tags.includes(w));
-      return { ...n, score, trial, exact, order: score + Math.max(-2, Math.min(2, record / 3)) - (trial ? 1 : 0) + (n.proven ? 3 : 0) };
+      return { ...n, score, trial, exact, order: score + 2 * Math.max(-1, Math.min(1, liked)) - (trial ? 1 : 0) + (n.proven ? 3 : 0) };
     })
     .filter((n) => browse || n.score > 1);
   const best = Math.max(0, ...found.map((n) => n.score));
@@ -95,21 +95,25 @@ export function search(query, root, home, { limit = 4, chars = 3600, category, l
     .map((n) => ({ ...n, text: n.text.length > chars ? `${n.text.slice(0, chars)} …` : n.text }));
 }
 
-// Single effects, one layer up: what a moment has to do, then the different ways good videos do it. Ones this person has
-// used least come first, so the same one does not turn up in every video.
+// Single effects, one layer up: what a moment has to do, then the different ways good videos do it: what this person likes
+// and has not worn out first, with something new now and then (taste.mjs).
 const USED = (home) => join(home, "effects.json");
 const counts = (home) => (existsSync(USED(home)) ? JSON.parse(readFileSync(USED(home), "utf8")) : {});
 const every = (root) => styles(root).flatMap((s) => s.effects.map((e) => ({ ...e, url: /youtu/.test(s.source) ? `${s.source}&t=${e.at}` : `${s.source} at ${clock(e.at)}`, video: s.title })));
 export const GROUPS = (root) => JSON.parse(readFileSync(join(root, "references", "effects.json"), "utf8")).groups;
-export function effects(ids, root, home, like = "", most = 8) {
+export function effects(ids, root, home, like = "", kind, most = 8) {
   const groups = GROUPS(root), past = counts(home), wanted = new Set(tokens(like));
   const near = (e) => new Set(tokens(`${e.name} ${e.does} ${e.looks}`).filter((w) => wanted.has(w))).size;
-  const all = every(root).map((e) => ({ ...e, past: past[e.name] ?? 0, near: near(e) })).sort((a, b) => a.past - b.past || b.near - a.near);
-  return ids.filter((id) => groups[id]).map((id) => ({ id, ...groups[id], list: all.filter((e) => e.groups.includes(id)).slice(0, most) }));
+  const all = every(root).map((e) => ({ ...e, past: past[e.name] ?? 0, near: near(e) }));
+  const order = (list) => rank(list, { key: (e) => `effect:${e.name}`, past: (e) => e.past, fit: (e) => 0.1 * Math.min(3, e.near) }, weights(home), kind);
+  return ids.filter((id) => groups[id]).map((id) => ({ id, ...groups[id], list: order(all.filter((e) => e.groups.includes(id))).slice(0, most) }));
 }
-// the library effects named in a plan: counted once they have said yes to it
+export const effectNames = (root) => every(root).map((e) => e.name);
+// the library effects named in a plan
+export const named = (moves, root) => { const names = new Set(effectNames(root)); return [...new Set(moves.map((m) => String(m).trim().toLowerCase()))].filter((m) => names.has(m)); };
+// counted once they have said yes to it
 export function spent(moves, root, home) {
-  const names = new Set(every(root).map((e) => e.name)), past = counts(home), now = [...new Set(moves.map((m) => String(m).trim().toLowerCase()))].filter((m) => names.has(m));
+  const past = counts(home), now = named(moves, root);
   for (const m of now) past[m] = (past[m] ?? 0) + 1;
   if (now.length) writeFileSync(USED(home), JSON.stringify(past, null, 1));
 }

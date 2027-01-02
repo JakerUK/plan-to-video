@@ -9,7 +9,7 @@ import { homedir } from "node:os";
 import { dirname, extname, isAbsolute, join, relative, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { check, note, rename, score } from "./feedback.mjs";
+import { check, note, rename } from "./feedback.mjs";
 import { grade as look, songs, sound, sounds, tune, tidy, TRANSITIONS } from "./draft.mjs";
 import { keeps, probe } from "./cut.mjs";
 import { frames } from "./frames.mjs";
@@ -17,7 +17,8 @@ import { dress, KINDS, valid } from "./graphics.mjs";
 import { families, USE, find as tracks } from "./sound.mjs";
 import { direction, PARTS, readMix, saveMix, sayMix } from "./mix.mjs";
 import { command, guide as kitGuide, kit, kits, page, picture, sayKit } from "./kits.mjs";
-import { effects, GROUPS, search, spent } from "./library.mjs";
+import { effectNames, effects, GROUPS, named, search, spent } from "./library.mjs";
+import { learn, rank, sayTaste, soundKey, weights } from "./taste.mjs";
 import { CRAFT, LOOKS, folder as studied, keep, measure, moment, name as nameShots, report, sheet } from "./study.mjs";
 import * as stock from "./stock.mjs";
 import { fresh, notes, open as openStudio } from "./studio.mjs";
@@ -25,7 +26,7 @@ import { BALANCE, FIELDS, LEVELS, amounts, approve, brief, drift, gate, isApprov
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 export const HOME = process.env.PLAN_TO_VIDEO_HOME || join(homedir(), ".plan-to-video");
-// library notes handed out in this chat: the finished video decides whether they helped
+// library notes handed out in this chat: they share in what the person says about the whole video
 const used = new Set();
 const read = (f) => readFileSync(f, "utf8");
 const json = (f) => JSON.parse(read(f));
@@ -60,6 +61,24 @@ const python = () => [join(ROOT, ".venv", "Scripts", "python.exe"), join(ROOT, "
 const node = (script, args, cwd) => run(process.execPath, [join(ROOT, script), ...args], cwd);
 const need = (folder) => (assert(folder && existsSync(folder), `no such video folder: ${folder}`), resolve(folder));
 // their style, with how much of each thing they want: usually, then in this video
+// what they said they like moves a good match up or down, never a bad match to the top
+const liking = (list, key, kind) => { const best = Math.max(1, ...list.map((x) => x.score ?? 0)); return rank(list, { key, fit: (x) => (x.score ?? 0) / best }, weights(HOME), kind); };
+const kindOf = (dir) => (existsSync(join(dir, "plan.json")) ? json(join(dir, "plan.json")).category : readMix(dir)?.base.split("/")[0]);
+// a name they or the AI used, found among the effects, sounds, songs and styles they could mean
+function known(name) {
+  const n = String(name).trim().toLowerCase(), all = [
+    ...effectNames(ROOT).map((x) => [x, `effect:${x}`]), ...sounds(HOME).flatMap((x) => [[x.name, soundKey(x.name)], [soundKey(x.name).slice(6), soundKey(x.name)]]),
+    ...songs(HOME).map((x) => [x.name, `song:${x.name}`]), ...[...STYLES, ...kits(HOME).map((k) => k.id)].map((x) => [x, `style:${x}`])];
+  const hit = all.find(([x, key]) => x.toLowerCase() === n || key.toLowerCase() === n);
+  assert(hit, `nothing called "${name}". Close: ${[...new Set(all.filter(([x]) => n.split(/[^a-z0-9]+/).some((w) => w.length > 3 && x.includes(w))).map(([x]) => x))].slice(0, 6).join(", ") || "search for its name first"}`);
+  return hit[1];
+}
+// everything the library gave a video
+function inVideo(dir) {
+  const plan = existsSync(join(dir, "plan.json")) ? json(join(dir, "plan.json")) : {}, c = existsSync(join(dir, "transcript.cuts.json")) ? json(join(dir, "transcript.cuts.json")) : {}, mix = readMix(dir), name = c.music?.file ?? c.music;
+  const song = songs(HOME).find((x) => x.name === name || (x.file && x.file === name)), look = mix?.base.split("/")[1];
+  return [...named((plan.beats ?? []).map((b) => b.move), ROOT).map((x) => `effect:${x}`), ...(c.sfx ?? []).map((x) => soundKey(x.name)), ...(song ? [`song:${song.name}`] : []), ...(look ? [`style:${look}`] : []), ...[...used].map((x) => `note:${x}`)];
+}
 const wanted = (dir) => { const style = json(join(home(), "style.json")); return { ...style, amount: amounts(style.amount, readMix(dir)?.amount) }; };
 
 // quoting the words beats reading word times: find them, and cut from the first up to whatever is said next
@@ -272,19 +291,19 @@ export const TOOLS = {
     const music = /\b(music|song|track|tune)\b/i.test(query) ? tracks(query, json(join(ROOT, "references", "sound.json")).music).filter((m) => m.use !== "ask").slice(0, 6).map((m) => `- ${m.title}, ${m.artist}: ${USE[m.use]} (${m.licence}). ${m.note} ${m.url}${m.credit ? `\n  Credit: ${m.credit}` : ""}`) : [];
     // theirs: the ones they labelled by hand always, then those that fit
     const mine = /\b(music|song|track|tune)\b/i.test(query) ? songs(HOME).map((t) => ({ ...t, moment: `${t.feel.join(" ")} ${t.when}` })) : [];
-    const fit = [...new Set([...mine.filter((t) => !t.guess?.length), ...tracks(query, mine)].map((t) => t.name))].slice(0, 12).map((n) => mine.find((t) => t.name === n));
+    const fit = [...new Set([...mine.filter((t) => !t.guess?.length), ...liking(tracks(query, mine), (t) => `song:${t.name}`, category)].map((t) => t.name))].slice(0, 12).map((n) => mine.find((t) => t.name === n));
     const own = fit.map((t) => `- ${t.name}${t.artist ? `, ${t.artist}` : ""}: ${t.feel.join(", ")}${t.bpm ? `, about ${t.bpm} bpm` : ""}. ${t.does} Use: ${t.when}.${t.path ? "" : " NO AUDIO FILE YET: ask them for it."}${t.rights ? ` Rights: ${t.rights}.` : ""}`);
     if (mine.length > fit.length) own.push(`${mine.length - fit.length} more. Search again with "music" and any of: ${[...new Set(mine.flatMap((t) => t.feel))].join(", ")}.`);
     // their own effects, only the few that fit
-    const pack = /\b(sfx|sounds?|effects?|\w*whoosh|swoosh|riser|click|music)\b/i.test(query) ? families(tracks(query, sounds(HOME).filter((x) => x.when).map((x) => ({ ...x, moment: `${x.when} ${x.kind} ${x.group}` })))) : [];
+    const pack = /\b(sfx|sounds?|effects?|\w*whoosh|swoosh|riser|click|music)\b/i.test(query) ? liking(families(tracks(query, sounds(HOME).filter((x) => x.when).map((x) => ({ ...x, moment: `${x.when} ${x.kind} ${x.group}` })))), (x) => soundKey(x.name), category) : [];
     const effects = pack.slice(0, 8).map((x) => `- ${x.name} (${x.kind}, ${x.feel?.join(", ")}, ${x.seconds}s): ${x.when}${x.more ? `. ${x.more} more like it, take another each time: ${x.others.join(", ")}` : ""}`);
     if (pack[0]?.licence) effects.push(`Licence: ${pack[0].licence}`);
     return [...notes, ...(effects.length ? [`## Their own sound effects: use the name in edit's sfx\n${effects.join("\n")}`] : []), ...(own.length ? [`## Their own songs, first choice: pick by feeling, moment and rights, and use the name as edit's music\n${own.join("\n")}`] : []), ...(music.length ? [`## Music that fits (they download it)\n${music.join("\n")}`] : [])].join("\n\n") || "nothing found; try other words";
   }),
-  effects: tool(`Turns what they want to feel or see into single effects taken from good videos, with how to build each and a sound that fits. Read what they mean, not their words, and pick the one or two jobs that do it. ${Object.entries(GROUPS(ROOT)).map(([id, g]) => `${id}: ${g.does}`).join(". ")}.`, { groups: { type: "array", items: { type: "string", enum: Object.keys(GROUPS(ROOT)) } }, like: { ...S, description: "how it should look, in a few words" } }, ["groups"], ({ groups, like }) => {
-    const found = effects(groups, ROOT, HOME, like), pack = sounds(HOME).filter((x) => x.when && !["game", "meme"].includes(x.group)).map((x) => ({ ...x, moment: `${x.when} ${x.kind} ${x.group}` }));
-    const heard = (e) => (/^none/i.test(e.sound) ? "" : ` Sound: ${e.sound}${((near) => (near.length ? ` In their pack: ${near.join(" or ")}.` : ""))(families(tracks(e.sound, pack)).slice(0, 2).map((x) => x.name))}`);
-    return found.length ? `${found.map((g) => `## ${g.id}: ${g.does}\n${g.list.map((e) => `- ${e.name}${e.past ? ` (they used it in ${e.past} video${e.past > 1 ? "s" : ""})` : ""}: ${e.does}. ${e.looks} Build: ${e.build}${heard(e)} Seen: ${e.url}`).join("\n") || "- no version studied yet"}`).join("\n\n")}\n\nUse a different version each time, in their own look and with their own pictures. Put its name in the beat's move.` : `no such group: use ${Object.keys(GROUPS(ROOT)).join(", ")}`;
+  effects: tool(`Turns what they want to feel or see into single effects taken from good videos, with how to build each and a sound that fits. Read what they mean, not their words, and pick the one or two jobs that do it. ${Object.entries(GROUPS(ROOT)).map(([id, g]) => `${id}: ${g.does}`).join(". ")}.`, { groups: { type: "array", items: { type: "string", enum: Object.keys(GROUPS(ROOT)) } }, like: { ...S, description: "how it should look, in a few words" }, category: { ...S, enum: CATEGORIES, description: "the kind of video: what they like differs by kind" } }, ["groups"], ({ groups, like, category }) => {
+    const found = effects(groups, ROOT, HOME, like, category), pack = sounds(HOME).filter((x) => x.when && !["game", "meme"].includes(x.group)).map((x) => ({ ...x, moment: `${x.when} ${x.kind} ${x.group}` }));
+    const heard = (e) => (/^none/i.test(e.sound) ? "" : ` Sound: ${e.sound}${((near) => (near.length ? ` In their pack: ${near.join(" or ")}.` : ""))(liking(families(tracks(e.sound, pack)), (x) => soundKey(x.name), category).slice(0, 2).map((x) => x.name))}`);
+    return found.length ? `${found.map((g) => `## ${g.id}: ${g.does}\n${g.list.map((e) => `- ${e.name}${e.weight >= 0.1 ? " (they like this)" : e.weight <= -0.1 ? " (not a favourite)" : ""}${e.past ? ` (they used it in ${e.past} video${e.past > 1 ? "s" : ""})` : ""}: ${e.does}. ${e.looks} Build: ${e.build}${heard(e)} Seen: ${e.url}`).join("\n") || "- no version studied yet"}`).join("\n\n")}\n\nUse a different version each time, in their own look and with their own pictures. Put its name in the beat's move.` : `no such group: use ${Object.keys(GROUPS(ROOT)).join(", ")}`;
   }),
   broll: tool("Find real footage and pictures anyone may use, and save them into the video. With query: a numbered sheet to choose from by eye. With id of a film: its moments. With id and name: saves it (for film and video only the seconds needed) and writes its credit.", { ...folder, query: { ...S, description: "what should be seen, in two or three plain words: filing cabinets" }, kind: { ...S, enum: ["image", "video", "film"], description: "film is old public domain footage, mostly 1930s to 1960s" }, id: S, name: { ...S, description: "b01-archive-room" }, at: { ...N, description: "seconds into it" }, seconds: N }, [], ({ folder, query, kind = "image", id, name, at, seconds }) =>
     (id ? (name ? stock.save(need(folder), id, name, at, seconds) : stock.moments(id)) : stock.look(query ?? "", kind))),
@@ -305,7 +324,15 @@ export const TOOLS = {
       const had = readMix(dir), chosen = mix || (amount && had) ? saveMix(dir, { ...(mix ?? had), ...(amount && { amount }) }, home()) : had, base = chosen?.base.split("/")[0];
       assert(!amount || chosen, "choose the style with mix first, then the amount");
       const style = wanted(dir);
-      return p.beats ? savePlan(dir, p, style) : [brief(p.category ?? (CATEGORIES.includes(base) ? base : undefined), style), ...(chosen ? [direction(chosen, home())] : [])].join("\n\n");
+      return p.beats ? savePlan(dir, p, style) : [brief(p.category ?? (CATEGORIES.includes(base) ? base : undefined), style), ...(chosen ? [direction(chosen, home())] : []), sayTaste(HOME, p.category ?? base)].filter(Boolean).join("\n\n");
+    }),
+  taste: tool("Remember what they like, so the next video picks better. Call it whenever they say something in a video is good or bad, in their own words only, never your guess. liked and disliked: only the exact effects, sounds, songs or styles they were talking about. whole: only if they judged the whole video. With nothing but a category: what they like so far.",
+    { folder: { ...S, description: "the video they are talking about" }, category: { ...S, enum: CATEGORIES }, liked: { type: "array", items: S }, disliked: { type: "array", items: S }, whole: { ...S, enum: ["good", "bad"] } }, [], ({ folder, category, liked = [], disliked = [], whole }) => {
+      const dir = folder && need(folder), kind = category ?? (dir ? kindOf(dir) : undefined), [up, down] = [liked, disliked].map((l) => l.map(known));
+      assert(!whole || dir, "say which video folder they judged");
+      assert(!up.some((k) => down.includes(k)), "the same thing cannot be liked and disliked at once");
+      if (up.length || down.length || whole) learn(HOME, { liked: up, disliked: down, kind, ...(whole && { good: whole === "good", rest: inVideo(dir) }) });
+      return sayTaste(HOME, kind, 20) || "nothing learned yet: it starts with the first thing they like or dislike";
     }),
   learn: tool("Keep a lesson. Private to this person unless shared is true and they have said it may go into the open source library. No names, brands or footage in shared notes.",
     { title: S, tags: S, text: { ...S, description: "the technique, when to use it and when not to" }, types: { ...S, description: "kinds of video" }, source: { ...S, description: "link to where it was seen" }, shared: { type: "boolean" } }, ["title", "text"], ({ title, tags = "", types = "", source = "", text, shared }) => {
@@ -416,7 +443,6 @@ export const TOOLS = {
       const done = await node("draft.mjs", ["transcript.cuts.json", ...(full ? ["--full"] : [])], dir);
       const found = check(dir, join(dir, full ? "final.mp4" : "draft.mp4"), full);
       if (existsSync(join(dir, "plan.json"))) found.push(...drift(json(join(dir, "plan.json")), json(join(dir, "transcript.cuts.json")), probe(join(dir, full ? "final.mp4" : "draft.mp4")).duration, wanted(dir)));
-      if (full) score(HOME, used, !found.length);
       return `${done}\n${found.length ? `Checks found:\n${found.slice(0, 12).join("\n")}\nFix what you can with edit.` : "Checks passed: cuts, captions, reading time, lengths, black frames, loudness. Lip sync and taste still need their eyes."}`;
     });
   }),
