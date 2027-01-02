@@ -90,12 +90,12 @@ export function tidy(adjust) {
 // text on screen: flat fade and a short rise, never a zoom
 const PLACES = { wide: { top: [960, 190], middle: [960, 520], bottom: [960, 860] }, tall: { top: [540, 420], middle: [540, 860], bottom: [540, 1400] } };
 const title = (t, accent, shape) => {
-  if (t.place === "credit") return `Dialogue: 1,${stamp(t.start)},${stamp(t.end)},Title,,0,0,0,,{\\an3\\pos(${FRAME[shape].w - 36},${FRAME[shape].h - 28})\\fs26\\b0\\bord2}${String(t.text).replace(/[{}\\]/g, "")}\n`;
+  if (t.place === "credit") return `Dialogue: 2,${stamp(t.start)},${stamp(t.end)},Title,,0,0,0,,{\\an3\\pos(${FRAME[shape].w - 36},${FRAME[shape].h - 28})\\fs26\\b0\\bord2}${String(t.text).replace(/[{}\\]/g, "")}\n`;
   const at = PLACES[shape][t.place] ?? PLACES[shape].top, a = t.adjust ?? {};
   const x = at[0] + (a.x ?? 0), y = at[1] + (a.y ?? 0);
   const placed = `${a.scale ? `\\fscx${a.scale}\\fscy${a.scale}` : ""}${a.rotate ? `\\frz${-a.rotate}` : ""}${a.opacity === undefined ? "" : `\\alpha&H${Math.round(255 * (1 - a.opacity / 100)).toString(16).padStart(2, "0").toUpperCase()}&`}`;
   const words = String(t.text).replace(/[{}\\]/g, "").replace(/\r?\n/g, "\\N");
-  return `Dialogue: 1,${stamp(t.start)},${stamp(t.end)},Title,,0,0,0,,{\\an5\\move(${x},${y + 30},${x},${y},0,250)${placed}\\fad(${t.fadeIn ?? 250},${t.fadeOut ?? 150})${t.colour ? `\\c${bgr(t.colour)}&` : t.accent ? `\\c${accent}&` : ""}${t.font ? `\\fn${t.font}` : ""}}${words}\n`;
+  return `Dialogue: 2,${stamp(t.start)},${stamp(t.end)},Title,,0,0,0,,{\\an5\\move(${x},${y + 30},${x},${y},0,250)${placed}\\fad(${t.fadeIn ?? 250},${t.fadeOut ?? 150})${t.colour ? `\\c${bgr(t.colour)}&` : t.accent ? `\\c${accent}&` : ""}${t.font ? `\\fn${t.font}` : ""}}${words}\n`;
 };
 
 export const ass = (list, { font, colour, accent } = { font: "Arial", colour: "&H00FFFFFF", accent: "&H00FF4DA6" }, text = [], shape = "wide", subs = {}, cap = subs.colour ? bgr(subs.colour) : colour) => `[Script Info]
@@ -105,12 +105,16 @@ PlayResY: ${FRAME[shape].h}
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Cap,${subs.font ?? font},${Math.round(0.58 * (subs.size ?? 100))},${cap},${cap},&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,4,1,${{ top: 8, middle: 5 }[subs.place] ?? 2},${shape === "tall" ? `90,150,${subs.place === "top" ? 220 : 470}` : "80,80,44"},1
+Style: Cap,${subs.font ?? font},${Math.round(0.58 * (subs.size ?? 100))},${cap},${cap},&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,0,0,${{ top: 8, middle: 5 }[subs.place] ?? 2},${shape === "tall" ? `90,150,${subs.place === "top" ? 220 : 470}` : "80,80,44"},1
 Style: Title,${font},92,${colour},${colour},&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,4,2,5,80,80,44,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
-` + list.map((l) => `Dialogue: 0,${stamp(l.start)},${stamp(l.end)},Cap,,0,0,0,,${l.text.replace(/[{}\\]/g, "")}\n`).join("") + text.map((t) => title(t, accent, shape)).join("");
+` + list.map((l) => {
+  // no outline: the same words underneath as a soft shadow, then the clean words on top
+  const line = (layer, look) => `Dialogue: ${layer},${stamp(l.start)},${stamp(l.end)},Cap,,0,0,0,,${look}${l.text.replace(/[{}\\]/g, "")}\n`;
+  return line(0, "{\\1c&H000000&\\1a&H58&\\3a&HA0&\\4a&H90&\\bord1\\blur9\\yshad3}") + line(1, "");
+}).join("") + text.map((t) => title(t, accent, shape)).join("");
 
 // picture correction for the camera only; screen recordings keep their true colours. Numbers only reach the filter.
 const GRADES = { none: {}, clean: { contrast: 1.06, saturation: 1.08, gamma: 1.08 }, bright: { brightness: 0.02, contrast: 1.05, saturation: 1.1, gamma: 1.3 }, warm: { saturation: 1.08, gamma: 1.1, warmth: 0.05 }, cool: { saturation: 1.02, gamma: 1.08, warmth: -0.05 } };
