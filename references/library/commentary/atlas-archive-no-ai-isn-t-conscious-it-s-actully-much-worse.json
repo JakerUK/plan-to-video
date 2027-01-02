@@ -1,0 +1,228 @@
+{
+ "title": "No, AI Isn't Conscious; It's Actully Much Worse.",
+ "creator": "Atlas Archive",
+ "url": "https://www.youtube.com/watch?v=kIUtWR5x0rs",
+ "category": "commentary",
+ "tags": {
+  "length": [
+   "long-form"
+  ],
+  "orientation": [
+   "horizontal"
+  ],
+  "voice": [
+   "on-camera",
+   "voice-only"
+  ],
+  "pace": [
+   "fast",
+   "steady"
+  ],
+  "purpose": [
+   "informing",
+   "learning",
+   "entertaining"
+  ],
+  "topic": [
+   "ai",
+   "tech",
+   "culture"
+  ],
+  "feel": [
+   "cinematic",
+   "raw",
+   "bold"
+  ],
+  "colour": [
+   "dark",
+   "monochrome",
+   "one-accent"
+  ],
+  "camera": [
+   "static",
+   "jump-cuts",
+   "multi-angle"
+  ],
+  "graphics": [
+   "kinetic-type",
+   "b-roll",
+   "diagram"
+  ],
+  "transitions": [
+   "hard-cut",
+   "fade"
+  ],
+  "sound": [
+   "driving-music",
+   "many-effects"
+  ],
+  "hook": [
+   "claim",
+   "problem"
+  ],
+  "structure": [
+   "investigation",
+   "story",
+   "framework"
+  ]
+ },
+ "measured": {
+  "width": null,
+  "height": null,
+  "words_per_min": null,
+  "loudness_lufs": null,
+  "palette": [],
+  "seconds": 3606,
+  "changes_per_min": 6
+ },
+ "notes": {
+  "summary": "A documentary video essay exploring the hidden existential and societal threats of artificial intelligence, framed by a presenter at his desk.",
+  "hook": "A rapid montage pairs the bold assertion that the mind was not a human invention with alarming archival clips and tech headlines.",
+  "pacing": "A furious, montage-driven prologue rapidly cascades into a steady, methodical video essay cadence broken up by periodic visual metaphors.",
+  "visuals": "Contrasts gritty archival footage, CRT textures, and minimalist monochrome motion graphics against a warm, grounded home-library studio.",
+  "text": "Stark sans-serif and editorial serif typography accents spoken words, transitioning from giant impact titles to subtle typewriter captions.",
+  "sound": "Layered electronic ambience, tactile UI clicking sounds, sub-bass impacts, and archival speech fragments maintain continuous psychological tension.",
+  "script": "A philosophical and analytical monologue deconstructs humanity's complacency toward artificial intelligence using clear analogies."
+ },
+ "craft": {
+  "hook": "Aggressive hard cuts between brain scans, rocket flames, and giant typography establish immediate doom.",
+  "pacing": "Starts at an intense montage sprint for sixty seconds before settling into an explanatory rhythm.",
+  "cuts": "Hard cuts on speech syllables and visual accents, shifting between archival b-roll and studio talking.",
+  "sfx": "Crisp CRT hums, retro computer clicks, muffled speaker filters, and deep cinematic sub-drops.",
+  "music": "Brooding cinematic synthesizer drone swells under the montage and thins out during explanations.",
+  "animation": "Snappy vector icons, cycling loop diagrams, and kinetic type animations popping word-by-word.",
+  "text": "Centered bold title typography paired with subtle lowercase subtitle bars and red accent highlights.",
+  "broll": "Stock footage of tech keynotes, protests, historical film archives, and vintage computer hardware.",
+  "colour": "Muted documentary grade anchored by deep black, off-white, and occasional crimson red warning accents.",
+  "camera": "Locked-off wide and medium punches on the host, interspersed with macro pans over text and footage."
+ },
+ "borrow": [
+  "Treating diverse archival footage with halftone dot shaders to make clips feel like a unified aesthetic",
+  "Using clear circular vector diagrams to explain compounding game-theory dilemmas simply",
+  "Punching into closer camera angles on the presenter during crucial thematic pivot points"
+ ],
+ "avoid": [
+  "Overusing glitch scanline shaders on every single cut until it distracts from the core spoken argument"
+ ],
+ "story": [
+  [
+   0,
+   "introduces the idea that AI is not a human invention and raises fears"
+  ],
+  [
+   58,
+   "explains definitions and differences between knowledge, intelligence, and agency"
+  ],
+  [
+   266,
+   "discusses job losses, economic impact, and the automation dividend"
+  ],
+  [
+   1132,
+   "explores consciousness, self-awareness, and the risks of misaligned AI"
+  ]
+ ],
+ "effects": [
+  {
+   "at": 5,
+   "name": "halftone public voice flash",
+   "does": "flashes recognizable authority figures talking to show rising public panic",
+   "groups": [
+    "public-voices",
+    "broken-signal"
+   ],
+   "looks": "monochrome high-contrast dot matrix portraits snap rapidly with centered bold quotation marks",
+   "build": "dither or halftone overlay on interview cuts, hard cut every 10 to 14 frames with centered white text",
+   "sound": "muffled broadcast audio clips and snappy digital clicks"
+  },
+  {
+   "at": 14,
+   "name": "odometer layoff counter zoom",
+   "does": "emphasizes escalating unemployment numbers to make threats tangible",
+   "groups": [
+    "big-impact",
+    "page-focus"
+   ],
+   "looks": "macro camera push-in across rising five-digit job loss statistics on a computer screen",
+   "build": "screen capture layer with vertical motion blur and continuous scale push tracking the rolling numbers",
+   "sound": "fast mechanical keyboard clicks over a deep low-frequency rumble"
+  },
+  {
+   "at": 55,
+   "name": "stencil face chapter drop",
+   "does": "creates a dramatic chapter title using high-profile iconography",
+   "groups": [
+    "word-picture"
+   ],
+   "looks": "giant bold serif text reveals moving keynote footage through letter cutouts against pure white",
+   "build": "track matte text layer set above desaturated footage with a high-contrast white solid background",
+   "sound": "heavy cinematic bass drop paired with subtle tape stop effect"
+  },
+  {
+   "at": 559,
+   "name": "recursive cycle tracker",
+   "does": "demonstrates an inescapable competitive cycle that repeats endlessly",
+   "groups": [
+    "idea-model",
+    "connections"
+   ],
+   "looks": "a bright particle traces a circular ring connecting four text points, incrementing a center multiplier",
+   "build": "circular stroke with trim paths animation, node dots bursting on trigger, and counter text keyframed",
+   "sound": "tactile UI ticking sound on every completed loop circuit"
+  }
+ ],
+ "why": [
+  [
+   0,
+   "Massive block typography over a sketched human brain sets an urgent, cinematic editorial tone right away."
+  ],
+  [
+   5,
+   "Flickering halftone treatment across pop-culture podcast clips visually unifies disparate external footage."
+  ],
+  [
+   14,
+   "Extreme macro tracking shot across rising layoff figures grounds abstract AI panic in visceral reality."
+  ],
+  [
+   55,
+   "Masking Elon Musk's face inside giant stencil chapter letters gives the break an authoritative print-magazine feel."
+  ],
+  [
+   559,
+   "The looping circular cycle animation turns a complex technological escalation dilemma into an intuitive visual trap."
+  ]
+ ],
+ "studied": {
+  "by": "gemini-3.8-flash",
+  "checked_by": "gemini-3.6-flash",
+  "on": "2027-01-02",
+  "parts": [
+   {
+    "kind": "the opening",
+    "from": 0,
+    "to": 60,
+    "cuts_a_minute": 46.5
+   },
+   {
+    "kind": "one of the best edited moments",
+    "from": 247,
+    "to": 267,
+    "cuts_a_minute": null
+   },
+   {
+    "kind": "one of the best edited moments",
+    "from": 558,
+    "to": 578,
+    "cuts_a_minute": 6
+   },
+   {
+    "kind": "an ordinary stretch",
+    "from": 1983,
+    "to": 2003,
+    "cuts_a_minute": 6
+   }
+  ]
+ },
+ "approved": "2027-01-01"
+}

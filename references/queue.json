@@ -18,6 +18,11 @@
    "sound_level": 1,
    "cost": "computer",
    "why_not": "Mostly a man talking to a camera with recurring graphic cards and charts."
+  },
+  "file": "references/library/commentary/atlas-archive-no-ai-isn-t-conscious-it-s-actully-much-worse.json",
+  "judged": {
+   "yes": true,
+   "reason": "Features polished motion graphics, diagram animations, and well-matched sound effects achievable by a solo creator at home."
   }
  },
  {
@@ -39,6 +44,10 @@
    "sound_level": 2,
    "cost": "computer",
    "why_not": "It mostly features a talking head in front of a plain background."
+  },
+  "judged": {
+   "yes": true,
+   "reason": "Expertly designed motion graphics, kinetic typography, and landing sound effects feasible for a solo creator at home."
   }
  },
  {
@@ -104,6 +113,10 @@
    "sound_level": 2,
    "cost": "computer",
    "why_not": "Mostly talking head footage interspersed with standard news clips and web page screenshots."
+  },
+  "judged": {
+   "yes": false,
+   "reason": "Lacks the snappy, impactful sound design and custom motion effects required, fitting the style rejected in Palantir."
   }
  },
  {
@@ -497,6 +510,10 @@
    "sound_level": 3,
    "cost": "computer",
    "why_not": "The video relies heavily on standard talking head footage interspersed with basic graphic overlays."
+  },
+  "judged": {
+   "yes": false,
+   "reason": "The video requires a professional production crew filming executive interviews on location, which cannot be made solo at home."
   }
  },
  {
@@ -722,7 +739,11 @@
    "why_not": "Mostly webcam footage of the presenter and interviewee with basic paper cutout overlays."
   },
   "tries": 1,
-  "file": "references/library/documentary/nature-video-ai-learned-the-internet-s-prejudices-and-that-s-a-problem.json"
+  "file": "references/library/documentary/nature-video-ai-learned-the-internet-s-prejudices-and-that-s-a-problem.json",
+  "judged": {
+   "yes": true,
+   "reason": "It features well-paced, creative cutout animations with fitting sound effects, entirely achievable by a solo creator at home."
+  }
  },
  {
   "id": "ekWd5VxI4yk",
@@ -749,6 +770,10 @@
    "sound_level": 2,
    "cost": "computer",
    "why_not": "Mostly features a presenter talking to the camera with basic props and occasional graphics."
+  },
+  "judged": {
+   "yes": false,
+   "reason": "The video relies primarily on live-action demonstrations, jokes, and talking head segments rather than designed editing effects."
   }
  },
  {
@@ -839,6 +864,10 @@
    "sound_level": 1,
    "cost": "computer",
    "why_not": "Mostly talking heads and documentary footage cut together with standard lower thirds."
+  },
+  "judged": {
+   "yes": false,
+   "reason": "This is a multi-person physical workshop competition requiring a production setup, not makeable alone at home."
   }
  },
  {
@@ -952,7 +981,11 @@
    "cost": "computer",
    "why_not": "it is a fully 3D animated commercial relying on standard motion graphics software."
   },
-  "file": "references/library/animation/oreo-cookie-super-mario-x-oreo-limited-edition-cookies.json"
+  "file": "references/library/animation/oreo-cookie-super-mario-x-oreo-limited-edition-cookies.json",
+  "judged": {
+   "yes": false,
+   "reason": "This is a commercial studio 3D animation, not designed video editing effects by a solo creator."
+  }
  },
  {
   "id": "V5wLQ-8eyQI",
